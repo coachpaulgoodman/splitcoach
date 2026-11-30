@@ -678,14 +678,14 @@ function rdKey(n,by){const metas=Object.keys(n.metas||{}).filter(k=>parseT((n.me
   if(metas.length){const pct=k=>{const l=by[k];if(!l)return -1;return parseT(n.metas[k].total)/Math.min(...l.map(r=>r.seg))};return metas.slice().sort((a,b)=>pct(b)-pct(a))[0]}
   const pp=pruebaPpal(n);return pp?pp+"|25":""}
 function rdStats(n){const by=rdBest(n),k=rdKey(n,by),hoy=today(),d90=addDias(hoy,-90);
-  const l=k?(by[k]||[]):[],pb=l.length?Math.min(...l.map(r=>r.seg)):null,meta=k&&n.metas&&n.metas[k]?parseT(n.metas[k].total):null;
+  const d365=addDias(hoy,-365),l=k?(by[k]||[]):[],l12=l.filter(r=>(r.fecha||"")>=d365),pb=l12.length?Math.min(...l12.map(r=>r.seg)):null,pbHist=l.length?Math.min(...l.map(r=>r.seg)):null,meta=k&&n.metas&&n.metas[k]?parseT(n.metas[k].total):null;
   const last=l[l.length-1]||null,pct=pb!=null&&meta!=null?meta/pb*100:null;
   let tend=null;if(l.length>=2){const t3=l.slice(-3),a=t3[0].seg,b=t3[t3.length-1].seg,d=(b-a)/a*100;tend=d<-0.3?"up":d>0.3?"down":"flat"}
   let mej=null;Object.entries(by).forEach(([kk,ll])=>{const prev=ll.filter(r=>(r.fecha||"")<=d90),rec=ll.filter(r=>(r.fecha||"")>d90);if(!prev.length||!rec.length)return;
     const p0=Math.min(...prev.map(r=>r.seg)),p1=Math.min(...rec.map(r=>r.seg));if(p1<p0){const pc=(p0-p1)/p0*100;if(!mej||pc>mej.pct)mej={prueba:kk.split("|")[0],s:p0-p1,pct:pc}}});
-  const sem=meta==null?"sin":pb==null?"sin":pb<=meta?"logrado":pct>=98?"cerca":pct>=95?"camino":"lejos";
-  return {k,prueba:k?k.split("|")[0]:"",pis:k?k.split("|")[1]:"",pb,meta,pct,last,tend,mej,sem,by}}
-const SEM={logrado:["Meta lograda","#3A7BD5"],cerca:["Cerca","#2E9E6A"],camino:["En camino","#E0B02E"],lejos:["Lejos","#D0574F"],sin:["Sin meta","#8A96A3"]};
+  const sem=meta==null?"sin":pb==null?"sinrec":pb<=meta?"logrado":pct>=98?"cerca":pct>=95?"camino":"lejos";
+  return {k,prueba:k?k.split("|")[0]:"",pis:k?k.split("|")[1]:"",pb,pbHist,meta,pct,last,tend,mej,sem,by}}
+const SEM={sinrec:["Sin marca 12 m","#6B7785"],logrado:["Meta lograda","#3A7BD5"],cerca:["Cerca","#2E9E6A"],camino:["En camino","#E0B02E"],lejos:["Lejos","#D0574F"],sin:["Sin meta","#8A96A3"]};
 const pctCol=p=>p==null?"transparent":p>=100?"#3A7BD5":p>=98?"#2E9E6A":p>=95?"#E0B02E":"#D0574F";
 R.rendimiento={html(){
   if(!S.nad.length)return loading()?emptyBox("Cargando…",""):emptyBox("Sin nadadores","Agrega nadadores en el Plantel.");
@@ -701,19 +701,19 @@ R.rendimiento={html(){
   const rows=L.map(({n,st})=>{const d=st.pb!=null&&st.meta!=null?st.pb-st.meta:null,r50=st.meta!=null&&distOf(st.prueba)>=50?st.meta/(distOf(st.prueba)/50):null,
     dl=st.last?Math.round((Date.parse(today()+"T12:00:00")-Date.parse((st.last.fecha||today())+"T12:00:00"))/864e5):null;
     return `<tr><td><a href="#ficha-${encodeURIComponent(n.id)}"><b>${esc(n.nombre)}</b></a></td><td>${esc(st.prueba||"—")}${st.pis==="50"?' <span class="small muted">larga</span>':""}</td>
-    <td class="num time">${st.pb!=null?fmtT(st.pb):"—"}</td><td class="num time">${st.meta!=null?fmtT(st.meta):"—"}</td>
+    <td class="num time">${st.pb!=null?fmtT(st.pb):"—"}</td><td class="num time muted">${st.pbHist!=null&&st.pbHist!==st.pb?fmtT(st.pbHist):"—"}</td><td class="num time">${st.meta!=null?fmtT(st.meta):"—"}</td>
     <td class="num">${d==null?"—":d<=0?'<b class="up">lograda</b>':`−${d.toFixed(2)} s<div class="small muted">${st.pct.toFixed(1)} %</div>`}</td>
     <td class="num">${st.last?`${fmtT(st.last.seg)}<div class="small muted">${st.last.tipo==="control"?"control":"torneo"} · hace ${dl} d</div>`:"—"}</td>
     <td class="num">${st.tend?arrow[st.tend]:"—"}</td><td class="num">${r50!=null?r50.toFixed(2):"—"}</td>
     <td class="tb-cl" style="background:${SEM[st.sem][1]}">${SEM[st.sem][0]}</td></tr>`}).join("");
   const keys=[...new Set(S.nad.flatMap(n=>Object.keys(n.metas||{})))].sort((a,b)=>ordPrueba(a)-ordPrueba(b)||a.localeCompare(b));
-  const heat=keys.length?`<section class="card"><h3>Mapa de calor: % de la meta en cada prueba</h3><div class="tablewrap"><table class="tb-t heat"><thead><tr><th>Nadador</th>${keys.map(k=>`<th class="num">${esc(k.split("|")[0])}${k.endsWith("|50")?"<br><span class='small muted'>larga</span>":""}</th>`).join("")}</tr></thead><tbody>
-    ${L.filter(x=>Object.keys(x.n.metas||{}).length).map(({n,st})=>`<tr><td><b>${esc(n.nombre)}</b></td>${keys.map(k=>{const m=n.metas&&n.metas[k]?parseT(n.metas[k].total):null,l=st.by[k],pb=l&&l.length?Math.min(...l.map(r=>r.seg)):null,p=m!=null&&pb!=null?m/pb*100:null;
+  const heat=keys.length?`<section class="card"><h3>Mapa de calor: % de la meta en cada prueba (mejor marca 12 meses)</h3><div class="tablewrap"><table class="tb-t heat"><thead><tr><th>Nadador</th>${keys.map(k=>`<th class="num">${esc(k.split("|")[0])}${k.endsWith("|50")?"<br><span class='small muted'>larga</span>":""}</th>`).join("")}</tr></thead><tbody>
+    ${L.filter(x=>Object.keys(x.n.metas||{}).length).map(({n,st})=>`<tr><td><b>${esc(n.nombre)}</b></td>${keys.map(k=>{const m=n.metas&&n.metas[k]?parseT(n.metas[k].total):null,l=(st.by[k]||[]).filter(r=>(r.fecha||"")>=addDias(today(),-365)),pb=l.length?Math.min(...l.map(r=>r.seg)):null,p=m!=null&&pb!=null?m/pb*100:null;
       return `<td class="num" style="background:${p==null?"transparent":pctCol(p)+"33"}" title="${m!=null?"Meta "+fmtT(m):""}${pb!=null?" · PB "+fmtT(pb):""}">${p==null?(m!=null?'<span class="small muted">sin marca</span>':""):`<b style="color:${pctCol(p)}">${Math.min(p,100).toFixed(1)}%</b>`}</td>`}).join("")}</tr>`).join("")}</tbody></table></div></section>`:"";
-  return `<section class="card"><div class="head"><div><h2>Rendimiento hacia Temuco</h2><div class="small muted">PB actual vs meta en su prueba principal · ${L.length} nadadores</div></div></div>
+  return `<section class="card"><div class="head"><div><h2>Rendimiento hacia Temuco</h2><div class="small muted">Mejor marca de los últimos 12 meses vs meta en su prueba principal · ${L.length} nadadores</div></div></div>
     <div class="tb-grid">${g1}${g2}${g3}</div></section>
-  <section class="card"><h3>Rendimiento por nadador</h3><div class="tablewrap"><table class="tb-t"><thead><tr><th>Nadador</th><th>Prueba principal</th><th class="num">PB</th><th class="num">Meta</th><th class="num">Falta</th><th class="num">Último</th><th class="num">Tend.</th><th class="num" title="Ritmo objetivo por 50 según la meta">Ritmo/50</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="note">Prueba principal: la primera de "Pruebas principales" de la ficha que tenga meta; si no, la meta más cercana a lograrse. % = meta ÷ PB. Tendencia: primero vs último de los últimos 3 resultados en esa prueba (torneos y controles), ±0,3 %. Mejora 90 días: mejor marca reciente vs la mejor anterior a 90 días, en cualquier prueba.</div></section>${heat}`},
+  <section class="card"><h3>Rendimiento por nadador</h3><div class="tablewrap"><table class="tb-t"><thead><tr><th>Nadador</th><th>Prueba principal</th><th class="num" title="Mejor marca de los últimos 12 meses">Mejor 12 m</th><th class="num" title="Mejor marca de siempre (si es distinta)">PB histórico</th><th class="num">Meta</th><th class="num">Falta</th><th class="num">Último</th><th class="num">Tend.</th><th class="num" title="Ritmo objetivo por 50 según la meta">Ritmo/50</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="note">% y "Falta" se calculan con la <b>mejor marca de los últimos 12 meses</b> (torneos y controles); el PB histórico se muestra aparte solo como referencia. Prueba principal: la primera de "Pruebas principales" de la ficha que tenga meta; si no, la meta más cercana a lograrse. % = meta ÷ mejor 12 m. Tendencia: primero vs último de los últimos 3 resultados en esa prueba (torneos y controles), ±0,3 %. Mejora 90 días: mejor marca reciente vs la mejor anterior a 90 días, en cualquier prueba.</div></section>${heat}`},
   bind(){}};
 /* ---------- TABLERO DEL EQUIPO (acceso, asistencia, informes, videos, PB, metas, clasificación) ---------- */
 function tabStats(n){const hoy=today(),d28=addDias(hoy,-28),d30=addDias(hoy,-30),d90=addDias(hoy,-90);
@@ -723,7 +723,8 @@ function tabStats(n){const hoy=today(),d28=addDias(hoy,-28),d30=addDias(hoy,-30)
   const vids=(S.vid||[]).filter(v=>v.nadadorId===n.id&&v.compartido),vid30=vids.filter(v=>(v.fecha||"")>d30).length;
   const rs=resOf(n.nombre).filter(r=>r.seg!=null).sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||""));const best={};let pbs=0;
   rs.forEach(r=>{const k=r.prueba+"|"+r.piscina;if(best[k]==null||r.seg<best[k]){if(best[k]!=null&&(r.fecha||"")>d90)pbs++;best[k]=r.seg}});
-  let meta=null;Object.entries(n.metas||{}).forEach(([k,m])=>{const t=parseT(m&&m.total),b=best[k];if(t!=null&&b!=null){const pct=Math.min(100,t/b*100);if(!meta||pct>meta.pct)meta={prueba:k.split("|")[0],pct}}});
+  const b12={};rs.filter(r=>(r.fecha||"")>=addDias(hoy,-365)).forEach(r=>{const k=r.prueba+"|"+r.piscina;if(b12[k]==null||r.seg<b12[k])b12[k]=r.seg});
+  let meta=null;Object.entries(n.metas||{}).forEach(([k,m])=>{const t=parseT(m&&m.total),b=b12[k];if(t!=null&&b!=null){const pct=Math.min(100,t/b*100);if(!meta||pct>meta.pct)meta={prueba:k.split("|")[0],pct}}});
   const th=S.buz[tk(n)]||{},tc=th.ultimo&&th.ultimo.de==="coach"?new Date(th.ultimo.t).toISOString().slice(0,10):"";
   const ult=[tc,...infs.map(i=>i.fecha||""),...vids.map(v=>v.fecha||"")].filter(Boolean).sort().pop()||"";
   const dias=ult?Math.round((Date.parse(hoy+"T12:00:00")-Date.parse(ult+"T12:00:00"))/864e5):null;
