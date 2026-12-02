@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "SplitCoach",
+  "short_name": "SplitCoach",
+  "description": "App del equipo: marcas, entrenos, videos y mensajes del coach.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B2530",
+  "theme_color": "#1B2530",
+  "lang": "es",
+  "icons": [
+    {"src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

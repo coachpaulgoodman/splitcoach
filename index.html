@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1E252C">
 <script>try{if(localStorage.getItem("sc-tema")==="claro")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
-<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#1B2530"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#anim-ov{position:fixed;inset:0;z-index:9000;background:rgba(5,10,14,.82);display:grid;place-items:center;padding:10px;overflow:auto}
 .anim-box{background:var(--surface);border-radius:16px;padding:12px;width:min(440px,100%);display:grid;gap:10px}
 .anim-top{display:flex;justify-content:space-between;align-items:center}
@@ -3112,4 +3112,5 @@ route();
 })();
 })();
 </script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("pista-sw.js").catch(()=>{}));</script>
 </body></html>
