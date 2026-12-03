@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1E252C">
 <script>try{if(localStorage.getItem("sc-tema")==="claro")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
-<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#1B2530"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="app.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#anim-ov{position:fixed;inset:0;z-index:9000;background:rgba(5,10,14,.82);display:grid;place-items:center;padding:10px;overflow:auto}
 .anim-box{background:var(--surface);border-radius:16px;padding:12px;width:min(440px,100%);display:grid;gap:10px}
 .anim-top{display:flex;justify-content:space-between;align-items:center}
@@ -678,13 +678,14 @@ function rdKey(n,by){const metas=Object.keys(n.metas||{}).filter(k=>parseT((n.me
   if(metas.length){const pct=k=>{const l=by[k];if(!l)return -1;return parseT(n.metas[k].total)/Math.min(...l.map(r=>r.seg))};return metas.slice().sort((a,b)=>pct(b)-pct(a))[0]}
   const pp=pruebaPpal(n);return pp?pp+"|25":""}
 function rdStats(n){const by=rdBest(n),k=rdKey(n,by),hoy=today(),d90=addDias(hoy,-90);
-  const d365=addDias(hoy,-365),l=k?(by[k]||[]):[],l12=l.filter(r=>(r.fecha||"")>=d365),pb=l12.length?Math.min(...l12.map(r=>r.seg)):null,pbHist=l.length?Math.min(...l.map(r=>r.seg)):null,meta=k&&n.metas&&n.metas[k]?parseT(n.metas[k].total):null;
+  const conv=(()=>{if(!k||(by[k]||[]).length)return false;const o=k.endsWith("|25")?k.slice(0,-3)+"|50":k.endsWith("|50")?k.slice(0,-3)+"|25":"";return (by[o]||[]).length?o:false})();
+  const d365=addDias(hoy,-365),l=k?(conv?(by[conv]||[]).map(r=>{const ex=distOf(r.prueba)/50*VIRAJE;return Object.assign({},r,{seg:k.endsWith("|25")?r.seg-ex:r.seg+ex,convertida:true})}):(by[k]||[])):[],l12=l.filter(r=>(r.fecha||"")>=d365),pb=l12.length?Math.min(...l12.map(r=>r.seg)):null,pbHist=l.length?Math.min(...l.map(r=>r.seg)):null,meta=k&&n.metas&&n.metas[k]?parseT(n.metas[k].total):null;
   const last=l[l.length-1]||null,pct=pb!=null&&meta!=null?meta/pb*100:null;
   let tend=null;if(l.length>=2){const t3=l.slice(-3),a=t3[0].seg,b=t3[t3.length-1].seg,d=(b-a)/a*100;tend=d<-0.3?"up":d>0.3?"down":"flat"}
   let mej=null;Object.entries(by).forEach(([kk,ll])=>{const prev=ll.filter(r=>(r.fecha||"")<=d90),rec=ll.filter(r=>(r.fecha||"")>d90);if(!prev.length||!rec.length)return;
     const p0=Math.min(...prev.map(r=>r.seg)),p1=Math.min(...rec.map(r=>r.seg));if(p1<p0){const pc=(p0-p1)/p0*100;if(!mej||pc>mej.pct)mej={prueba:kk.split("|")[0],s:p0-p1,pct:pc}}});
   const sem=meta==null?"sin":pb==null?"sinrec":pb<=meta?"logrado":pct>=98?"cerca":pct>=95?"camino":"lejos";
-  return {k,prueba:k?k.split("|")[0]:"",pis:k?k.split("|")[1]:"",pb,pbHist,meta,pct,last,tend,mej,sem,by}}
+  return {k,prueba:k?k.split("|")[0]:"",pis:k?k.split("|")[1]:"",pb,pbHist,meta,pct,last,tend,mej,sem,by,conv}}
 const SEM={sinrec:["Sin marca 12 m","#6B7785"],logrado:["Meta lograda","#3A7BD5"],cerca:["Cerca","#2E9E6A"],camino:["En camino","#E0B02E"],lejos:["Lejos","#D0574F"],sin:["Sin meta","#8A96A3"]};
 const pctCol=p=>p==null?"transparent":p>=100?"#3A7BD5":p>=98?"#2E9E6A":p>=95?"#E0B02E":"#D0574F";
 R.rendimiento={html(){
@@ -701,7 +702,7 @@ R.rendimiento={html(){
   const rows=L.map(({n,st})=>{const d=st.pb!=null&&st.meta!=null?st.pb-st.meta:null,r50=st.meta!=null&&distOf(st.prueba)>=50?st.meta/(distOf(st.prueba)/50):null,
     dl=st.last?Math.round((Date.parse(today()+"T12:00:00")-Date.parse((st.last.fecha||today())+"T12:00:00"))/864e5):null;
     return `<tr><td><a href="#ficha-${encodeURIComponent(n.id)}"><b>${esc(n.nombre)}</b></a></td><td>${esc(st.prueba||"—")}${st.pis==="50"?' <span class="small muted">larga</span>':""}</td>
-    <td class="num time">${st.pb!=null?fmtT(st.pb):"—"}</td><td class="num time muted">${st.pbHist!=null&&st.pbHist!==st.pb?fmtT(st.pbHist):"—"}</td><td class="num time">${st.meta!=null?fmtT(st.meta):"—"}</td>
+    <td class="num time">${st.pb!=null?fmtT(st.pb):"—"}${st.conv&&st.pb!=null?`<div class="small muted" title="Marca de la otra piscina convertida (~0,7 s por viraje)">conv. ${st.conv.endsWith("|50")?"de larga":"de corta"}</div>`:""}</td><td class="num time muted">${st.pbHist!=null&&st.pbHist!==st.pb?fmtT(st.pbHist):"—"}</td><td class="num time">${st.meta!=null?fmtT(st.meta):"—"}</td>
     <td class="num">${d==null?"—":d<=0?'<b class="up">lograda</b>':`−${d.toFixed(2)} s<div class="small muted">${st.pct.toFixed(1)} %</div>`}</td>
     <td class="num">${st.last?`${fmtT(st.last.seg)}<div class="small muted">${st.last.tipo==="control"?"control":"torneo"} · hace ${dl} d</div>`:"—"}</td>
     <td class="num">${st.tend?arrow[st.tend]:"—"}</td><td class="num">${r50!=null?r50.toFixed(2):"—"}</td>

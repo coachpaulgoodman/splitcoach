@@ -96,10 +96,22 @@
     });
   }
   function codeScreen(email) {
-    showGate(`<p>Te enviamos un correo a <b>${esc(email)}</b> (asunto "Your sign-in link").</p>
-      <p><b>Ábrelo en este mismo dispositivo</b> y pulsa "Sign in": entrarás directo a SplitCoach. Si no llega en un par de minutos, revisa spam.</p>
+    showGate(`<p>Te enviamos un correo a <b>${esc(email)}</b>. Si no llega en un par de minutos, revisa spam.</p>
+      <p><b>Si el correo trae un código</b>, escríbelo aquí. Es la forma segura si usas SplitCoach instalada en el celular.</p>
+      <input id="sc-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código">
+      <button id="sc-verify">Entrar con el código</button>
+      <p class="small">O abre el enlace del correo en este mismo dispositivo.</p>
       <button class="ghost" id="sc-again">Reenviar correo</button><button class="ghost" id="sc-back">Usar otro correo</button><div class="m" id="sc-m"></div>`, g => {
       g.querySelector("#sc-back").onclick = () => loginScreen();
+      const verify = async () => {
+        const m = g.querySelector("#sc-m"), b = g.querySelector("#sc-verify"), token = g.querySelector("#sc-code").value.replace(/\D/g, "");
+        if (token.length < 6) { m.className = "m err"; m.textContent = "Escribe el código completo del correo."; return; }
+        b.disabled = true; m.className = "m"; m.textContent = "Verificando…";
+        const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+        if (error) { b.disabled = false; m.className = "m err"; m.textContent = /expired|invalid/i.test(error.message) ? "El código no es válido o venció. Pide otro con Reenviar correo." : "No se pudo verificar: " + error.message; }
+      };
+      g.querySelector("#sc-verify").onclick = verify;
+      g.querySelector("#sc-code").onkeydown = ev => { if (ev.key === "Enter") verify(); };
       g.querySelector("#sc-again").onclick = async ev => {
         const m = g.querySelector("#sc-m"); ev.target.disabled = true; m.className = "m"; m.textContent = "Enviando…";
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
