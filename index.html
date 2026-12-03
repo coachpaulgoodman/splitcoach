@@ -293,6 +293,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 .plan-hoys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.plan-hoy{background:var(--soft);border-radius:12px;padding:12px;display:grid;gap:4px;min-width:0}.plan-cd{font-family:var(--f-display);font-size:18px;text-align:right;line-height:1.1}.plan-cd b{display:block;font-size:36px}.plan-weeks{display:grid;gap:10px}.plan-w{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;min-width:0}.plan-w.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.plan-w.past{opacity:.6}.plan-dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:4px 12px;margin:0;font-size:13.5px}.plan-dl dt{color:var(--muted)}.plan-dl dd{margin:0;overflow-wrap:anywhere}.chip.asis{border:1px solid var(--line);cursor:pointer;font-size:13.5px;padding:7px 12px;font:inherit}.chip.asis.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.t-in{font-family:var(--f-mono)}.rt-list{display:grid;gap:10px}.rt-item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}.rt-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.rt-head select{width:auto;min-width:140px}.rt-test{max-width:260px}.plan-w summary{cursor:pointer;display:grid;gap:4px;list-style-position:outside}@media (max-width:520px){.plan-dl{grid-template-columns:1fr}.plan-dl dt{margin-top:6px}}
 [data-ptp]:not([hidden]){display:grid;gap:16px;min-width:0}.subnav{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:12px;background:var(--surface)}.subnav::-webkit-scrollbar{display:none}.subnav a{flex:1 0 auto;text-align:center;padding:10px 14px;font-weight:600;text-decoration:none;color:var(--muted);white-space:nowrap}.subnav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}.seg.subnav{border-radius:12px}
 .ficha-tabs{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:12px;background:var(--surface)}[data-ftp]:not([hidden]){display:grid;gap:16px;min-width:0}.ficha-top .row a.btn{white-space:nowrap}.ficha-tabs::-webkit-scrollbar{display:none}.ficha-tabs button{flex:1 0 auto;padding:10px 14px;font-weight:600}.seg.ficha-tabs{border-radius:12px}.salud-msg{background:color-mix(in srgb,var(--z4) 20%,transparent);border:1px solid color-mix(in srgb,var(--z4) 45%,transparent)}details.card>summary{cursor:pointer}
+.ev-list{display:grid}.ev-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.ev-n{display:grid;gap:2px;min-width:0}@media (max-width:560px){.ev-row{grid-template-columns:minmax(0,1fr) 110px}.ev-n{grid-column:1/-1}}
 .nov-list{display:grid;gap:8px}
 .nov{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--soft);color:inherit;text-decoration:none;border:1px solid transparent}
 .nov.on{border-color:var(--accent)}.nov-i{font-size:22px}.nov-t{display:grid;gap:2px;min-width:0}.nov-t small{font-size:11px;color:var(--muted);letter-spacing:.04em}.nov-t b{font-size:15px}.nov-t span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -486,7 +487,7 @@ function zoneRange(t,z){
 const volOf=s=>(s.series||[]).reduce((a,x)=>a+(+x.reps||0)*(+x.dist||0),0);
 
 /* ================= navegación ================= */
-const VIEWS=["plantel","tablero","rendimiento","plan","tiempos","resultados","entrenos","resumen","evolucion","calculadora","videos","mensajes"];
+const VIEWS=["plantel","tablero","rendimiento","evaluaciones","plan","tiempos","resultados","entrenos","resumen","evolucion","calculadora","videos","mensajes"];
 function route(){
   const h=decodeURIComponent((location.hash||"#plantel").slice(1));
   let v=h,p="";
@@ -542,7 +543,7 @@ function ctxNad(){if(S.mode!=="coach")return null;
   if(S.view==="videos"&&S.vnad)return nadById(S.vnad);
   return null}
 /* menú del coach: 6 grupos; los que tienen varias vistas muestran sub-pestañas arriba de la página */
-const NAV_GRUPOS={plantel:[["plantel","Plantel"],["tablero","Tablero"],["rendimiento","Rendimiento"]],plan:[["plan","Plan"]],
+const NAV_GRUPOS={plantel:[["plantel","Plantel"],["tablero","Tablero"],["rendimiento","Rendimiento"],["evaluaciones","Evaluaciones"]],plan:[["plan","Plan"]],
   entrenos:[["entrenos","Sesiones"],["resumen","Carga y sensaciones"],["evolucion","Tiempos e informes"],["videos","Videos"]],
   competencia:[["tiempos","Mejores tiempos"],["resultados","Resultados"]],calculadora:[["calculadora","Calculadora"]],mensajes:[["mensajes","Mensajes"]]};
 const grupoDeVista=t=>Object.keys(NAV_GRUPOS).find(g=>NAV_GRUPOS[g].some(x=>x[0]===t))||t;
@@ -687,6 +688,90 @@ function rdStats(n){const by=rdBest(n),k=rdKey(n,by),hoy=today(),d90=addDias(hoy
   return {k,prueba:k?k.split("|")[0]:"",pis:k?k.split("|")[1]:"",pb,pbHist,meta,pct,last,tend,mej,sem,by}}
 const SEM={sinrec:["Sin marca 12 m","#6B7785"],logrado:["Meta lograda","#3A7BD5"],cerca:["Cerca","#2E9E6A"],camino:["En camino","#E0B02E"],lejos:["Lejos","#D0574F"],sin:["Sin meta","#8A96A3"]};
 const pctCol=p=>p==null?"transparent":p>=100?"#3A7BD5":p>=98?"#2E9E6A":p>=95?"#E0B02E":"#D0574F";
+/* ---------- EVALUACIONES DE AVANCE ---------- */
+// Un test estándar repetido cada pocas semanas. Se guarda como un resultado con torneo "Test"
+// (igual que el test de Plan); la prueba de evaluación de cada nadador es nadadores.pruebaTest
+// (por defecto: la primera de sus pruebas principales, o 400 Libre).
+S.evF=null;S.evPis="25";S.evIn={};
+const pruebaTestDe=n=>(n&&n.pruebaTest&&PRUEBAS.includes(n.pruebaTest))?n.pruebaTest:(()=>{const l=String((n&&n.pruebasFav)||"").split(",").map(x=>x.trim()).map(x=>PRUEBAS.find(y=>norm(y)===norm(x))).filter(Boolean);return l[0]||"400 Libre"})();
+// evaluaciones de un nadador en su prueba de test, en la piscina con más tests (o la pedida)
+function evalsDe(n,pis){
+  const pr=pruebaTestDe(n),all=resOf(n.nombre).filter(r=>r.seg!=null&&r.prueba===pr&&/test/i.test(r.torneo||""));
+  const by={};all.forEach(r=>{const p=String(r.piscina||"25");(by[p]=by[p]||[]).push(r)});
+  const p=pis&&by[pis]?pis:Object.keys(by).sort((a,b)=>by[b].length-by[a].length)[0]||pis||"25";
+  const L=(by[p]||[]).slice().sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||"")||(a.seg-b.seg));
+  const d=distOf(pr);
+  const rows=L.map((r,i)=>{const prev=L[i-1],first=L[0];return {r,fecha:r.fecha,seg:r.seg,p100:r.seg/d*100,
+    vsAnt:prev?prev.seg-r.seg:null,vsAntPct:prev?(prev.seg-r.seg)/prev.seg*100:null,vsPri:i?first.seg-r.seg:null,vsPriPct:i?(first.seg-r.seg)/first.seg*100:null}});
+  return {prueba:pr,pis:p,d,rows,last:rows[rows.length-1]||null}}
+const signo=(v,dec)=>v==null?"—":(v>0?"−":v<0?"+":"±")+Math.abs(v).toFixed(dec==null?2:dec);
+// gráfico: ritmo por 100 evaluación a evaluación (más alto = más rápido)
+function evalChart(rows){
+  if(rows.length<2)return "";
+  const W=340,H=170,P={l:46,r:34,t:24,b:28},ys=rows.map(x=>x.p100),lo=Math.min(...ys),hi=Math.max(...ys),pad=Math.max(1,(hi-lo)*.3);
+  const y0=lo-pad,y1=hi+pad,X=i=>P.l+(rows.length===1?.5:i/(rows.length-1))*(W-P.l-P.r),Y=v=>P.t+(v-y0)/(y1-y0)*(H-P.t-P.b);
+  const ticks=[y0,(y0+y1)/2,y1].map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${P.l-6}" y="${Y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="var(--f-mono)">${fmtT(v,0)}</text>`).join("");
+  const d=rows.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x.p100).toFixed(1)).join(" "),li=rows.length-1;
+  return `<div class="tablewrap"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ritmo por 100 m en cada evaluación (arriba es más rápido)">${ticks}
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>
+    ${rows.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.p100)}" r="${i===li?4.5:3}" fill="${i===li?"var(--rope)":"var(--accent)"}"/><text x="${X(i)}" y="${Y(x.p100)-8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)" font-family="var(--f-mono)">${fmtT(x.p100)}</text>
+      <text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(fmtD(x.fecha).slice(0,5))}</text>`).join("")}</svg></div>
+    <div class="small muted">Ritmo por 100 m en cada evaluación · arriba es más rápido</div>`;
+}
+// detalle de un nadador (ficha del coach y vista del nadador)
+function evalNadHTML(n,titulo){
+  const E=evalsDe(n);
+  if(!E.rows.length)return `<section class="card"><h3>${titulo||"Evaluaciones"}</h3><div class="muted small">Todavía no hay evaluaciones de ${esc(E.prueba)}. ${S.mode==="coach"?"Regístralas en Plantel → Evaluaciones.":"Tu coach las registrará cada pocas semanas."}</div></section>`;
+  const L=E.last,mej=L.vsPri;
+  return `<section class="card"><div class="head"><h3>${titulo||"Evaluaciones"}</h3><span class="chip">${esc(E.prueba)} · ${esc(E.pis)} m</span></div>
+    <div class="kpi"><div><b>${fmtT(L.seg)}</b><span>Última · ${fmtD(L.fecha)}</span></div><div><b>${fmtT(L.p100)}</b><span>Ritmo /100</span></div>
+      ${mej!=null?`<div style="background:color-mix(in srgb,var(${mej>0?"--good":"--bad"}) 16%,transparent)"><b>${signo(mej,1)} s</b><span>Desde la primera (${signo(L.vsPriPct,1)}%)</span></div>`:""}<div><b>${E.rows.length}</b><span>Evaluaciones</span></div></div>
+    ${evalChart(E.rows)}
+    <div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="num">Tiempo</th><th class="num">Ritmo /100</th><th class="num">vs anterior</th><th class="num">vs primera</th></tr></thead><tbody>
+      ${E.rows.slice().reverse().map(x=>`<tr><td>${fmtD(x.fecha)}</td><td class="num time">${fmtT(x.seg)}</td><td class="num time">${fmtT(x.p100)}</td>
+        <td class="num ${x.vsAnt>0?"up":x.vsAnt<0?"down":""}">${x.vsAnt==null?"—":signo(x.vsAnt,1)+" s · "+signo(x.vsAntPct,1)+"%"}</td>
+        <td class="num ${x.vsPri>0?"up":x.vsPri<0?"down":""}">${x.vsPri==null?"—":signo(x.vsPri,1)+" s · "+signo(x.vsPriPct,1)+"%"}</td></tr>`).join("")}</tbody></table></div>
+    <div class="note">"−" es más rápido (mejora). El % es cuánto bajó el tiempo.</div></section>`;
+}
+R.evaluaciones={html(){
+  const f=S.evF||today(),ord=S.nad.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+  const resum=ord.map(n=>({n,E:evalsDe(n)})).filter(x=>x.E.rows.length);
+  const conMej=resum.filter(x=>x.E.last.vsAnt!=null),prom=conMej.length?conMej.reduce((a,x)=>a+x.E.last.vsAntPct,0)/conMej.length:null;
+  const top=resum.filter(x=>x.E.last.vsPri!=null).sort((a,b)=>b.E.last.vsPriPct-a.E.last.vsPriPct);
+  return `<section class="card"><div class="head"><h2>Evaluaciones de avance</h2></div>
+    <div class="small muted">Un test estándar cada 4 a 6 semanas, siempre igual (misma prueba, piscina y condiciones), para ver si el entrenamiento funciona.</div>
+    <div class="stats"><div class="stat"><b>${resum.length}</b><span>Con evaluaciones</span></div><div class="stat"><b>${prom==null?"—":signo(prom,1)+"%"}</b><span>Mejora promedio vs anterior</span></div>
+      <div class="stat"><b>${top[0]?esc(top[0].n.nombre.split(" ")[0]):"—"}</b><span>Mayor mejora${top[0]?" · "+signo(top[0].E.last.vsPriPct,1)+"%":""}</span></div><div class="stat"><b>${S.plan&&S.plan.fecha?Math.max(0,diasEntre(today(),S.plan.fecha))+" d":"—"}</b><span>Para competir</span></div></div></section>
+  <section class="card"><div class="head"><h3>Registrar evaluación</h3><div class="row"><input id="ev-f" type="date" value="${esc(f)}" style="width:auto"><select id="ev-pis" style="width:auto"><option value="25" ${S.evPis==="25"?"selected":""}>25 m</option><option value="50" ${S.evPis==="50"?"selected":""}>50 m</option></select></div></div>
+    <div class="small muted">Escribe el tiempo de quienes nadaron el test y pulsa Guardar. La prueba de cada uno se cambia con el selector.</div>
+    <div class="ev-list">${ord.map(n=>{const pr=pruebaTestDe(n),E=evalsDe(n,S.evPis);return `<div class="ev-row"><div class="ev-n"><b>${esc(n.nombre)}</b>${E.last?`<span class="small muted">Última: ${fmtT(E.last.seg)} · ${fmtD(E.last.fecha)}</span>`:`<span class="small muted">Sin evaluaciones</span>`}</div>
+      <select data-evp="${esc(n.id)}" aria-label="Prueba de evaluación de ${esc(n.nombre)}">${PRUEBAS.map(p=>`<option ${p===pr?"selected":""}>${p}</option>`).join("")}</select>
+      <input class="t-in" data-evt="${esc(n.id)}" value="${esc(S.evIn[n.id]||"")}" placeholder="${distOf(pr)<=50?"30.00":distOf(pr)<=100?"1:05.00":distOf(pr)<=200?"2:30.00":"5:10.00"}" inputmode="decimal" aria-label="Tiempo de ${esc(n.nombre)}"></div>`}).join("")}</div>
+    <div class="row"><button class="btn" id="ev-save">Guardar evaluación</button><span id="ev-msg" class="small"></span></div></section>
+  <section class="card"><h3>Avance por nadador</h3>
+    ${resum.length?`<div class="tablewrap"><table><thead><tr><th>Nadador</th><th>Prueba</th><th class="num">Última</th><th class="num">Ritmo /100</th><th class="num">vs anterior</th><th class="num">vs primera</th><th>Tendencia</th></tr></thead><tbody>
+      ${resum.sort((a,b)=>(b.E.last.vsPriPct||-99)-(a.E.last.vsPriPct||-99)).map(({n,E})=>{const L=E.last;return `<tr><td><a href="#ficha-${encodeURIComponent(n.id)}">${esc(n.nombre)}</a></td><td>${esc(E.prueba)} <span class="small muted">${esc(E.pis)} m</span></td>
+        <td class="num time">${fmtT(L.seg)}<div class="small muted">${fmtD(L.fecha)}</div></td><td class="num time">${fmtT(L.p100)}</td>
+        <td class="num ${L.vsAnt>0?"up":L.vsAnt<0?"down":""}">${L.vsAnt==null?"—":signo(L.vsAnt,1)+" s"}</td><td class="num ${L.vsPri>0?"up":L.vsPri<0?"down":""}">${L.vsPri==null?"—":signo(L.vsPri,1)+" s · "+signo(L.vsPriPct,1)+"%"}</td>
+        <td style="min-width:110px">${spark(E.rows.map(x=>({fecha:x.fecha,seg:x.seg})))||`<span class="small muted">1 evaluación</span>`}</td></tr>`}).join("")}</tbody></table></div>
+      <div class="note">Ordenado por mejora desde la primera evaluación. "−" es más rápido.</div>`
+    :`<div class="muted small">Aún no hay evaluaciones. Registra la primera arriba; los tests cargados en Plan → Grupos y ritmos también cuentan.</div>`}</section>`;
+},bind(){
+  $("#ev-f").onchange=e=>{S.evF=e.target.value||null};
+  $("#ev-pis").onchange=e=>{S.evPis=e.target.value;render(true)};
+  $$("[data-evt]").forEach(i=>i.oninput=()=>{S.evIn[i.dataset.evt]=i.value});
+  $$("[data-evp]").forEach(s=>s.onchange=async()=>{await dbWrite(db=>db.collection("nadadores").doc(s.dataset.evp).update({pruebaTest:s.value}),$("#ev-msg"))});
+  $("#ev-save").onclick=async e=>{const f=$("#ev-f").value||today(),pis=$("#ev-pis").value,m=$("#ev-msg");
+    const L=$$("[data-evt]").map(i=>({n:nadById(i.dataset.evt),txt:i.value.trim()})).filter(x=>x.n&&x.txt);
+    if(!L.length){m.innerHTML=`<span class="down">Escribe al menos un tiempo.</span>`;return}
+    const malos=L.filter(x=>parseT(x.txt)==null);if(malos.length){m.innerHTML=`<span class="down">Tiempo no reconocido para ${malos.map(x=>esc(x.n.nombre)).join(", ")}. Usa 5:10.00 o 31.45.</span>`;return}
+    e.target.disabled=true;let ok=0;
+    for(const {n,txt} of L){const ed=edadMaster(n.nacimiento),seg=parseT(txt);
+      const r={torneo:"Test",fecha:f,piscina:pis,nadador:n.nombre,sexo:n.sexo||"",edad:ed,categoria:catDe(ed),club:n.club||"",prueba:pruebaTestDe(n),tiempo:fmtT(seg),seg,lugar:null,tipo:"control"};
+      if(await dbWrite(db=>db.collection("resultados").add(r),m))ok++}
+    e.target.disabled=false;if(ok){S.evIn={};m.innerHTML=`<span class="up">✓ ${ok} evaluación${ok>1?"es":""} guardada${ok>1?"s":""}</span>`;setTimeout(()=>render(true),400)}};
+}};
+
 R.rendimiento={html(){
   if(!S.nad.length)return loading()?emptyBox("Cargando…",""):emptyBox("Sin nadadores","Agrega nadadores en el Plantel.");
   const L=S.nad.map(n=>({n,st:rdStats(n)})).sort((a,b)=>(b.st.pct||0)-(a.st.pct||0)||a.n.nombre.localeCompare(b.n.nombre,"es"));
@@ -959,6 +1044,7 @@ R.ficha={html(){
   <div data-ftp="resumen"${pane("resumen")}>${fichaResumenHTML(n)}</div>
   <div data-ftp="marcas"${pane("marcas")}>
   ${marcasHTML(n,true)}
+  ${evalNadHTML(n)}
   <section class="card"><h3>Agregar marcas y metas</h3>
     <details><summary class="small" style="cursor:pointer;color:var(--accent);font-weight:600">Agregar marca (control o test)</summary>
       <div class="form three" style="margin-top:10px">
@@ -1516,7 +1602,7 @@ async function syncFichas(){
   rebuildIdx();
   for(const n of S.nad.filter(x=>x.uid)){
     const ks=keysOf(n);
-    const payload={nombre:n.nombre||"",sexo:n.sexo||"",nacimiento:n.nacimiento||"",club:n.club||"",objetivos:n.objetivos||"",pruebasFav:n.pruebasFav||"",metas:n.metas||{},fbTor:n.fbTor||{},coachTel:(S.aj&&S.aj.tel)||"",
+    const payload={nombre:n.nombre||"",sexo:n.sexo||"",nacimiento:n.nacimiento||"",club:n.club||"",objetivos:n.objetivos||"",pruebasFav:n.pruebasFav||"",pruebaTest:n.pruebaTest||"",metas:n.metas||{},fbTor:n.fbTor||{},coachTel:(S.aj&&S.aj.tel)||"",
       res:resOf(n.nombre).filter(r=>r.seg!=null).map(r=>({prueba:r.prueba,piscina:String(r.piscina||""),seg:r.seg,tiempo:r.tiempo||"",fecha:r.fecha||"",torneo:r.torneo||"",lugar:r.lugar||null})),
       par:S.par.filter(p=>ks.has(norm(p.nadador))).map(p=>({prueba:p.prueba,piscina:String(p.piscina||""),tramo:p.tramo,tipo:p.tipo||"",fecha:p.fecha||"",torneo:p.torneo||"",splits:p.splits||[]})),
       vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null})),
@@ -1533,7 +1619,7 @@ async function syncFichas(){
 }
 // nadador: arma su vista con los datos publicados
 function loadMiFicha(f){
-  const n={id:"yo",nombre:f.nombre,sexo:f.sexo,nacimiento:f.nacimiento,club:f.club,objetivos:f.objetivos,pruebasFav:f.pruebasFav,metas:f.metas||{},fbTor:f.fbTor||{}};
+  const n={id:"yo",nombre:f.nombre,sexo:f.sexo,nacimiento:f.nacimiento,club:f.club,objetivos:f.objetivos,pruebasFav:f.pruebasFav,pruebaTest:f.pruebaTest||"",metas:f.metas||{},fbTor:f.fbTor||{}};
   S.nad=[n];
   S.res=(f.res||[]).map((r,i)=>Object.assign({id:"r"+i,nadador:n.nombre},r));
   S.par=(f.par||[]).map((p,i)=>Object.assign({id:"p"+i,nadador:n.nombre},p));
@@ -2475,7 +2561,7 @@ R.mificha={html(){
 },bind(){if(!S.myThread||!S.myThread.nadadorId)R.yo.bind()}};
 R.marcas={html(){
   const n=S.nad[0];if(!n||!S.miFicha)return emptyBox(loading()?"Cargando…":"Tu ficha aún no está publicada","");
-  return marcasHTML(n,false)+rankingHTML(S.miRk)+(parOf(n).length?pasadasHTML(n):"")+imHTML(n);
+  return marcasHTML(n,false)+evalNadHTML(n,"Mis evaluaciones")+rankingHTML(S.miRk)+(parOf(n).length?pasadasHTML(n):"")+imHTML(n);
 },bind(){}};
 
 /* ---------- UMBRAL: meta por repetición para cada nadador ---------- */
