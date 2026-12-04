@@ -295,6 +295,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 .ficha-tabs{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:12px;background:var(--surface)}[data-ftp]:not([hidden]){display:grid;gap:16px;min-width:0}.ficha-top .row a.btn{white-space:nowrap}.ficha-tabs::-webkit-scrollbar{display:none}.ficha-tabs button{flex:1 0 auto;padding:10px 14px;font-weight:600}.seg.ficha-tabs{border-radius:12px}.salud-msg{background:color-mix(in srgb,var(--z4) 20%,transparent);border:1px solid color-mix(in srgb,var(--z4) 45%,transparent)}details.card>summary{cursor:pointer}
 .ev-list{display:grid}.ev-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.ev-n{display:grid;gap:2px;min-width:0}@media (max-width:560px){.ev-row{grid-template-columns:minmax(0,1fr) 110px}.ev-n{grid-column:1/-1}}
 .rumbo{text-align:left;gap:10px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),var(--surface)}.rumbo-k{font:700 12px/1.2 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.rumbo-n{font:800 104px/.9 var(--f-brand);letter-spacing:-.04em;color:var(--accent)}.rumbo-n small{font:800 24px var(--f-body);letter-spacing:0;margin-left:8px;color:var(--ink)}.rumbo-f{font:600 15px var(--f-body);color:var(--ink)}.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:6px}.ring{display:grid;justify-items:center;gap:4px;font:700 12px var(--f-body);text-align:center}.ring svg{width:68px;height:68px}.hoy-card{gap:8px}.hoy-t{font:800 22px/1.15 var(--f-body)}.hoy-s{font:600 16px/1.35 var(--f-body)}.hoy-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:2px dashed var(--line);font:600 14px var(--f-body)}.hoy-p b{font:700 30px var(--f-mono);color:var(--rope);white-space:nowrap}.check-go{width:100%;padding:15px;font-size:16px;border-radius:14px}.check-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.check-o{padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--f-body);cursor:pointer}.check-o.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}.check-ok{font:600 15px/1.35 var(--f-body);flex:1 1 200px}
+.esf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.esf-o{display:grid;gap:2px;justify-items:center;padding:9px 2px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:600 11px var(--f-body)}.esf-o b{font:800 20px var(--f-mono)}.esf-o.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent)}.seg-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .nov-list{display:grid;gap:8px}
 .nov{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--soft);color:inherit;text-decoration:none;border:1px solid transparent}
 .nov.on{border-color:var(--accent)}.nov-i{font-size:22px}.nov-t{display:grid;gap:2px;min-width:0}.nov-t small{font-size:11px;color:var(--muted);letter-spacing:.04em}.nov-t b{font-size:15px}.nov-t span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -488,7 +489,7 @@ function zoneRange(t,z){
 const volOf=s=>(s.series||[]).reduce((a,x)=>a+(+x.reps||0)*(+x.dist||0),0);
 
 /* ================= navegación ================= */
-const VIEWS=["plantel","tablero","rendimiento","evaluaciones","plan","tiempos","resultados","entrenos","resumen","evolucion","calculadora","videos","mensajes"];
+const VIEWS=["seguimiento","plantel","tablero","rendimiento","evaluaciones","plan","tiempos","resultados","entrenos","resumen","evolucion","calculadora","videos","mensajes"];
 function route(){
   const h=decodeURIComponent((location.hash||"#plantel").slice(1));
   let v=h,p="";
@@ -545,7 +546,7 @@ function ctxNad(){if(S.mode!=="coach")return null;
   return null}
 /* menú del coach: 6 grupos; los que tienen varias vistas muestran sub-pestañas arriba de la página */
 const NAV_GRUPOS={plantel:[["plantel","Plantel"],["tablero","Tablero"],["rendimiento","Rendimiento"],["evaluaciones","Evaluaciones"]],plan:[["plan","Plan"]],
-  entrenos:[["entrenos","Sesiones"],["resumen","Carga y sensaciones"],["evolucion","Tiempos e informes"],["videos","Videos"]],
+  entrenos:[["entrenos","Sesiones"],["seguimiento","Seguimiento"],["resumen","Carga y sensaciones"],["evolucion","Tiempos e informes"],["videos","Videos"]],
   competencia:[["tiempos","Mejores tiempos"],["resultados","Resultados"]],calculadora:[["calculadora","Calculadora"]],mensajes:[["mensajes","Mensajes"]]};
 const grupoDeVista=t=>Object.keys(NAV_GRUPOS).find(g=>NAV_GRUPOS[g].some(x=>x[0]===t))||t;
 S.navSub=(()=>{try{return JSON.parse(localStorage.getItem("sc-navsub")||"{}")||{}}catch(_){return {}}})();
@@ -2535,6 +2536,78 @@ function rankingHTML(rk){
     <div class="note">Tu posición con tu mejor marca de cada temporada, en tu categoría y rama, piscina separada. "↑" es lo que te falta para el puesto de arriba; "podio", para el 3.º.</div></section>`;
 }
 /* Inicio del nadador */
+/* ---------- SESIÓN HECHA + ESFUERZO ---------- */
+// En el mismo documento del día: buzon/<uid>/checkin/<fecha> {…, hecho:true|false, metros, esfuerzo:1-5, notaPost, tPost}
+const ESF=[[1,"Muy suave"],[2,"Suave"],[3,"Moderado"],[4,"Duro"],[5,"Máximo"]];
+S.postOpen=false;S.postSel={};S.miChecks=[];S.ciAll={};
+// días del plan con sesión para un grupo en la semana i (lunes a domingo)
+function sesionesPlanSemana(p,g,i){const out=[];if(!p||!p.inicio)return out;
+  for(let d=0;d<7;d++){const f=addDias(p.inicio,i*7+d),x=sesionDelDia(p,g,f);if(x&&x.k!=="desc"&&x.k!=="comp"&&!/^(—|-|nada|descanso)/i.test(String(x.txt||"").trim()))out.push({f,x})}return out}
+function resumenSemana(p,g,i,checks){const plan=sesionesPlanSemana(p,g,i),fs=new Set(plan.map(x=>x.f));
+  const reg=(checks||[]).filter(c=>c&&c.hecho!=null&&c.fecha>=addDias(p.inicio,i*7)&&c.fecha<=addDias(p.inicio,i*7+6));
+  const hechas=reg.filter(c=>c.hecho),esf=hechas.filter(c=>+c.esfuerzo>0);
+  return {plan:plan.length,hechas:hechas.length,enPlan:hechas.filter(c=>fs.has(c.fecha)).length,metros:hechas.reduce((a,c)=>a+(+c.metros||0),0),
+    esf:esf.length?esf.reduce((a,c)=>a+(+c.esfuerzo),0)/esf.length:null}}
+const pctTag=(a,b)=>{if(!b)return `<span class="chip">—</span>`;const v=Math.round(a/b*100),c=v>=80?"good":v>=50?"gold":"bad";return `<span class="chip" style="background:color-mix(in srgb,var(--${c}) 22%,transparent)">${v}%</span>`};
+// nadador: tarjeta "¿Cómo te fue hoy?" (en Inicio)
+function postHTML(){
+  const ci=S.miCheck,pl=S.miPlan,hoy=today(),s=pl&&pl.semanas?sesionDelDia(pl,pl.grupo,hoy):null;
+  if(!s||s.k==="desc")return "";
+  const si=semanaPlan(pl,hoy),rs=si!=null&&si>=0?resumenSemana(pl,pl.grupo,si,S.miChecks):null;
+  const sem=rs?`<div class="small muted">Esta semana: <b>${rs.hechas}</b> de ${rs.plan} sesiones${rs.metros?` · ${rs.metros.toLocaleString("es-CL")} m`:""}${rs.esf?` · esfuerzo promedio ${rs.esf.toFixed(1)}/5`:""}</div>`:"";
+  if(ci&&ci.hecho!=null&&!S.postOpen)return `<section class="card post"><div class="row"><span class="check-ok">${ci.hecho?`✅ Entreno registrado${ci.metros?` · <b>${(+ci.metros).toLocaleString("es-CL")} m</b>`:""}${ci.esfuerzo?` · esfuerzo <b>${ci.esfuerzo}/5</b>`:""}`:"⏸️ Hoy no pudiste entrenar"}${ci.notaPost?` · “${esc(ci.notaPost)}”`:""}</span><button class="btn ghost sm" id="po-edit">Cambiar</button></div>${sem}</section>`;
+  if(!S.postOpen)return `<section class="card post"><div class="head"><h3>¿Cómo te fue hoy?</h3></div><div class="small muted">Después de entrenar, cuéntale a tu coach si hiciste la sesión y cuánto te costó.</div>
+    <button type="button" class="btn ghost" id="po-open" style="width:100%">Registrar mi entreno</button>${sem}</section>`;
+  const v=S.postSel;
+  return `<section class="card post"><h3>¿Cómo te fue hoy?</h3>
+    <div class="check-opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="check-o${v.hecho===true?" on":""}" data-ph="1">✅ La hice</button><button type="button" class="check-o${v.hecho===false?" on":""}" data-ph="0">⏸️ No pude</button></div>
+    <div ${v.hecho===true?"":"hidden"} id="po-det" style="display:grid;gap:10px">
+      <label>Metros nadados (opcional)<input id="po-m" type="number" inputmode="numeric" min="0" step="50" value="${esc(v.metros||"")}" placeholder="3200"></label>
+      <div><div class="small" style="margin-bottom:6px">¿Cuánto te costó? (1 a 5)</div><div class="esf">${ESF.map(([k,l])=>`<button type="button" class="esf-o${+v.esfuerzo===k?" on":""}" data-pe="${k}" aria-pressed="${+v.esfuerzo===k}"><b>${k}</b><span>${l}</span></button>`).join("")}</div></div></div>
+    <label>Comentario (opcional)<input id="po-n" maxlength="140" value="${esc(v.notaPost||"")}" placeholder="Ej.: me costó el final, buena técnica"></label>
+    <div class="row"><button class="btn" id="po-send" ${v.hecho==null?"disabled":""}>Enviar a mi coach</button><button class="btn ghost sm" id="po-x">Cancelar</button><span id="po-msg" class="small"></span></div></section>`;
+}
+function bindPost(){
+  const v=S.postSel;
+  if($("#po-open"))$("#po-open").onclick=()=>{S.postOpen=true;S.postSel={};render(true)};
+  if($("#po-edit"))$("#po-edit").onclick=()=>{const c=S.miCheck||{};S.postOpen=true;S.postSel={hecho:c.hecho,metros:c.metros,esfuerzo:c.esfuerzo,notaPost:c.notaPost};render(true)};
+  if($("#po-x"))$("#po-x").onclick=()=>{S.postOpen=false;render(true)};
+  $$("[data-ph]").forEach(b=>b.onclick=()=>{v.hecho=b.dataset.ph==="1";$$("[data-ph]").forEach(x=>x.classList.toggle("on",x===b));$("#po-det").hidden=!v.hecho;$("#po-send").disabled=false});
+  $$("[data-pe]").forEach(b=>b.onclick=()=>{v.esfuerzo=+b.dataset.pe;$$("[data-pe]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))})});
+  if($("#po-send"))$("#po-send").onclick=async e=>{const hoy=today();v.metros=$("#po-m")?$("#po-m").value:"";v.notaPost=$("#po-n").value.trim();
+    const d=Object.assign({fecha:hoy,nombre:(S.nad[0]||{}).nombre||""},S.miCheck||{},{hecho:!!v.hecho,metros:v.hecho&&+v.metros>0?Math.round(+v.metros):null,esfuerzo:v.hecho&&v.esfuerzo?+v.esfuerzo:null,notaPost:v.notaPost,tPost:Date.now()});
+    e.target.disabled=true;if(await dbWrite(db=>db.doc("buzon/"+S.me+"/checkin/"+hoy).set(d),$("#po-msg"))){S.miCheck=d;S.postOpen=false;render(true)}else e.target.disabled=false};
+}
+// coach: seguimiento de cumplimiento y esfuerzo
+R.seguimiento={html(){
+  const p=S.plan;if(!S.gotPlan)return emptyBox("Cargando…","");
+  if(!p)return emptyBox("Sin plan","Carga el plan en la pestaña Plan para comparar lo planificado con lo que registran tus nadadores.");
+  const hoy=today(),si=semanaPlan(p,hoy),nSem=Math.max(...Object.values(p.semanas).map(a=>a.length)),cur=si==null?nSem-1:Math.max(0,si);
+  const con=S.nad.filter(n=>n.uid).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")),sin=S.nad.length-con.length;
+  // por semana, todo el equipo con acceso (solo semanas ya empezadas)
+  const sems=[];for(let i=0;i<=cur;i++){let plan=0,hechas=0,metros=0,es=0,ne=0;con.forEach(n=>{const r=resumenSemana(p,grupoDe(n),i,S.ciAll[n.id]);plan+=r.plan;hechas+=r.hechas;metros+=r.metros;if(r.esf!=null){es+=r.esf;ne++}});sems.push({i,plan,hechas,metros,esf:ne?es/ne:null})}
+  const tot=sems.reduce((a,x)=>({plan:a.plan+x.plan,hechas:a.hechas+x.hechas,metros:a.metros+x.metros}),{plan:0,hechas:0,metros:0});
+  const esfs=sems.filter(x=>x.esf!=null),esfProm=esfs.length?esfs.reduce((a,x)=>a+x.esf,0)/esfs.length:null;
+  const filas=con.map(n=>{const g=grupoDe(n),r=resumenSemana(p,g,cur,S.ciAll[n.id]);let cp=0,ch=0;for(let i=0;i<=cur;i++){const x=resumenSemana(p,g,i,S.ciAll[n.id]);cp+=x.plan;ch+=x.hechas}
+    const ult=(S.ciAll[n.id]||[]).filter(c=>c.hecho!=null).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""))[0];
+    return `<tr><td><a href="#ficha-${encodeURIComponent(n.id)}">${esc(n.nombre)}</a><div class="small muted">${esc(grupoNom(g))}</div></td>
+      <td class="num">${r.hechas} / ${r.plan}</td><td class="num">${r.metros?r.metros.toLocaleString("es-CL"):"—"}</td><td class="num">${r.esf!=null?r.esf.toFixed(1):"—"}</td>
+      <td class="num">${pctTag(ch,cp)}</td><td class="small muted">${ult?`${fmtD(ult.fecha).slice(0,5)} · ${ult.hecho?"✅"+(ult.esfuerzo?" "+ult.esfuerzo+"/5":""):"⏸️"}${ult.notaPost?` “${esc(ult.notaPost.slice(0,40))}”`:""}`:"Sin registros"}</td></tr>`}).join("");
+  return `<section class="card"><div class="head"><h2>Seguimiento</h2><span class="small muted">Semana ${cur+1} de ${nSem} · ${esc(p.competencia||"")}</span></div>
+    <div class="small muted">Lo que tus nadadores registran después de entrenar ("¿Cómo te fue hoy?") comparado con las sesiones del plan.</div>
+    <div class="stats"><div class="stat"><b>${tot.hechas} <small style="font-size:.5em">de ${tot.plan}</small></b><span>Sesiones hechas</span></div><div class="stat"><b>${tot.plan?Math.round(tot.hechas/tot.plan*100)+"%":"—"}</b><span>Cumplimiento</span></div>
+      <div class="stat"><b>${(tot.metros/1000).toFixed(1)}</b><span>Km nadados</span></div><div class="stat"><b>${esfProm!=null?esfProm.toFixed(1):"—"}</b><span>Esfuerzo promedio (1-5)</span></div></div></section>
+  <section class="card"><h3>Por semana · equipo</h3>
+    <div class="seg-charts"><div><div class="small muted">Metros nadados (km)</div>${barChart(sems.map(x=>({label:"S"+(x.i+1),value:+(x.metros/1000).toFixed(1)})),{h:140,fmt:v=>v})}</div>
+      <div><div class="small muted">Esfuerzo promedio (1-5)</div>${barChart(sems.map(x=>({label:"S"+(x.i+1),value:x.esf!=null?+x.esf.toFixed(1):0})),{h:140,fmt:v=>v,color:"var(--gold)"})}</div>
+      <div><div class="small muted">Cumplimiento (%)</div>${barChart(sems.map(x=>({label:"S"+(x.i+1),value:x.plan?Math.round(x.hechas/x.plan*100):0})),{h:140,fmt:v=>v+"%",color:"var(--good)"})}</div></div></section>
+  <section class="card"><h3>Esta semana por nadador</h3>
+    ${con.length?`<div class="tablewrap"><table><thead><tr><th>Nadador</th><th class="num">Sesiones</th><th class="num">Metros</th><th class="num">Esfuerzo</th><th class="num">Ciclo</th><th>Último registro</th></tr></thead><tbody>${filas}</tbody></table></div>`
+      :`<div class="muted small">Ningún nadador tiene acceso a la app todavía.</div>`}
+    ${sin?`<div class="note">${sin} nadador${sin>1?"es":""} sin acceso a la app no aparece${sin>1?"n":""} aquí.</div>`:""}
+    <div class="note">Sesiones = las registradas como hechas frente a los días con sesión de su grupo (piscina, gimnasio y aguas abiertas). Ciclo = cumplimiento desde la semana 1. Verde ≥ 80 %, amarillo ≥ 50 %.</div></section>`;
+},bind(){}};
+
 /* ---------- INICIO DEL NADADOR: "Rumbo a…" + cómo llego hoy ---------- */
 // Cómo llego: buzon/<uid>/checkin/<AAAA-MM-DD> {fecha, estado: bien|regular|molestia, nota, t, nombre}
 const CHECK_EST={bien:["😊","Bien"],regular:["😐","Regular"],molestia:["⚠️","Molestia"]};
@@ -2566,7 +2639,7 @@ function rumboHTML(n){
       <label>Algo que deba saber tu coach (opcional)<input id="ci-nota" maxlength="140" placeholder="Ej.: tensión en el hombro derecho" value="${esc((ci&&ci.nota)||"")}"></label>
       <div class="row"><button class="btn" id="ci-send" ${S.ciSel?"":"disabled"}>Enviar a mi coach</button><button class="btn ghost sm" id="ci-x">Cancelar</button><span id="ci-msg" class="small"></span></div>`
     :`<button type="button" class="btn check-go" id="ci-open">Avisar al coach cómo llego →</button>`}</section>`;
-  return hero+hoyCard+check;
+  return hero+hoyCard+check+postHTML();
 }
 function bindRumbo(){
   if($("#ci-open"))$("#ci-open").onclick=()=>{S.ciOpen=true;S.ciSel=(S.miCheck&&S.miCheck.estado)||"";render(true)};
@@ -2574,16 +2647,19 @@ function bindRumbo(){
   if($("#ci-x"))$("#ci-x").onclick=()=>{S.ciOpen=false;render(true)};
   $$("[data-ci]").forEach(b=>b.onclick=()=>{S.ciSel=b.dataset.ci;$$("[data-ci]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});$("#ci-send").disabled=false});
   if($("#ci-send"))$("#ci-send").onclick=async e=>{const hoy=today(),d={fecha:hoy,estado:S.ciSel,nota:$("#ci-nota").value.trim(),t:Date.now(),nombre:(S.nad[0]||{}).nombre||""};e.target.disabled=true;
-    if(await dbWrite(db=>db.doc("buzon/"+S.me+"/checkin/"+hoy).set(d),$("#ci-msg"))){S.miCheck=d;S.ciOpen=false;render(true)}else e.target.disabled=false};
+    const full=Object.assign({},S.miCheck||{},d);
+    if(await dbWrite(db=>db.doc("buzon/"+S.me+"/checkin/"+hoy).set(full),$("#ci-msg"))){S.miCheck=full;S.ciOpen=false;render(true)}else e.target.disabled=false};
+  bindPost();
 }
 // coach: escucha el "cómo llego" de hoy de cada nadador con acceso
-function subCheckins(){if(S.mode!=="coach"||!S.db)return;const hoy=today();
-  S.nad.filter(n=>n.uid).forEach(n=>{const k=n.uid+"|"+hoy;if(ciSubs[k])return;
-    ciSubs[k]=S.db.doc("buzon/"+n.uid+"/checkin/"+hoy).onSnapshot(s=>{const d=s.exists?s.data():null;if(d)S.checkins[n.id]=d;else delete S.checkins[n.id];render()},()=>{})})}
-function checkinsHTML(){const L=S.nad.filter(n=>S.checkins[n.id]).map(n=>({n,c:S.checkins[n.id]})).sort((a,b)=>(a.c.estado==="molestia"?0:a.c.estado==="regular"?1:2)-(b.c.estado==="molestia"?0:b.c.estado==="regular"?1:2));
+function subCheckins(){if(S.mode!=="coach"||!S.db)return;
+  S.nad.filter(n=>n.uid).forEach(n=>{const k=n.uid;if(ciSubs[k])return;
+    ciSubs[k]=S.db.collection("buzon/"+n.uid+"/checkin").onSnapshot(s=>{const L=s.docs.map(d=>d.data()||{});S.ciAll[n.id]=L;
+      const d=L.find(x=>x.fecha===today());if(d)S.checkins[n.id]=d;else delete S.checkins[n.id];render()},()=>{})})}
+function checkinsHTML(){const L=S.nad.filter(n=>S.checkins[n.id]&&(S.checkins[n.id].estado||S.checkins[n.id].hecho!=null)).map(n=>({n,c:S.checkins[n.id]})).sort((a,b)=>(a.c.estado==="molestia"?0:a.c.estado==="regular"?1:2)-(b.c.estado==="molestia"?0:b.c.estado==="regular"?1:2));
   const sinAviso=S.nad.filter(n=>n.uid&&!S.checkins[n.id]).length;
   return `<section class="card"><div class="head"><h3>Cómo llegan hoy</h3><span class="small muted">${L.length} aviso${L.length===1?"":"s"}${sinAviso?` · ${sinAviso} sin avisar`:""}</span></div>
-    ${L.length?`<div class="list">${L.map(({n,c})=>{const e=CHECK_EST[c.estado]||["•",c.estado];return `<a class="item" href="#ficha-${encodeURIComponent(n.id)}"><span style="font-size:22px">${e[0]}</span><div class="main"><div class="nm">${esc(n.nombre)} <span class="small ${c.estado==="molestia"?"down":"muted"}">${e[1]}</span></div>${c.nota?`<div class="small muted">“${esc(c.nota)}”</div>`:""}</div><span class="date">${new Date(c.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}</span></a>`}).join("")}</div>`
+    ${L.length?`<div class="list">${L.map(({n,c})=>{const e=CHECK_EST[c.estado]||[c.hecho?"✅":"⏸️",""];return `<a class="item" href="#ficha-${encodeURIComponent(n.id)}"><span style="font-size:22px">${e[0]}</span><div class="main"><div class="nm">${esc(n.nombre)} <span class="small ${c.estado==="molestia"?"down":"muted"}">${e[1]}</span></div>${c.nota?`<div class="small muted">“${esc(c.nota)}”</div>`:""}${c.hecho!=null?`<div class="small">${c.hecho?`✅ Entrenó${c.metros?" · "+(+c.metros).toLocaleString("es-CL")+" m":""}${c.esfuerzo?" · esfuerzo "+c.esfuerzo+"/5":""}`:"⏸️ No entrenó"}${c.notaPost?` · “${esc(c.notaPost)}”`:""}</div>`:""}</div><span class="date">${new Date(c.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}</span></a>`}).join("")}</div>`
       :`<div class="muted small">Todavía nadie avisa cómo llega. Tus nadadores lo hacen desde su Inicio con "Avisar al coach cómo llego".</div>`}</section>`}
 R.mificha={html(){
   const th=S.myThread;
@@ -3218,6 +3294,7 @@ route();
     try{S.canWrite=await S.user.can("data.write")}catch(_){S.canWrite=null}
     if(S.me){db.doc("buzon/"+S.me).onSnapshot(s=>{S.myThread=s.exists?s.data()||{}:null;S.gotThread=true;render()},()=>{S.gotThread=true;render()});
       db.doc("buzon/"+S.me+"/checkin/"+today()).onSnapshot(s=>{S.miCheck=s.exists?s.data()||null:null;render()},()=>{});
+      db.collection("buzon/"+S.me+"/checkin").onSnapshot(s=>{S.miChecks=s.docs.map(d=>d.data()||{});render()},()=>{});
       db.doc("buzon/"+S.me+"/ficha/datos").onSnapshot(s=>{S.miFicha=s.exists?s.data()||null:null;if(S.miFicha)loadMiFicha(S.miFicha);S.gotFicha=true;render()},()=>{S.gotFicha=true;render()})}
     route();return;
   }
