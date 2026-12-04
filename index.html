@@ -296,6 +296,28 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 .ev-list{display:grid}.ev-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.ev-n{display:grid;gap:2px;min-width:0}@media (max-width:560px){.ev-row{grid-template-columns:minmax(0,1fr) 110px}.ev-n{grid-column:1/-1}}
 .rumbo{text-align:left;gap:10px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),var(--surface)}.rumbo-k{font:700 12px/1.2 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.rumbo-n{font:800 104px/.9 var(--f-brand);letter-spacing:-.04em;color:var(--accent)}.rumbo-n small{font:800 24px var(--f-body);letter-spacing:0;margin-left:8px;color:var(--ink)}.rumbo-f{font:600 15px var(--f-body);color:var(--ink)}.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:6px}.ring{display:grid;justify-items:center;gap:4px;font:700 12px var(--f-body);text-align:center}.ring svg{width:68px;height:68px}.hoy-card{gap:8px}.hoy-t{font:800 22px/1.15 var(--f-body)}.hoy-s{font:600 16px/1.35 var(--f-body)}.hoy-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:2px dashed var(--line);font:600 14px var(--f-body)}.hoy-p b{font:700 30px var(--f-mono);color:var(--rope);white-space:nowrap}.check-go{width:100%;padding:15px;font-size:16px;border-radius:14px}.check-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.check-o{padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--f-body);cursor:pointer}.check-o.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}.check-ok{font:600 15px/1.35 var(--f-body);flex:1 1 200px}
 .esf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.esf-o{display:grid;gap:2px;justify-items:center;padding:9px 2px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:600 11px var(--f-body)}.esf-o b{font:800 20px var(--f-mono)}.esf-o.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent)}.seg-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+/* ===== Modo escritorio del coach (pantallas de 1180 px o más) =====
+   body.coach-desk: más ancho en todas las vistas del coach.
+   body.desk-grid: en las vistas de resumen, tarjetas en 2 columnas; lo ancho (tablas, gráficos, listas largas) ocupa todo. */
+@media (min-width:1180px){
+  body.coach-desk header.top .wrap,body.coach-desk main.wrap{max-width:1380px}
+  body.coach-desk:not(.desk-grid) main.wrap>*{width:100%;max-width:1000px;justify-self:center}
+  body.desk-grid main.wrap,body.desk-grid [data-ftp]:not([hidden]),body.desk-grid [data-ptp]:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;grid-auto-flow:row dense}
+  body.desk-grid :is(main.wrap,[data-ftp],[data-ptp])>:is(.subnav,.ctxbar,.msg,.stats,.ficha-tabs,.plan-top,.rumbo,.empty,[data-ftp],[data-ptp],a.back,.desk-full),
+  body.desk-grid :is(main.wrap,[data-ftp],[data-ptp])>.card:has(.tablewrap,.rt-list,.plan-weeks,.ev-list,.seg-charts,.vgrid,.dash-grid,.chatbox,.splits){grid-column:1/-1}
+  body.desk-grid :is(main.wrap,[data-ftp],[data-ptp])>:is(.ficha-top,.card:has(>h2,>.head>h2,>.head>div>h2)){grid-column:1/-1}
+  body.desk-grid .chart{max-height:260px}
+  body.desk-grid .card .list:not(.chatbox){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  body.desk-grid .card .list>.item:nth-child(2){border-top:0}
+  body.desk-grid .rt-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.desk-grid .plan-weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.desk-grid .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.desk-grid .ev-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;display:grid}
+  body.desk-grid .ev-row:nth-child(2){border-top:0}
+}
+@media (min-width:1600px){
+  body.desk-grid .rt-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .nov-list{display:grid;gap:8px}
 .nov{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--soft);color:inherit;text-decoration:none;border:1px solid transparent}
 .nov.on{border-color:var(--accent)}.nov-i{font-size:22px}.nov-t{display:grid;gap:2px;min-width:0}.nov-t small{font-size:11px;color:var(--muted);letter-spacing:.04em}.nov-t b{font-size:15px}.nov-t span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -527,6 +549,7 @@ function render(force){
   if(hold){S.pending=true;if(S.view==="video")refreshMarks();return}
   S.pending=false;
   const fn=S.mode==="?"?{html:()=>emptyBox("Cargando…","")}:(R[S.view]||R.plantel);
+  deskMode();
   const html=banner()+msgBanner()+subNav()+ctxBar()+fn.html();
   try{const c=S.mode==="coach"?S.nad.filter(n=>unread(S.buz[tk(n)],"coach")).length:(unread(S.myThread,"nadador")?1:0);document.title=(c?`(${c}) `:"")+"SplitCoach"}catch(_){}
   // si no cambió nada en pantalla, no se re-dibuja: así no se pierden archivos elegidos ni lo escrito
@@ -550,6 +573,8 @@ const NAV_GRUPOS={plantel:[["plantel","Plantel"],["tablero","Tablero"],["rendimi
   competencia:[["tiempos","Mejores tiempos"],["resultados","Resultados"]],calculadora:[["calculadora","Calculadora"]],mensajes:[["mensajes","Mensajes"]]};
 const grupoDeVista=t=>Object.keys(NAV_GRUPOS).find(g=>NAV_GRUPOS[g].some(x=>x[0]===t))||t;
 S.navSub=(()=>{try{return JSON.parse(localStorage.getItem("sc-navsub")||"{}")||{}}catch(_){return {}}})();
+const DESK_GRID=new Set(["plantel","tablero","rendimiento","evaluaciones","plan","seguimiento","resumen","ficha","mensajes"]);
+function deskMode(){const b=document.body;if(!b)return;b.classList.toggle("coach-desk",S.mode==="coach");b.classList.toggle("desk-grid",S.mode==="coach"&&DESK_GRID.has(S.view))}
 function subNav(){
   if(S.mode!=="coach")return "";const t=S.navTab,g=grupoDeVista(t),L=NAV_GRUPOS[g];if(!L||L.length<2)return "";
   return `<nav class="seg subnav no-print" aria-label="Secciones">${L.map(([v,l])=>`<a href="#${v}" aria-current="${v===t?"page":"false"}">${l}</a>`).join("")}</nav>`;
