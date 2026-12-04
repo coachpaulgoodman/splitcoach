@@ -294,6 +294,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 [data-ptp]:not([hidden]){display:grid;gap:16px;min-width:0}.subnav{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:12px;background:var(--surface)}.subnav::-webkit-scrollbar{display:none}.subnav a{flex:1 0 auto;text-align:center;padding:10px 14px;font-weight:600;text-decoration:none;color:var(--muted);white-space:nowrap}.subnav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}.seg.subnav{border-radius:12px}
 .ficha-tabs{display:flex;flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:12px;background:var(--surface)}[data-ftp]:not([hidden]){display:grid;gap:16px;min-width:0}.ficha-top .row a.btn{white-space:nowrap}.ficha-tabs::-webkit-scrollbar{display:none}.ficha-tabs button{flex:1 0 auto;padding:10px 14px;font-weight:600}.seg.ficha-tabs{border-radius:12px}.salud-msg{background:color-mix(in srgb,var(--z4) 20%,transparent);border:1px solid color-mix(in srgb,var(--z4) 45%,transparent)}details.card>summary{cursor:pointer}
 .ev-list{display:grid}.ev-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.ev-n{display:grid;gap:2px;min-width:0}@media (max-width:560px){.ev-row{grid-template-columns:minmax(0,1fr) 110px}.ev-n{grid-column:1/-1}}
+.rumbo{text-align:left;gap:10px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),var(--surface)}.rumbo-k{font:700 12px/1.2 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.rumbo-n{font:800 104px/.9 var(--f-brand);letter-spacing:-.04em;color:var(--accent)}.rumbo-n small{font:800 24px var(--f-body);letter-spacing:0;margin-left:8px;color:var(--ink)}.rumbo-f{font:600 15px var(--f-body);color:var(--ink)}.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:6px}.ring{display:grid;justify-items:center;gap:4px;font:700 12px var(--f-body);text-align:center}.ring svg{width:68px;height:68px}.hoy-card{gap:8px}.hoy-t{font:800 22px/1.15 var(--f-body)}.hoy-s{font:600 16px/1.35 var(--f-body)}.hoy-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:2px dashed var(--line);font:600 14px var(--f-body)}.hoy-p b{font:700 30px var(--f-mono);color:var(--rope);white-space:nowrap}.check-go{width:100%;padding:15px;font-size:16px;border-radius:14px}.check-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.check-o{padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--f-body);cursor:pointer}.check-o.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}.check-ok{font:600 15px/1.35 var(--f-body);flex:1 1 200px}
 .nov-list{display:grid;gap:8px}
 .nov{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--soft);color:inherit;text-decoration:none;border:1px solid transparent}
 .nov.on{border-color:var(--accent)}.nov-i{font-size:22px}.nov-t{display:grid;gap:2px;min-width:0}.nov-t small{font-size:11px;color:var(--muted);letter-spacing:.04em}.nov-t b{font-size:15px}.nov-t span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -911,9 +912,9 @@ R.plan={html(){
   const hoyHTML=GRUPOS.map(([g,gl])=>{const s=sesionDelDia(p,g,hoy);const nG=S.nad.filter(n=>grupoDe(n)===g).length;
     return `<div class="plan-hoy"><div class="small muted">${gl} · ${nG} nadador${nG===1?"":"es"}</div><b>${s?esc(s.label):"Sin sesión"}</b><div>${s?esc(s.txt):"Fuera del plan"}</div></div>`}).join("");
   // asistencia
-  const fA=S.asisF||hoy,pres=new Set(asisDe(fA)),orden=S.nad.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+  const fA=S.asisF||hoy,asisF0=fA!==hoy,pres=new Set(asisDe(fA)),orden=S.nad.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
   const asis=`<section class="card"><div class="head"><h3>Asistencia</h3><input id="as-f" type="date" value="${esc(fA)}" style="width:auto"></div>
-    <div class="chips">${orden.map(n=>`<button type="button" class="chip asis${pres.has(n.id)?" on":""}" data-as="${esc(n.id)}" aria-pressed="${pres.has(n.id)}">${pres.has(n.id)?"✓ ":""}${esc(n.nombre)}</button>`).join("")||`<span class="muted small">Agrega nadadores en Plantel.</span>`}</div>
+    <div class="chips">${orden.map(n=>`<button type="button" class="chip asis${pres.has(n.id)?" on":""}" data-as="${esc(n.id)}" aria-pressed="${pres.has(n.id)}">${pres.has(n.id)?"✓ ":""}${esc(n.nombre)}${S.checkins[n.id]&&!asisF0?" "+(CHECK_EST[S.checkins[n.id].estado]||[""])[0]:""}</button>`).join("")||`<span class="muted small">Agrega nadadores en Plantel.</span>`}</div>
     <div class="small muted"><b>${pres.size}</b> de ${orden.length} presentes · se guarda al tocar</div><span id="as-msg" class="small"></span></section>`;
   // semanas
   const g=S.planG,ws=p.semanas[g]||[];
@@ -943,7 +944,7 @@ R.plan={html(){
       <div class="form three" style="margin-top:10px"><label>Competencia<input id="pl-comp" value="${esc(p.competencia||"")}"></label><label>Fecha<input id="pl-fecha" type="date" value="${esc(p.fecha||"")}"></label><label>Lunes de la semana 1<input id="pl-ini" type="date" value="${esc(p.inicio||"")}"></label>
       <div class="row full"><button class="btn sm" id="pl-save">Guardar</button><span id="pl-msg" class="small"></span></div></div></details></section>
     <div class="seg ficha-tabs" role="tablist" aria-label="Secciones del plan">${[["hoy","Hoy y asistencia"],["ritmos","Grupos y ritmos"],["semanas","Semanas"]].map(([k,l])=>`<button type="button" role="tab" data-pt="${k}" aria-selected="${S.pTab===k}" aria-pressed="${S.pTab===k}">${l}</button>`).join("")}</div>
-    <div data-ptp="hoy"${S.pTab==="hoy"?"":" hidden"}><section class="card"><h3>Hoy · ${fmtD(hoy)}</h3><div class="plan-hoys">${hoyHTML}</div></section>${asis}</div>
+    <div data-ptp="hoy"${S.pTab==="hoy"?"":" hidden"}><section class="card"><h3>Hoy · ${fmtD(hoy)}</h3><div class="plan-hoys">${hoyHTML}</div></section>${checkinsHTML()}${asis}</div>
     <div data-ptp="ritmos"${S.pTab==="ritmos"?"":" hidden"}>${ritmos}</div>
     <div data-ptp="semanas"${S.pTab==="semanas"?"":" hidden"}>${semanas}</div>`;
 },bind(){
@@ -2534,6 +2535,56 @@ function rankingHTML(rk){
     <div class="note">Tu posición con tu mejor marca de cada temporada, en tu categoría y rama, piscina separada. "↑" es lo que te falta para el puesto de arriba; "podio", para el 3.º.</div></section>`;
 }
 /* Inicio del nadador */
+/* ---------- INICIO DEL NADADOR: "Rumbo a…" + cómo llego hoy ---------- */
+// Cómo llego: buzon/<uid>/checkin/<AAAA-MM-DD> {fecha, estado: bien|regular|molestia, nota, t, nombre}
+const CHECK_EST={bien:["😊","Bien"],regular:["😐","Regular"],molestia:["⚠️","Molestia"]};
+S.miCheck=null;S.ciOpen=false;S.ciSel="";S.checkins={};const ciSubs={};
+const abPrueba=p=>{const e=estiloOf(p);return distOf(p)+" "+({Libre:"L",Espalda:"E",Pecho:"P",Mariposa:"M",Combinado:"CI"}[e]||e)};
+function anillo(pct,lbl,ok){const C=94.25,d=Math.max(0,Math.min(100,pct))/100*C;
+  return `<div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3.6"/>
+    <circle cx="18" cy="18" r="15" fill="none" stroke="${ok?"var(--good)":"var(--gold)"}" stroke-width="3.6" stroke-dasharray="${d.toFixed(1)} ${C}" transform="rotate(-90 18 18)" stroke-linecap="round"/>
+    <text x="18" y="20.6" text-anchor="middle" font-size="${ok?9:7.6}" font-weight="800" fill="var(--ink)" font-family="var(--f-body)">${ok?"✓":(Math.floor(pct*10)/10).toString().replace(".",",")+"%"}</text></svg><span>${esc(lbl)}</span></div>`}
+function rumboHTML(n){
+  const pl=S.miPlan,hoy=today(),nom=esc(String(n.nombre||"").split(" ")[0]);
+  const dias=pl&&pl.fecha?diasEntre(hoy,pl.fecha):null;
+  const metas=marcasData(n).filter(x=>x.meta!=null&&x.pb).slice(0,4);
+  const s=pl&&pl.semanas?sesionDelDia(pl,pl.grupo,hoy):null,man=pl&&pl.semanas?sesionDelDia(pl,pl.grupo,addDias(hoy,1)):null,r=pl&&pl.ritmo;
+  const diaNom=new Date(hoy+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long"});
+  const ci=S.miCheck,ce=ci&&CHECK_EST[ci.estado];
+  const hero=`<section class="card rumbo">
+    <div class="rumbo-k">${nom}${pl&&pl.competencia?` · rumbo a ${esc(pl.competencia)}`:""}</div>
+    ${dias!=null&&dias>=0?`<div class="rumbo-n">${dias===0?"¡Hoy!":dias}${dias>0?`<small>día${dias>1?"s":""}</small>`:""}</div><div class="rumbo-f">${esc(pl.competencia||"")} · ${fmtD(pl.fecha)}</div>`
+      :`<h2>Hola, ${nom}</h2>`}
+    ${metas.length?`<div class="rings">${metas.map(x=>{const ok=x.pb.seg<=x.meta;return anillo(ok?100:x.meta/x.pb.seg*100,abPrueba(x.prueba)+(x.pis==="50"?" · 50":""),ok)}).join("")}</div>
+      <div class="small muted" style="text-align:center">Qué tan cerca estás de cada meta</div>`:""}</section>`;
+  const hoyCard=s?`<section class="card hoy-card"><div class="rumbo-k" style="color:var(--accent)">Hoy · ${esc(diaNom)}</div>
+    <h3 class="hoy-t">${esc(s.label)}</h3><div class="hoy-s">${esc(s.txt)}</div>
+    ${r&&r.p100&&["lun","mie","sab","comp"].includes(s.k)?`<div class="hoy-p"><span>Tu ritmo de prueba /100<br><small class="muted">${esc(r.prueba)} · ${esc(r.fuente)}</small></span><b>${fmtT(r.p100)}</b></div>`:""}
+    ${man?`<div class="small muted">Mañana: <b>${esc(man.label)}</b> · ${esc(man.txt)}</div>`:""}</section>`:"";
+  const check=`<section class="card check">${ce&&!S.ciOpen?`<div class="row"><span class="check-ok">${ce[0]} Le avisaste a tu coach: <b>${ce[1]}</b>${ci.nota?` · “${esc(ci.nota)}”`:""}</span><button class="btn ghost sm" id="ci-edit">Cambiar</button></div>`
+    :S.ciOpen?`<h3>¿Cómo llegas hoy?</h3><div class="check-opts">${Object.entries(CHECK_EST).map(([k,[e,l]])=>`<button type="button" class="check-o${S.ciSel===k?" on":""}" data-ci="${k}" aria-pressed="${S.ciSel===k}">${e} ${l}</button>`).join("")}</div>
+      <label>Algo que deba saber tu coach (opcional)<input id="ci-nota" maxlength="140" placeholder="Ej.: tensión en el hombro derecho" value="${esc((ci&&ci.nota)||"")}"></label>
+      <div class="row"><button class="btn" id="ci-send" ${S.ciSel?"":"disabled"}>Enviar a mi coach</button><button class="btn ghost sm" id="ci-x">Cancelar</button><span id="ci-msg" class="small"></span></div>`
+    :`<button type="button" class="btn check-go" id="ci-open">Avisar al coach cómo llego →</button>`}</section>`;
+  return hero+hoyCard+check;
+}
+function bindRumbo(){
+  if($("#ci-open"))$("#ci-open").onclick=()=>{S.ciOpen=true;S.ciSel=(S.miCheck&&S.miCheck.estado)||"";render(true)};
+  if($("#ci-edit"))$("#ci-edit").onclick=()=>{S.ciOpen=true;S.ciSel=S.miCheck.estado;render(true)};
+  if($("#ci-x"))$("#ci-x").onclick=()=>{S.ciOpen=false;render(true)};
+  $$("[data-ci]").forEach(b=>b.onclick=()=>{S.ciSel=b.dataset.ci;$$("[data-ci]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});$("#ci-send").disabled=false});
+  if($("#ci-send"))$("#ci-send").onclick=async e=>{const hoy=today(),d={fecha:hoy,estado:S.ciSel,nota:$("#ci-nota").value.trim(),t:Date.now(),nombre:(S.nad[0]||{}).nombre||""};e.target.disabled=true;
+    if(await dbWrite(db=>db.doc("buzon/"+S.me+"/checkin/"+hoy).set(d),$("#ci-msg"))){S.miCheck=d;S.ciOpen=false;render(true)}else e.target.disabled=false};
+}
+// coach: escucha el "cómo llego" de hoy de cada nadador con acceso
+function subCheckins(){if(S.mode!=="coach"||!S.db)return;const hoy=today();
+  S.nad.filter(n=>n.uid).forEach(n=>{const k=n.uid+"|"+hoy;if(ciSubs[k])return;
+    ciSubs[k]=S.db.doc("buzon/"+n.uid+"/checkin/"+hoy).onSnapshot(s=>{const d=s.exists?s.data():null;if(d)S.checkins[n.id]=d;else delete S.checkins[n.id];render()},()=>{})})}
+function checkinsHTML(){const L=S.nad.filter(n=>S.checkins[n.id]).map(n=>({n,c:S.checkins[n.id]})).sort((a,b)=>(a.c.estado==="molestia"?0:a.c.estado==="regular"?1:2)-(b.c.estado==="molestia"?0:b.c.estado==="regular"?1:2));
+  const sinAviso=S.nad.filter(n=>n.uid&&!S.checkins[n.id]).length;
+  return `<section class="card"><div class="head"><h3>Cómo llegan hoy</h3><span class="small muted">${L.length} aviso${L.length===1?"":"s"}${sinAviso?` · ${sinAviso} sin avisar`:""}</span></div>
+    ${L.length?`<div class="list">${L.map(({n,c})=>{const e=CHECK_EST[c.estado]||["•",c.estado];return `<a class="item" href="#ficha-${encodeURIComponent(n.id)}"><span style="font-size:22px">${e[0]}</span><div class="main"><div class="nm">${esc(n.nombre)} <span class="small ${c.estado==="molestia"?"down":"muted"}">${e[1]}</span></div>${c.nota?`<div class="small muted">“${esc(c.nota)}”</div>`:""}</div><span class="date">${new Date(c.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}</span></a>`}).join("")}</div>`
+      :`<div class="muted small">Todavía nadie avisa cómo llega. Tus nadadores lo hacen desde su Inicio con "Avisar al coach cómo llego".</div>`}</section>`}
 R.mificha={html(){
   const th=S.myThread;
   if(!S.me||!S.gotThread||!th||!th.nadadorId)return R.yo.html();
@@ -2552,13 +2603,16 @@ R.mificha={html(){
     meta?card("#marcas","🎯","Próxima meta",`${esc(meta.prueba)} ${esc(meta.pis)} m: ${fmtT(meta.meta)}`,`PB ${fmtT(meta.pb.seg)} · faltan ${(meta.pb.seg-meta.meta).toFixed(2)} s`,false):"",
     tor?card("#torneos","🏅","Último torneo · "+fmtD(tor.fecha),esc(tor.torneo),`${torRs.length} prueba${torRs.length>1?"s":""}${(m=>m?` · ${m} medalla${m>1?"s":""}`:"")(torRs.filter(r=>r.lugar>=1&&r.lugar<=3).length)}`,false):""
   ].filter(Boolean).join("");
-  return `<section class="card"><div class="row" style="gap:14px"><span class="avatar" style="width:52px;height:52px;font-size:20px">${esc(initials(n.nombre))}</span>
+  return S.miPlan?rumboHTML(n)+`<section class="card"><h3>Novedades</h3>${items?`<div class="nov-list">${items}</div>`:`<div class="muted small">Todavía no hay novedades. Aquí verás tus informes, videos, mensajes y metas.</div>`}</section>
+    ${n.objetivos?`<section class="card"><h3>Objetivos de temporada</h3><div class="bt">${esc(n.objetivos)}</div></section>`:""}
+    ${S.miFicha.act?`<div class="note" style="text-align:center">Actualizado ${fmtTs(S.miFicha.act)}</div>`:""}`:
+  `<section class="card"><div class="row" style="gap:14px"><span class="avatar" style="width:52px;height:52px;font-size:20px">${esc(initials(n.nombre))}</span>
       <div class="grow"><h2>Hola, ${esc(String(n.nombre||"").split(" ")[0])}</h2><div class="chips" style="margin-top:6px">${n.club?`<span class="chip">${esc(n.club)}</span>`:""}${e!=null?`<span class="chip">${e} años · ${esc(catDe(e))}</span>`:""}</div></div></div></section>
     ${planNadHTML(S.miPlan)}
     <section class="card"><h3>Novedades</h3>${items?`<div class="nov-list">${items}</div>`:`<div class="muted small">Todavía no hay novedades. Aquí verás tus informes, videos, mensajes y metas.</div>`}</section>
     ${n.objetivos?`<section class="card"><h3>Objetivos de temporada</h3><div class="bt">${esc(n.objetivos)}</div></section>`:""}
     ${S.miFicha.act?`<div class="note" style="text-align:center">Actualizado ${fmtTs(S.miFicha.act)}</div>`:""}`;
-},bind(){if(!S.myThread||!S.myThread.nadadorId)R.yo.bind()}};
+},bind(){if(!S.myThread||!S.myThread.nadadorId){R.yo.bind();return}bindRumbo()}};
 R.marcas={html(){
   const n=S.nad[0];if(!n||!S.miFicha)return emptyBox(loading()?"Cargando…":"Tu ficha aún no está publicada","");
   return marcasHTML(n,false)+evalNadHTML(n,"Mis evaluaciones")+rankingHTML(S.miRk)+(parOf(n).length?pasadasHTML(n):"")+imHTML(n);
@@ -3163,6 +3217,7 @@ route();
     try{S.me=await S.user.id()}catch(_){}
     try{S.canWrite=await S.user.can("data.write")}catch(_){S.canWrite=null}
     if(S.me){db.doc("buzon/"+S.me).onSnapshot(s=>{S.myThread=s.exists?s.data()||{}:null;S.gotThread=true;render()},()=>{S.gotThread=true;render()});
+      db.doc("buzon/"+S.me+"/checkin/"+today()).onSnapshot(s=>{S.miCheck=s.exists?s.data()||null:null;render()},()=>{});
       db.doc("buzon/"+S.me+"/ficha/datos").onSnapshot(s=>{S.miFicha=s.exists?s.data()||null:null;if(S.miFicha)loadMiFicha(S.miFicha);S.gotFicha=true;render()},()=>{S.gotFicha=true;render()})}
     route();return;
   }
@@ -3177,7 +3232,7 @@ route();
   try{S.sample=await window.claude.use("sample")}catch(_){}
   const sub=(col,key,map)=>db.collection(col).onSnapshot(snap=>{S[key]=snap.docs.map(d=>map(Object.assign({},d.data()||{},{id:d.id})));S.got[key]=1;render()},
     e=>{S.got[key]=1;$("#view").insertAdjacentHTML("afterbegin",`<div class="msg err">No se pudieron leer los datos (${esc(e.code)}). Recarga la página.</div>`)});
-  db.collection("nadadores").onSnapshot(snap=>{S.nad=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));S.got.nad=1;render();autoLink()},
+  db.collection("nadadores").onSnapshot(snap=>{S.nad=snap.docs.map(d=>Object.assign({},d.data()||{},{id:d.id}));S.got.nad=1;render();autoLink();subCheckins()},
     e=>{S.got.nad=1;$("#view").insertAdjacentHTML("afterbegin",`<div class="msg err">No se pudieron leer los datos (${esc(e.code)}). Recarga la página.</div>`)});
   db.collection("resultados").onSnapshot(snap=>{S.resDocs=snap.docs.map(d=>{const x=Object.assign({},d.data()||{},{id:d.id});x.seg=typeof x.seg==="number"?x.seg:parseT(x.tiempo);return x});mergeRes();S.got.res=1;render()},
     e=>{S.got.res=1;$("#view").insertAdjacentHTML("afterbegin",`<div class="msg err">No se pudieron leer los resultados (${esc(e.code)}). Recarga la página.</div>`)});
