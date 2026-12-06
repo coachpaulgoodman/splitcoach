@@ -1633,7 +1633,7 @@ async function syncFichas(){
     const payload={nombre:n.nombre||"",sexo:n.sexo||"",nacimiento:n.nacimiento||"",club:n.club||"",objetivos:n.objetivos||"",pruebasFav:n.pruebasFav||"",pruebaTest:n.pruebaTest||"",metas:n.metas||{},fbTor:n.fbTor||{},coachTel:(S.aj&&S.aj.tel)||"",
       res:resOf(n.nombre).filter(r=>r.seg!=null).map(r=>({prueba:r.prueba,piscina:String(r.piscina||""),seg:r.seg,tiempo:r.tiempo||"",fecha:r.fecha||"",torneo:r.torneo||"",lugar:r.lugar||null})),
       par:S.par.filter(p=>ks.has(norm(p.nadador))).map(p=>({prueba:p.prueba,piscina:String(p.piscina||""),tramo:p.tramo,tipo:p.tipo||"",fecha:p.fecha||"",torneo:p.torneo||"",splits:p.splits||[]})),
-      vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null})),
+      vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null,brazada:v.brazada||null})),
       plan:S.plan&&S.plan.semanas?(g=>{const r=ritmoObj(n);return {competencia:S.plan.competencia||"",fecha:S.plan.fecha||"",inicio:S.plan.inicio||"",grupo:g,semanas:{[g]:S.plan.semanas[g]||[]},
         ritmo:r&&r.r?{prueba:r.prueba,seg:r.r.seg,p100:r.p100,p50:r.p50,fuente:r.fuente}:null}})(grupoDe(n)):null,
       inf:(S.inf||[]).filter(i=>i.nadador===n.id).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,20).map(i=>({id:i.id,fecha:i.fecha||"",titulo:i.titulo||"",data:i.data||null,pdf:i.pdf||null}))};
@@ -3047,7 +3047,7 @@ R.video={html(){
     <div class="stage" id="stage"><div class="vbox"><video id="vid" ${v.local?`src="${v.src}"`:`data-media="${esc(v.assetId)}" crossorigin="anonymous"`} playsinline preload="auto"></video><canvas id="ov"></canvas></div></div>
     <div class="ctrl"><button class="btn sm" id="pp">▶</button><button class="btn ghost sm" id="fb" aria-label="Cuadro anterior">◀︎ 1</button><button class="btn ghost sm" id="ff" aria-label="Cuadro siguiente">1 ▶︎</button>
       <select id="rate" style="width:auto;padding:4px 8px" aria-label="Velocidad"><option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select>
-      <button class="btn ghost sm" id="snd" aria-label="Sonido">🔊</button><span class="time" id="tc">0.00</span><button class="btn danger sm" id="clrplay" hidden>✕ Borrar y seguir</button></div>
+      <button class="btn ghost sm" id="snd" aria-label="Sonido">🔊</button><span class="time" id="tc">0.00</span><button class="btn danger sm" id="clrplay" hidden>✕ Borrar y seguir</button><span id="bz-q" class="coach-only" style="display:inline-flex;gap:6px;margin-left:auto"></span></div>
     <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Posición">
     <div class="tools" role="toolbar" aria-label="Dibujo">
       <button class="btn ghost sm" data-tool="flecha">➜ Flecha</button><button class="btn ghost sm" data-tool="circulo">◯ Círculo</button><button class="btn ghost sm" data-tool="angulo">∠ Ángulo</button>
@@ -3066,9 +3066,21 @@ R.video={html(){
       <div class="row"><button class="btn ghost sm" data-tool="bo">🌊 Breakout</button><button class="btn ghost sm" data-tool="cy">🔁 Ciclos (DPS)</button><button class="btn ghost sm" id="rc-und">↶ Último punto</button><button class="btn ghost sm" id="rc-clr">Borrar carrera</button></div>
     </div>
     <div class="kpi" id="rc-k"></div><div id="rc-cy" class="small"></div></section>
-  <section class="card coach-only"><h3>Frecuencia de brazada</h3>
-    <div class="row"><button class="btn" id="tap">Ciclo</button><button class="btn ghost sm" id="tapr">Reiniciar</button><span class="small muted">Toca en cada entrada de la misma mano. Usa el tiempo del video, así funciona en cámara lenta.</span></div>
-    <div class="kpi" id="sr"></div></section>
+  ${!ro||(v.brazada&&(v.brazada.ev||[]).length)?`<section class="card" id="bz-card"><div class="head"><h3>Análisis de brazada</h3></div>
+    <div class="coach-only" style="display:grid;gap:8px">
+      <div class="note">Pon el video en 0,25× o avanza cuadro a cuadro y marca cada <b>entrada de mano</b> en el agua. Con 3 o más ciclos ya tienes frecuencia, regularidad y simetría; con los metros, también distancia por brazada y velocidad. En computador: <b>Z</b> izquierda · <b>M</b> derecha · <b>B</b> ambas · <b>X</b> deshacer.</div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <label>Estilo<select id="bz-est" style="width:auto"><option value="alt">Crol / Espalda (brazos alternados)</option><option value="sim">Mariposa / Pecho (brazos juntos)</option></select></label>
+        <label>Metros entre la primera y la última entrada<input id="bz-d" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Ej.: 10" style="width:110px"></label></div>
+      <div class="row bz-btns" style="gap:8px;flex-wrap:wrap"></div>
+      <details class="bz-fases"><summary class="small">Fases de la brazada (opcional)</summary>
+        <div class="note">Dentro de cada ciclo marca, en la mano que corresponda: <b>Agarre</b> (la mano empieza a empujar el agua hacia atrás), <b>Empuje</b> (la mano pasa bajo el hombro) y <b>Salida</b> (la mano sale del agua). La entrada ya la marcaste arriba.</div>
+        <div class="row bz-fbtns" style="gap:6px;flex-wrap:wrap"></div></details>
+    </div>
+    <div class="kpi" id="bz-k" style="margin-top:8px"></div>
+    <div id="bz-ch" style="margin-top:10px"></div>
+    <div id="bz-ph"></div>
+    <div id="bz-tx" class="small" style="margin-top:6px"></div></section>`:""}
   <section class="card"><div class="head"><h3>${ro?"Correcciones":"Marcas y notas"}</h3></div>
     <div class="row coach-only"><input id="mk" class="grow" placeholder="Nota en el segundo actual: codo cae en el agarre…"><button class="btn sm" id="mkadd">Agregar</button></div>
     <div class="list marks" id="marks"></div>
@@ -3082,7 +3094,7 @@ R.video={html(){
   if(S.mode==="nadador")markSeen("vid",v.id);
   initPlayer(v);
   const b=$("#vshare");if(b)b.onclick=async()=>{const P=S.vp||{};const on=!v.compartido,n=nadById(($("#vnad")||{}).value||v.nadadorId);
-    const d={compartido:on,nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||v.momento||"",clave:(($("#vcl")||{}).value||v.clave||"").trim(),notas:($("#vn")||{}).value||"",marcas:P.marks||v.marcas||[],trazos:P.shapes||v.trazos||[],track:P.track||v.track||[],calib:P.calib||null,carrera:P.race||v.carrera||null};
+    const d={compartido:on,nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||v.momento||"",clave:(($("#vcl")||{}).value||v.clave||"").trim(),notas:($("#vn")||{}).value||"",marcas:P.marks||v.marcas||[],trazos:P.shapes||v.trazos||[],track:P.track||v.track||[],calib:P.calib||null,carrera:P.race||v.carrera||null,brazada:P.bz||v.brazada||null};
     b.disabled=true;if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){Object.assign(v,d);P.dirty=false;
       if(on)await publicarYa();
       if(on)showOk("Video compartido correctamente",(n?n.nombre:"El nadador")+" lo verá en Mis videos.");
@@ -3092,7 +3104,7 @@ R.video={html(){
 function refreshMarks(){if(S.vp&&S.vp.drawMarks)S.vp.drawMarks()}
 function initPlayer(v){
   const vid=$("#vid"),cv=$("#ov"),ctx=cv.getContext("2d");
-  const P={race:JSON.parse(JSON.stringify(v.carrera||{t0:null,refs:[],bo:null,cy:[]})),tool:null,pts:[],shapes:JSON.parse(JSON.stringify(v.trazos||[])),calib:v.calib||null,track:(v.track||[]).slice(),marks:(v.marcas||[]).slice(),taps:[],dirty:false,auto:null};
+  const P={race:JSON.parse(JSON.stringify(v.carrera||{t0:null,refs:[],bo:null,cy:[]})),tool:null,pts:[],shapes:JSON.parse(JSON.stringify(v.trazos||[])),calib:v.calib||null,track:(v.track||[]).slice(),marks:(v.marcas||[]).slice(),bz:JSON.parse(JSON.stringify(v.brazada||{est:"alt",d:null,ev:[]})),dirty:false,auto:null};
   S.vp=P;const FPS=30,dt=1/FPS;
   const W=()=>vid.videoWidth||1280,H=()=>vid.videoHeight||720;
   function fit(){const r=vid.getBoundingClientRect();cv.width=Math.round(r.width*devicePixelRatio);cv.height=Math.round(r.height*devicePixelRatio);draw()}
@@ -3131,7 +3143,7 @@ function initPlayer(v){
       tr.forEach(p=>{const [x,y]=toCv([p.x,p.y]);ctx.fillStyle=Math.abs(p.t-vid.currentTime)<dt/2?"#fff":red;ctx.beginPath();ctx.arc(x,y,3.5*devicePixelRatio,0,7);ctx.fill()})}
     P.pts.forEach(p=>{const [x,y]=toCv(p);ctx.fillStyle=yel;ctx.beginPath();ctx.arc(x,y,5*devicePixelRatio,0,7);ctx.fill()});
     if(P.tool==="angulo"&&P.pts.length&&P.hover){ctx.strokeStyle="rgba(63,224,255,.6)";ctx.setLineDash([6,5]);const q=P.pts.map(toCv);ctx.beginPath();ctx.moveTo(...q[0]);q.slice(1).forEach(x=>ctx.lineTo(...x));ctx.lineTo(...toCv(P.hover));ctx.stroke();ctx.setLineDash([])}
-    raceDraw();
+    raceDraw();bzDraw();bzHead();
     if(!fast)measures();
   }
   /* ---- carrera: distancia por referencias (interpolación por tramos sobre el carril) ---- */
@@ -3226,20 +3238,92 @@ function initPlayer(v){
   vid.addEventListener("loadedmetadata",fit);
   const ro=new ResizeObserver(fit);ro.observe(vid);
   vid.addEventListener("error",()=>{$("#hint").textContent="No se pudo cargar el video."});
-  // frecuencia de brazada
-  function srShow(){const t=P.taps,b=$("#sr");if(!b)return;if(t.length<2){b.innerHTML=`<div><b>${t.length}</b><span>Ciclos marcados</span></div>`;return}
-    const all=(t.length-1)/(t[t.length-1]-t[0])*60,l=t.slice(-4),rec=(l.length-1)/(l[l.length-1]-l[0])*60;
-    b.innerHTML=`<div><b>${t.length}</b><span>Ciclos marcados</span></div><div><b>${all.toFixed(1)}</b><span>Ciclos/min</span></div><div><b>${rec.toFixed(1)}</b><span>Últimos 3</span></div><div><b>${((t[t.length-1]-t[0])/(t.length-1)).toFixed(2)} s</b><span>Por ciclo</span></div>
-      ${P.calib&&P.track.length>1?"":""}`}
-  $("#tap").onclick=()=>{const t=vid.currentTime;if(!P.taps.length||t>P.taps[P.taps.length-1])P.taps.push(t);srShow()};
-  $("#tapr").onclick=()=>{P.taps=[];srShow()};srShow();
+  /* ---- análisis de brazada: entradas de mano y fases marcadas sobre el tiempo del video ---- */
+  const BZH={L:"Izquierda",R:"Derecha",B:"Ambas"},BZF={E:"Entrada",A:"Agarre",T:"Empuje",S:"Salida"},BZC={L:"var(--accent)",R:"var(--gold)",B:"var(--accent)"};
+  function bzAdd(h,f){const t=+vid.currentTime.toFixed(3);if(!vid.paused)vid.pause();
+    P.bz.ev=P.bz.ev.filter(e=>!(e.h===h&&e.f===f&&Math.abs(e.t-t)<0.02));P.bz.ev.push({t,h,f});P.bz.ev.sort((a,b)=>a.t-b.t);P.bz.last={t,h,f};P.dirty=true;bzShow();draw(true)}
+  function bzCalc(){const B=P.bz,sim=B.est==="sim",E=B.ev.filter(e=>e.f==="E"&&(sim?e.h==="B":e.h!=="B")).sort((a,b)=>a.t-b.t);
+    const hands=sim?["B"]:["L","R"],cyc=[],byH={};
+    hands.forEach(h=>{const x=E.filter(e=>e.h===h);byH[h]=[];for(let i=1;i<x.length;i++){const c={h,t0:x[i-1].t,t:x[i].t,dur:x[i].t-x[i-1].t};
+      const inn=B.ev.filter(e=>e.h===h&&e.t>c.t0&&e.t<c.t);const g=f=>{const q=inn.find(e=>e.f===f);return q?q.t:null};c.A=g("A");c.T=g("T");c.S=g("S");byH[h].push(c);cyc.push(c)}});
+    cyc.sort((a,b)=>a.t-b.t);
+    const mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),durs=cyc.map(c=>c.dur),m=mean(durs),sd=Math.sqrt(mean(durs.map(d=>(d-m)**2)));
+    const T=E.length>1?E[E.length-1].t-E[0].t:0,nCyc=sim?E.length-1:(E.length-1)/2;
+    let lr=[],rl=[];if(!sim)for(let i=1;i<E.length;i++){const a=E[i-1],b=E[i];if(a.h!==b.h)(a.h==="L"?lr:rl).push(b.t-a.t)}
+    const ph={};hands.forEach(h=>{const ok=byH[h].filter(c=>c.A!=null&&c.T!=null&&c.S!=null&&c.t0<c.A&&c.A<c.T&&c.T<c.S);
+      if(ok.length)ph[h]={n:ok.length,ext:mean(ok.map(c=>(c.A-c.t0)/c.dur)),tir:mean(ok.map(c=>(c.T-c.A)/c.dur)),emp:mean(ok.map(c=>(c.S-c.T)/c.dur)),rec:mean(ok.map(c=>(c.t-c.S)/c.dur))}});
+    const d=+B.d>0?+B.d:null,v=d&&T>0?d/T:null,dps=d&&nCyc>0?d/nCyc:null;
+    return {sim,E,cyc,byH,hands,m,sd,cv:m?sd/m*100:null,sr:m?60/m:null,T,nCyc,d,v,dps,si:v&&dps?v*dps:null,lr:mean(lr),rl:mean(rl),nlr:lr.length,nrl:rl.length,ph,
+      mH:Object.fromEntries(hands.map(h=>[h,byH[h].length?mean(byH[h].map(c=>c.dur)):null]))}}
+  function bzShow(){const k=$("#bz-k");if(!k)return;const B=P.bz,c=bzCalc(),dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",",");
+    const sel=$("#bz-est");if(sel)sel.value=B.est;const di=$("#bz-d");if(di&&document.activeElement!==di)di.value=B.d||"";
+    const bt=$(".bz-btns");if(bt){bt.innerHTML=(c.sim?`<button class="btn" data-bz="B" style="flex:1 1 140px">Entrada de manos</button>`:`<button class="btn" data-bz="L" style="flex:1 1 140px">✋ Izquierda</button><button class="btn" data-bz="R" style="flex:1 1 140px">Derecha 🤚</button>`)+`<button class="btn ghost sm" id="bz-und">↶ Deshacer</button><button class="btn ghost sm" id="bz-clr">Borrar brazada</button>`;
+      const q=$("#bz-q");if(q)q.innerHTML=c.sim?`<button class="btn sm" data-bz="B" title="Entrada de manos (B)">Entrada</button>`:`<button class="btn sm" data-bz="L" title="Entrada izquierda (Z)">✋ Izq.</button><button class="btn sm" data-bz="R" title="Entrada derecha (M)">Der. 🤚</button>`;
+      $$("[data-bz]").forEach(b=>b.onclick=()=>bzAdd(b.dataset.bz,"E"));$("#bz-und").onclick=bzUndo;
+      $("#bz-clr").onclick=e=>{const b=e.target;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Borrar todo?";return}P.bz={est:P.bz.est,d:P.bz.d,ev:[]};P.dirty=true;bzShow();draw()}}
+    const fb=$(".bz-fbtns");if(fb)fb.innerHTML=c.hands.map(h=>["A","T","S"].map(f=>`<button class="btn ghost sm" data-bzf="${h}${f}">${BZF[f]}${c.sim?"":" "+(h==="L"?"izq.":"der.")}</button>`).join("")).join('<span style="width:8px"></span>');
+    $$("[data-bzf]").forEach(b=>b.onclick=()=>bzAdd(b.dataset.bzf[0],b.dataset.bzf[1]));
+    const n=c.cyc.length,kp=[];
+    kp.push(`<div><b>${c.E.length}</b><span>Entradas marcadas</span></div>`);
+    kp.push(`<div><b>${dec(c.sr,1)}</b><span>Frecuencia (ciclos/min)</span></div>`);
+    kp.push(`<div><b>${c.m?dec(c.m)+" s":"—"}</b><span>Tiempo por ciclo</span></div>`);
+    kp.push(`<div><b>${c.dps?dec(c.dps)+" m":"—"}</b><span>Distancia por ciclo</span></div>`);
+    kp.push(`<div><b>${c.v?dec(c.v):"—"}</b><span>Velocidad (m/s)</span></div>`);
+    kp.push(`<div><b>${c.si?dec(c.si):"—"}</b><span>Índice de brazada</span></div>`);
+    kp.push(`<div><b>${n>2?dec(c.cv,1)+" %":"—"}</b><span>Variación entre ciclos</span></div>`);
+    if(!c.sim)kp.push(`<div><b>${c.nlr&&c.nrl?dec(Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100,0)+" %":"—"}</b><span>Diferencia izq./der.</span></div>`);
+    k.innerHTML=kp.join("");
+    // gráfico: duración de cada ciclo en el tiempo del video, sincronizado
+    const ch=$("#bz-ch");
+    if(!n){ch.innerHTML=c.E.length?`<div class="muted small">Marca una entrada más de la misma mano para cerrar el primer ciclo.</div>`:"";$("#bz-ph").innerHTML="";$("#bz-tx").innerHTML="";return}
+    const W2=Math.max(320,Math.round(ch.clientWidth||720)),H2=W2<560?200:220,pl=46,pr=10,pt=12,pb=52,t0=c.E[0].t-0.2,t1=c.E[c.E.length-1].t+0.2,ds=c.cyc.map(x=>x.dur),lo=Math.min(...ds,c.m)*0.92,hi=Math.max(...ds,c.m)*1.08;
+    const X=t=>pl+(t-t0)/((t1-t0)||1)*(W2-pl-pr),Y=d=>pt+(hi-d)/((hi-lo)||1)*(H2-pt-pb);
+    const ticks=[lo,(lo+hi)/2,hi];
+    const lines=c.hands.map(h=>{const q=c.byH[h];if(!q.length)return "";return `<polyline fill="none" stroke="${BZC[h]}" stroke-width="2.5" points="${q.map(x=>X(x.t).toFixed(1)+","+Y(x.dur).toFixed(1)).join(" ")}"/>`+q.map(x=>`<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x.dur).toFixed(1)}" r="5" fill="${BZC[h]}" stroke="var(--surface)" stroke-width="1.5"><title>${BZH[h]} · ${dec(x.dur)} s · ${dec(60/x.dur,1)} ciclos/min</title></circle>`).join("")}).join("");
+    const rows=c.sim?[["B",H2-pb+24]]:[["L",H2-pb+18],["R",H2-pb+34]];
+    const strip=rows.map(([h,y])=>`<text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${c.sim?"Manos":h==="L"?"Izq.":"Der."}</text>`+P.bz.ev.filter(e=>e.h===h).map(e=>e.f==="E"?`<rect x="${(X(e.t)-1.5).toFixed(1)}" y="${y-6}" width="3" height="12" rx="1" fill="${BZC[h]}"/>`:`<circle cx="${X(e.t).toFixed(1)}" cy="${y}" r="3" fill="none" stroke="${BZC[h]}" stroke-width="1.5"><title>${BZF[e.f]}</title></circle>`).join("")).join("");
+    ch.innerHTML=`<svg id="bz-svg" viewBox="0 0 ${W2} ${H2}" width="100%" role="img" aria-label="Duración de cada ciclo de brazada a lo largo del video" style="display:block;cursor:pointer;touch-action:manipulation">
+      ${ticks.map(d=>`<line x1="${pl}" x2="${W2-pr}" y1="${Y(d).toFixed(1)}" y2="${Y(d).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${(Y(d)+4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="var(--f-mono)">${dec(d)} s</text>`).join("")}
+      <line x1="${pl}" x2="${W2-pr}" y1="${Y(c.m).toFixed(1)}" y2="${Y(c.m).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="5 4" stroke-width="1"/><text x="${W2-pr}" y="${(Y(c.m)-4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">promedio ${dec(c.m)} s</text>
+      ${lines}${strip}
+      <line id="bz-head" x1="0" x2="0" y1="${pt}" y2="${H2-6}" stroke="var(--rope)" stroke-width="2"/></svg>
+      <div class="row small muted" style="gap:14px;flex-wrap:wrap">${c.hands.map(h=>`<span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${BZC[h]};vertical-align:-2px;margin-right:5px"></span>${c.sim?"Ciclo":"Mano "+BZH[h].toLowerCase()}${c.mH[h]?" · "+dec(c.mH[h])+" s":""}</span>`).join("")}<span>Toca el gráfico para ir a ese momento del video.</span></div>`;
+    P.bzX={t0,t1,pl,pr,W2};
+    $("#bz-svg").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W2,t=t0+(x-pl)/(W2-pl-pr)*(t1-t0);vid.pause();vid.currentTime=Math.max(0,Math.min(vid.duration||t,t))};
+    // fases
+    const pk=Object.keys(c.ph);
+    $("#bz-ph").innerHTML=pk.length?`<h4 style="margin:12px 0 6px">Fases (% del ciclo)</h4>`+pk.map(h=>{const f=c.ph[h],seg=[["ext","Extensión",0.35],["tir","Tirón",0.7],["emp","Empuje",1],["rec","Recobro",0.2]];
+      return `<div class="small" style="margin-bottom:6px"><b>${c.sim?"Ambas manos":"Mano "+BZH[h].toLowerCase()}</b> <span class="muted">(${f.n} ciclo${f.n>1?"s":""})</span>
+        <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:4px">${seg.map(([k,l,o])=>`<div title="${l} ${Math.round(f[k]*100)} %" style="flex:${Math.max(0.001,f[k])};background:color-mix(in srgb,${BZC[h]} ${Math.round(o*100)}%,var(--soft));color:var(--ink);font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${Math.round(f[k]*100)}%</div>`).join("")}</div>
+        <div class="muted" style="font-size:11px;margin-top:2px">Extensión · Tirón · Empuje · Recobro</div></div>`}).join(""):"";
+    // lectura
+    const tx=[];
+    if(n>2)tx.push(c.cv<3?`Ritmo <b>muy regular</b>: los ciclos varían ${dec(c.cv,1)} %.`:c.cv<6?`Ritmo <b>regular</b>: los ciclos varían ${dec(c.cv,1)} %.`:`Ritmo <b>irregular</b>: los ciclos varían ${dec(c.cv,1)} %. Revisa en el gráfico los puntos lejos del promedio (respiraciones, virajes o fatiga).`);
+    if(!c.sim&&c.nlr&&c.nrl){const df=Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100,lado=c.lr>c.rl?"izquierda":"derecha";
+      tx.push(df<8?`Brazos <b>parejos</b> (${dec(df,0)} % de diferencia).`:`La mano <b>${lado}</b> se queda más tiempo adelante antes de que entre la otra (${dec(df,0)} % de diferencia). Suele pasar por respirar hacia un lado o un agarre tardío de ese brazo.`)}
+    if(!c.d&&c.E.length>1)tx.push(`Escribe los metros recorridos entre la primera y la última entrada (por ejemplo, entre dos banderines) para ver distancia por ciclo y velocidad.`);
+    $("#bz-tx").innerHTML=tx.join(" ");
+    bzHead();
+  }
+  function bzHead(){const l=document.getElementById("bz-head");if(!l||!P.bzX)return;const {t0,t1,pl,pr,W2}=P.bzX,ct=vid.currentTime,x=pl+(ct-t0)/((t1-t0)||1)*(W2-pl-pr);l.setAttribute("x1",x);l.setAttribute("x2",x);l.style.display=ct<t0||ct>t1?"none":""}
+  function bzDraw(){const ct=vid.currentTime,dp=devicePixelRatio,e=P.bz.ev.filter(x=>Math.abs(x.t-ct)<0.12).pop();if(!e)return;
+    const txt=(e.f==="E"?"Entrada":BZF[e.f])+(e.h==="B"?"":" "+(e.h==="L"?"izq.":"der.")),c=bzCalc(),cy=c.cyc.find(x=>Math.abs(x.t-e.t)<0.002&&x.h===e.h),full=txt+(e.f==="E"&&cy?" · ciclo "+cy.dur.toFixed(2)+" s":"");
+    ctx.font=`700 ${15*dp}px "Figtree",sans-serif`;const w=ctx.measureText(full).width;ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(cv.width-w-26*dp,10*dp,w+16*dp,28*dp);
+    ctx.fillStyle=e.h==="R"?"#E2B743":"#4DB6BF";ctx.fillText(full,cv.width-w-18*dp,29*dp)}
+  function bzUndo(){const l=P.bz.last;let i=l?P.bz.ev.findIndex(e=>e.t===l.t&&e.h===l.h&&e.f===l.f):-1;if(i<0)i=P.bz.ev.length-1;if(i>=0)P.bz.ev.splice(i,1);P.bz.last=null;P.dirty=true;bzShow();draw(true)}
+  if($("#bz-est"))$("#bz-est").onchange=e=>{P.bz.est=e.target.value;P.dirty=true;bzShow()};
+  if($("#bz-d"))$("#bz-d").oninput=e=>{const x=parseFloat(String(e.target.value).replace(",","."));P.bz.d=x>0?x:null;P.dirty=true;bzShow()};
+  P.bzKey=ev=>{if(!document.getElementById("bz-card")||S.mode==="nadador")return;const tg=ev.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    const k=ev.key.toLowerCase(),sim=P.bz.est==="sim";if(k==="z"&&!sim)bzAdd("L","E");else if(k==="m"&&!sim)bzAdd("R","E");else if(k==="b"&&sim)bzAdd("B","E");else if(k==="x")bzUndo();else return;ev.preventDefault()};
+  if(!window.__bzKey){window.__bzKey=1;document.addEventListener("keydown",ev=>{if(S.vp&&S.vp.bzKey)S.vp.bzKey(ev)})}
+  bzShow();
   // marcas
   P.drawMarks=()=>{const m=$("#marks");if(!m)return;m.innerHTML=P.marks.slice().sort((a,b)=>a.t-b.t).map((k,i)=>`<div class="item"><button class="btn ghost sm" data-seek="${k.t}">${k.t.toFixed(2)} s</button><div class="main">${esc(k.txt)}</div><button class="btn ghost sm" data-mdel="${i}" aria-label="Quitar">×</button></div>`).join("")||`<div class="muted small">Sin marcas.</div>`;
     $$("[data-seek]").forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=+b.dataset.seek});
     $$("[data-mdel]").forEach(b=>b.onclick=()=>{const s=P.marks.slice().sort((a,b)=>a.t-b.t);const k=s[+b.dataset.mdel];P.marks=P.marks.filter(x=>x!==k);P.dirty=true;P.drawMarks()})};
   P.drawMarks();
   $("#mkadd").onclick=()=>{const t=$("#mk").value.trim();if(!t)return;P.marks.push({t:+vid.currentTime.toFixed(2),txt:t});$("#mk").value="";P.dirty=true;P.drawMarks()};
-  $("#vsave").onclick=async()=>{const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race};
+  $("#vsave").onclick=async()=>{const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz};
     if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){P.dirty=false;$("#vmsg").innerHTML=`<span class="up">Análisis guardado</span>`}};
   $("#vdel").onclick=async e=>{const b=e.target;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Eliminar video?";b.className="btn danger sm";return}
     const ok=await dbWrite(db=>db.collection("videos").doc(v.id).delete(),$("#vmsg"));if(ok){try{if(S.assets)await S.assets.delete(v.assetId)}catch(_){}location.hash="#videos"}};
