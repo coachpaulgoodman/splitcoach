@@ -3071,7 +3071,9 @@ R.video={html(){
       <div class="note">Pon el video en 0,25× o avanza cuadro a cuadro y marca cada <b>entrada de mano</b> en el agua. Con 3 o más ciclos ya tienes frecuencia, regularidad y simetría; con los metros, también distancia por brazada y velocidad. En computador: <b>Z</b> izquierda · <b>M</b> derecha · <b>B</b> ambas · <b>X</b> deshacer.</div>
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
         <label>Estilo<select id="bz-est" style="width:auto"><option value="alt">Crol / Espalda (brazos alternados)</option><option value="sim">Mariposa / Pecho (brazos juntos)</option></select></label>
-        <label>Metros entre la primera y la última entrada<input id="bz-d" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Ej.: 10" style="width:110px"></label></div>
+        <label>Metros entre la primera y la última entrada<input id="bz-d" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Ej.: 10" style="width:110px"></label>
+        <button class="btn ghost sm" id="bz-med" type="button">📏 Medir con el carril</button></div>
+      <div class="small" id="bz-pos"></div>
       <div class="row bz-btns" style="gap:8px;flex-wrap:wrap"></div>
       <details class="bz-fases"><summary class="small">Fases de la brazada (opcional)</summary>
         <div class="note">Dentro de cada ciclo marca, en la mano que corresponda: <b>Agarre</b> (la mano empieza a empujar el agua hacia atrás), <b>Empuje</b> (la mano pasa bajo el hombro) y <b>Salida</b> (la mano sale del agua). La entrada ya la marcaste arriba.</div>
@@ -3184,9 +3186,9 @@ function initPlayer(v){
     box.innerHTML=h;
   }
   function setTool(t){P.tool=P.tool===t?null:t;P.pts=[];$$("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===P.tool));cv.classList.toggle("arm",!!P.tool);cv.style.pointerEvents=P.tool?"auto":"none";
-    const hints={ref:"Toca el punto del carril que está a esa distancia.",bo:"Avanza al cuadro donde la cabeza rompe la superficie y tócala.",cy:"Toca la cabeza al inicio de cada ciclo (avanza con ▸ entre toques). Vuelve a pulsar Ciclos para terminar.",flecha:"Arrastra desde el inicio hasta la punta (o toca dos puntos).",circulo:"Arrastra desde el centro hacia el borde (o toca centro y borde).",linea:"Toca dos puntos para medir una distancia.",angulo:"Toca tres puntos: extremo, vértice y extremo (ej. hombro–codo–muñeca).",calib:"Toca los dos extremos de algo de largo conocido (ej. ancho de carril 2,5 m) para medir en metros.",track:"Toca el punto a seguir; el video avanza un cuadro solo. Repite para dibujar la trayectoria."};
+    const hints={bzp:"Toca la cabeza de la nadadora.",ref:"Toca el punto del carril que está a esa distancia.",bo:"Avanza al cuadro donde la cabeza rompe la superficie y tócala.",cy:"Toca la cabeza al inicio de cada ciclo (avanza con ▸ entre toques). Vuelve a pulsar Ciclos para terminar.",flecha:"Arrastra desde el inicio hasta la punta (o toca dos puntos).",circulo:"Arrastra desde el centro hacia el borde (o toca centro y borde).",linea:"Toca dos puntos para medir una distancia.",angulo:"Toca tres puntos: extremo, vértice y extremo (ej. hombro–codo–muñeca).",calib:"Toca los dos extremos de algo de largo conocido (ej. ancho de carril 2,5 m) para medir en metros.",track:"Toca el punto a seguir; el video avanza un cuadro solo. Repite para dibujar la trayectoria."};
     $("#hint").textContent=P.tool?hints[P.tool]:"Elige una herramienta y toca sobre el video.";draw();
-    if(["ref","bo","cy"].includes(P.tool)){const st=$("#stage"),r=st.getBoundingClientRect();const hh=Math.max(0,...["header.top","#tabs"].map(q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect().bottom:0}));if(r.top<hh+4||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-hh-8,behavior:"smooth"})}}
+    if(["ref","bo","cy","bzp"].includes(P.tool)){const st=$("#stage"),r=st.getBoundingClientRect();const hh=Math.max(0,...["header.top","#tabs"].map(q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect().bottom:0}));if(r.top<hh+4||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-hh-8,behavior:"smooth"})}}
   cv.style.pointerEvents="none";
   const evP=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W(),(ev.clientY-r.top)/r.height*H()]};
   const DRAG=["flecha","circulo","linea"];
@@ -3198,6 +3200,9 @@ function initPlayer(v){
     if(!P.tool)return;ev.preventDefault();if(!vid.paused)vid.pause();const p=evP(ev);
     if(P.tool==="ref"){P.race.refs=P.race.refs.filter(r=>r.m!==P.refM);P.race.refs.push({m:P.refM,p});P.dirty=true;setTool("ref");raceShow();return}
     if(P.tool==="bo"){P.race.bo={t:+vid.currentTime.toFixed(3),p};P.dirty=true;setTool("bo");raceShow();draw();return}
+    if(P.tool==="bzp"){const d=rDist(p);if(d==null)return;const M=P.bzM;
+      if(!M.p0){M.p0=p;M.d0=d;vid.currentTime=M.t1;$("#hint").textContent=`Bien (${d.toFixed(1).replace(".",",")} m). Ahora toca la cabeza en la ÚLTIMA entrada (${M.t1.toFixed(2).replace(".",",")} s).`;draw();return}
+      P.bz.pos={t0:M.t0,t1:M.t1,p0:M.p0,p1:p,d0:+M.d0.toFixed(2),d1:+d.toFixed(2)};P.bz.d=+Math.abs(d-M.d0).toFixed(2);P.bzM=null;P.dirty=true;setTool("bzp");bzShow();draw();return}
     if(P.tool==="cy"){const t=+vid.currentTime.toFixed(3);P.race.cy=P.race.cy.filter(c=>Math.abs(c.t-t)>0.001);P.race.cy.push({t,p});P.race.cy.sort((a,b)=>a.t-b.t);P.dirty=true;raceShow();draw();return}
     if(DRAG.includes(P.tool)&&!P.pts.length){P.pts=[p];P.drag=true;try{cv.setPointerCapture(ev.pointerId)}catch(_){}draw();return}
     if(P.tool==="track"){P.track=P.track.filter(x=>Math.abs(x.t-vid.currentTime)>dt/2);P.track.push({t:+vid.currentTime.toFixed(3),x:p[0],y:p[1]});P.dirty=true;step(1);draw();return}
@@ -3259,7 +3264,9 @@ function initPlayer(v){
     return {sim,E,cyc,byH,hands,m,sd,cv:m?sd/m*100:null,sr:m?60/m:null,T,nCyc,d,v,dps,si:v&&dps?v*dps:null,lr:mean(lr),rl:mean(rl),nlr:lr.length,nrl:rl.length,ph,
       mH:Object.fromEntries(hands.map(h=>{const q=byH[h].filter(c=>!c.out);return [h,q.length?mean(q.map(c=>c.dur)):null]})),outs:cyc.filter(c=>c.out)}}
   function bzShow(){const k=$("#bz-k");if(!k)return;const B=P.bz,c=bzCalc(),dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",",");
-    const sel=$("#bz-est");if(sel)sel.value=B.est;const di=$("#bz-d");if(di&&document.activeElement!==di)di.value=B.d||"";
+    const sel=$("#bz-est");if(sel)sel.value=B.est;
+    const ps=$("#bz-pos");if(ps){const E0=c.E[0],E1=c.E[c.E.length-1],po=B.pos;
+      ps.innerHTML=po?(E0&&E1&&Math.abs(po.t0-E0.t)<0.002&&Math.abs(po.t1-E1.t)<0.002?`<span class="up">✓ Medido con el carril: de ${dec(po.d0,1)} m a ${dec(po.d1,1)} m = ${dec(B.d,1)} m.</span>`:`<span class="bad">Cambiaste la primera o la última entrada: vuelve a pulsar “Medir con el carril”.</span>`):""}const di=$("#bz-d");if(di&&document.activeElement!==di)di.value=B.d||"";
     const bt=$(".bz-btns");if(bt){bt.innerHTML=(c.sim?`<button class="btn" data-bz="B" style="flex:1 1 140px">Entrada de manos</button>`:`<button class="btn" data-bz="L" style="flex:1 1 140px">✋ Izquierda</button><button class="btn" data-bz="R" style="flex:1 1 140px">Derecha 🤚</button>`)+`<button class="btn ghost sm" id="bz-und">↶ Deshacer</button><button class="btn ghost sm" id="bz-clr">Borrar brazada</button>`;
       const q=$("#bz-q");if(q)q.innerHTML=c.sim?`<button class="btn sm" data-bz="B" title="Entrada de manos (B)">Entrada</button>`:`<button class="btn sm" data-bz="L" title="Entrada izquierda (Z)">✋ Izq.</button><button class="btn sm" data-bz="R" title="Entrada derecha (M)">Der. 🤚</button>`;
       $$("[data-bz]").forEach(b=>b.onclick=()=>bzAdd(b.dataset.bz,"E"));$("#bz-und").onclick=bzUndo;
@@ -3306,7 +3313,7 @@ function initPlayer(v){
     if(n>2)tx.push(c.cv<3?`Ritmo <b>muy regular</b>: los ciclos varían ${dec(c.cv,1)} %.`:c.cv<6?`Ritmo <b>regular</b>: los ciclos varían ${dec(c.cv,1)} %.`:`Ritmo <b>irregular</b>: los ciclos varían ${dec(c.cv,1)} %. Revisa en el gráfico los puntos lejos del promedio (respiraciones, virajes o fatiga).`);
     if(!c.sim&&c.nlr&&c.nrl){const df=Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100,lado=c.lr>c.rl?"izquierda":"derecha";
       tx.push(df<8?`Brazos <b>parejos</b> (${dec(df,0)} % de diferencia).`:`La mano <b>${lado}</b> se queda más tiempo adelante antes de que entre la otra (${dec(df,0)} % de diferencia). Suele pasar por respirar hacia un lado o un agarre tardío de ese brazo.`)}
-    if(!c.d&&c.E.length>1)tx.push(`Escribe los metros recorridos entre la primera y la última entrada (por ejemplo, entre dos banderines) para ver distancia por ciclo y velocidad.`);
+    if(!c.d&&c.E.length>1)tx.push(`Para ver distancia por ciclo y velocidad, pulsa <b>📏 Medir con el carril</b> (usa las referencias de Carrera) o escribe los metros entre la primera y la última entrada.`);
     $("#bz-tx").innerHTML=tx.join(" ");
     $$("[data-bzgo]").forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=+b.dataset.bzgo});
     $$("[data-bzdel]").forEach(b=>b.onclick=()=>{const [h,t]=b.dataset.bzdel.split("|");P.bz.ev=P.bz.ev.filter(e=>!(e.f==="E"&&e.h===h&&Math.abs(e.t-+t)<0.002));P.dirty=true;bzShow();draw(true)});
@@ -3314,13 +3321,22 @@ function initPlayer(v){
   }
   function md2(c){const q=c.cyc.map(x=>x.dur).sort((a,b)=>a-b);return q.length?q[Math.floor(q.length/2)]:0}
   function bzHead(){const l=document.getElementById("bz-head");if(!l||!P.bzX)return;const {t0,t1,pl,pr,W2}=P.bzX,ct=vid.currentTime,x=pl+(ct-t0)/((t1-t0)||1)*(W2-pl-pr);l.setAttribute("x1",x);l.setAttribute("x2",x);l.style.display=ct<t0||ct>t1?"none":""}
-  function bzDraw(){const ct=vid.currentTime,dp=devicePixelRatio,e=P.bz.ev.filter(x=>Math.abs(x.t-ct)<0.12).pop();if(!e)return;
+  function bzDraw(){const po=P.bz.pos,ct0=vid.currentTime;
+    if(po)[[po.t0,po.p0,po.d0,"1ª"],[po.t1,po.p1,po.d1,"Últ."]].forEach(([t,pp,d,l])=>{if(Math.abs(ct0-t)>0.15)return;const [x,y]=toCv(pp);ctx.fillStyle="#7CFC9A";ctx.beginPath();ctx.arc(x,y,6*devicePixelRatio,0,7);ctx.fill();label(pp,l+" "+d.toFixed(1)+" m")});
+    if(P.bzM&&P.bzM.p0&&Math.abs(ct0-P.bzM.t0)<0.15){const [x,y]=toCv(P.bzM.p0);ctx.fillStyle="#7CFC9A";ctx.beginPath();ctx.arc(x,y,6*devicePixelRatio,0,7);ctx.fill()}
+    bzDraw2()}
+  function bzDraw2(){const ct=vid.currentTime,dp=devicePixelRatio,e=P.bz.ev.filter(x=>Math.abs(x.t-ct)<0.12).pop();if(!e)return;
     const txt=(e.f==="E"?"Entrada":BZF[e.f])+(e.h==="B"?"":" "+(e.h==="L"?"izq.":"der.")),c=bzCalc(),cy=c.cyc.find(x=>Math.abs(x.t-e.t)<0.002&&x.h===e.h),full=txt+(e.f==="E"&&cy?" · ciclo "+cy.dur.toFixed(2)+" s":"");
     ctx.font=`700 ${15*dp}px "Figtree",sans-serif`;const w=ctx.measureText(full).width;ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(cv.width-w-26*dp,10*dp,w+16*dp,28*dp);
     ctx.fillStyle=e.h==="R"?"#E2B743":"#4DB6BF";ctx.fillText(full,cv.width-w-18*dp,29*dp)}
   function bzUndo(){const l=P.bz.last;let i=l?P.bz.ev.findIndex(e=>e.t===l.t&&e.h===l.h&&e.f===l.f):-1;if(i<0)i=P.bz.ev.length-1;if(i>=0)P.bz.ev.splice(i,1);P.bz.last=null;P.dirty=true;bzShow();draw(true)}
   if($("#bz-est"))$("#bz-est").onchange=e=>{P.bz.est=e.target.value;P.dirty=true;bzShow()};
-  if($("#bz-d"))$("#bz-d").oninput=e=>{const x=parseFloat(String(e.target.value).replace(",","."));P.bz.d=x>0?x:null;P.dirty=true;bzShow()};
+  if($("#bz-d"))$("#bz-d").oninput=e=>{const x=parseFloat(String(e.target.value).replace(",","."));P.bz.d=x>0?x:null;delete P.bz.pos;P.dirty=true;bzShow()};
+  if($("#bz-med"))$("#bz-med").onclick=()=>{const c=bzCalc(),tx=$("#bz-tx");
+    if(P.race.refs.length<2){tx.innerHTML=`<span class="bad">Primero marca 2 referencias del carril en la sección <b>Carrera</b> (por ejemplo, Pared 0 m y la marca de 5 m o 15 m), en un cuadro donde se vean bien.</span>`;const k=$("#rc-k");if(k)k.scrollIntoView({behavior:"smooth",block:"center"});return}
+    if(c.E.length<2){tx.innerHTML=`<span class="bad">Primero marca las entradas de mano.</span>`;return}
+    P.bzM={t0:c.E[0].t,t1:c.E[c.E.length-1].t};if(P.tool!=="bzp")setTool("bzp");vid.pause();vid.currentTime=P.bzM.t0;
+    $("#hint").textContent=`Toca la cabeza de la nadadora en la PRIMERA entrada (${P.bzM.t0.toFixed(2).replace(".",",")} s).`};
   P.bzKey=ev=>{if(!document.getElementById("bz-card")||S.mode==="nadador")return;const tg=ev.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     const k=ev.key.toLowerCase(),sim=P.bz.est==="sim";if(k==="z"&&!sim)bzAdd("L","E");else if(k==="m"&&!sim)bzAdd("R","E");else if(k==="b"&&sim)bzAdd("B","E");else if(k==="x")bzUndo();else return;ev.preventDefault()};
   if(!window.__bzKey){window.__bzKey=1;document.addEventListener("keydown",ev=>{if(S.vp&&S.vp.bzKey)S.vp.bzKey(ev)})}
