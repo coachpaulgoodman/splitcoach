@@ -285,6 +285,7 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 .inf-foda b{font-size:18px;font-family:var(--f-display);line-height:1}.inf-foda small{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
 .fd-f{background:color-mix(in srgb,var(--good) 20%,transparent)}.fd-o{background:color-mix(in srgb,var(--z2) 20%,transparent)}.fd-d{background:color-mix(in srgb,var(--z4) 24%,transparent)}.fd-a{background:color-mix(in srgb,var(--bad) 20%,transparent)}
 @media (max-width:420px){.inf-foda{grid-template-columns:1fr}}
+.rcbar{display:flex;gap:3px;margin:8px 0 2px}.rcbar .sg{position:relative;min-width:22px;cursor:pointer;flex-basis:0}.rcbar .tr{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.rcbar .uw{background:#F2C14E}.rcbar .sw{background:#5BB8E8;flex:1}.rcbar .mk{position:absolute;top:0;right:0;height:12px;background:rgba(0,0,0,.5);border-radius:0 4px 4px 0;pointer-events:none}.rcbar .lb{font:600 11px/1.25 var(--f-mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcbar .lb small{display:block;font-weight:400;color:var(--muted);font-size:10px}.rcbar .sg.pend .tr{background:repeating-linear-gradient(90deg,var(--soft) 0 6px,transparent 6px 9px)}
 .vro #hint,.vro #meas,.vro .tools,.vro .tools-mas,.vro .coach-only,.vro #clrplay,.vro [data-mdel]{display:none!important}
 .inf-last{border:1px solid var(--accent);border-radius:14px;padding:12px;margin-top:10px}
 .inf-pdf{width:100%;height:75vh;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
@@ -3086,6 +3087,7 @@ R.video={html(){
       <select id="rate" style="width:auto;padding:4px 8px" aria-label="Velocidad"><option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select>
       <button class="btn ghost sm" id="snd" aria-label="Sonido">🔊</button><span class="time" id="tc">0.00</span><button class="btn danger sm" id="clrplay" hidden>✕ Borrar y seguir</button><span id="bz-q" class="coach-only" style="display:inline-flex;gap:6px;margin-left:auto"></span></div>
     <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Posición">
+    <div id="rc-bar"></div>
     <div class="tools" role="toolbar" aria-label="Dibujo">
       <button class="btn ghost sm" data-tool="flecha">➜ Flecha</button><button class="btn ghost sm" data-tool="circulo">◯ Círculo</button><button class="btn ghost sm" data-tool="angulo">∠ Ángulo</button>
       <button class="btn ghost sm" id="undo">↶ Deshacer</button><button class="btn ghost sm" id="clr">Limpiar</button></div>
@@ -3108,12 +3110,17 @@ R.video={html(){
       <div class="note">Con la <b>Partida</b> marcada, detén el video cada vez que toca la pared (pies en la vuelta, manos en la llegada) y pulsa <b>Pared aquí</b>. Si marcaste la brazada abajo, se cuentan solas las brazadas de cada largo. Si el video no muestra la carrera completa, escribe los parciales oficiales.</div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
         <button class="btn sm" id="rc-w">🧱 Pared aquí</button><button class="btn ghost sm" id="rc-wx">↶ Quitar última pared</button>
-        <label>Largo del tramo<select id="rc-L" style="width:auto"><option value="25">25 m</option><option value="50">50 m</option></select></label></div>
+        <label>Largo del tramo<select id="rc-L" style="width:auto"><option value="25">25 m</option><option value="50">50 m</option></select></label>
+        <label>Prueba<select id="rc-dist" style="width:auto"><option value="">—</option>${[50,100,200,400,800,1500].map(d=>`<option value="${d}">${d} m</option>`).join("")}</select></label></div>
+      <div class="note">En cada largo, pausa cuando la cabeza <b>rompe la superficie</b> y elige a cuántos metros de la pared salió (si la cámara se mueve, estímalo con las marcas del carril: banderines a 5 m, cambio de color de la corchera a 15 m). Si se ve, pausa también cuando la cabeza pasa los <b>15 m</b>.</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small muted">Sale del agua a:</span>${[3,5,7.5,10,12.5,15].map(m=>`<button class="btn ghost sm" data-rbo="${m}">${String(m).replace(".",",")} m</button>`).join("")}<input id="rc-bom" type="number" step="0.5" min="0" max="15" placeholder="otro" style="width:70px;padding:4px 8px" aria-label="Metros bajo el agua"><button class="btn ghost sm" data-rbo="x">OK</button>
+        <button class="btn ghost sm" id="rc-15">🚩 15 m aquí</button><button class="btn ghost sm" id="rc-lx">↶ Borrar en este largo</button></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
         <label class="grow">Parciales oficiales (opcional)<input id="rc-parc" placeholder="Ej.: 45,80 1:34,98 o 21,8 24,0 24,4 24,8"></label>
         <label>Meta<input id="rc-meta" placeholder="1:34,00" style="width:100px"></label>
         <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rc-par" style="width:auto">Plan más parejo</label></div>
     </div>
+    <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="rc-hud" style="width:auto">Mostrar panel de datos sobre el video</label>
     <div id="rc-pc"></div></section>
   ${!ro||(v.brazada&&(v.brazada.ev||[]).length)?`<section class="card" id="bz-card"><div class="head"><h3>Análisis de brazada</h3></div>
     <div class="coach-only" style="display:grid;gap:8px">
@@ -3156,7 +3163,7 @@ function refreshMarks(){if(S.vp&&S.vp.drawMarks)S.vp.drawMarks()}
 function initPlayer(v){
   const vid=$("#vid"),cv=$("#ov"),ctx=cv.getContext("2d");
   const P={race:JSON.parse(JSON.stringify(v.carrera||{t0:null,refs:[],bo:null,cy:[]})),tool:null,pts:[],shapes:JSON.parse(JSON.stringify(v.trazos||[])),calib:v.calib||null,track:(v.track||[]).slice(),marks:(v.marcas||[]).slice(),bz:JSON.parse(JSON.stringify(v.brazada||{est:"alt",d:null,ev:[]})),dirty:false,auto:null};
-  S.vp=P;const FPS=30,dt=1/FPS;
+  S.vp=P;const FPS=30,dt=1/FPS;{const nn=nadById(v.nadadorId);P.nom=nn?nn.nombre.split(" ")[0]:""}
   const W=()=>vid.videoWidth||1280,H=()=>vid.videoHeight||720;
   function fit(){const r=vid.getBoundingClientRect();cv.width=Math.round(r.width*devicePixelRatio);cv.height=Math.round(r.height*devicePixelRatio);draw()}
   const toCv=p=>[p[0]/W()*cv.width,p[1]/H()*cv.height];
@@ -3194,7 +3201,7 @@ function initPlayer(v){
       tr.forEach(p=>{const [x,y]=toCv([p.x,p.y]);ctx.fillStyle=Math.abs(p.t-vid.currentTime)<dt/2?"#fff":red;ctx.beginPath();ctx.arc(x,y,3.5*devicePixelRatio,0,7);ctx.fill()})}
     P.pts.forEach(p=>{const [x,y]=toCv(p);ctx.fillStyle=yel;ctx.beginPath();ctx.arc(x,y,5*devicePixelRatio,0,7);ctx.fill()});
     if(P.tool==="angulo"&&P.pts.length&&P.hover){ctx.strokeStyle="rgba(63,224,255,.6)";ctx.setLineDash([6,5]);const q=P.pts.map(toCv);ctx.beginPath();ctx.moveTo(...q[0]);q.slice(1).forEach(x=>ctx.lineTo(...x));ctx.lineTo(...toCv(P.hover));ctx.stroke();ctx.setLineDash([])}
-    raceDraw();bzDraw();bzHead();
+    raceDraw();bzDraw();bzHead();rcBarHead();
     if(!fast)measures();
   }
   /* ---- carrera: distancia por referencias (interpolación por tramos sobre el carril) ---- */
@@ -3208,10 +3215,35 @@ function initPlayer(v){
     R.refs.forEach(r=>{const [x,y]=toCv(r.p);ctx.strokeStyle="#7CFC9A";ctx.lineWidth=2*dp;ctx.beginPath();ctx.moveTo(x,y-10*dp);ctx.lineTo(x,y+10*dp);ctx.stroke();label(r.p,r.m+" m")});
     if(R.bo&&Math.abs(ct-R.bo.t)<1.5){const [x,y]=toCv(R.bo.p);ctx.strokeStyle="#3FE0FF";ctx.lineWidth=3*dp;ctx.beginPath();ctx.arc(x,y,12*dp,0,7);ctx.stroke();const d=rDist(R.bo.p);label(R.bo.p,"Breakout"+(d!=null?" "+d.toFixed(1)+" m":""))}
     R.cy.forEach((c,i)=>{if(Math.abs(ct-c.t)>1.2)return;const [x,y]=toCv(c.p);ctx.fillStyle="#FFD23F";ctx.beginPath();ctx.arc(x,y,6*dp,0,7);ctx.fill();label(c.p,"C"+(i+1))});
-    (R.walls||[]).slice().sort((a,b)=>a-b).forEach((w,i,arr)=>{if(R.t0==null||ct<w-0.05||ct>w+1.5)return;const txt=((i+1)*(+R.L||25))+" m · "+fmtRc(w-R.t0)+"  ("+fmtRc(w-(i?arr[i-1]:R.t0))+")";ctx.font=`700 ${16*dp}px "JetBrains Mono",monospace`;const w2=ctx.measureText(txt).width;ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(10*dp,56*dp,w2+20*dp,30*dp);ctx.fillStyle="#FFD23F";ctx.fillText(txt,20*dp,77*dp)});
+    rcHud();
     if(R.t0!=null&&ct>=R.t0-0.001){const txt=fmtRc(ct-R.t0);ctx.font=`700 ${26*dp}px "JetBrains Mono",monospace`;const w=ctx.measureText(txt).width;
       ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(10*dp,10*dp,w+20*dp,40*dp);ctx.fillStyle="#fff";ctx.fillText(txt,20*dp,40*dp)}
   }
+  function rcHud(){const R=P.race,ct=vid.currentTime,dp=devicePixelRatio;if(R.t0==null||ct<R.t0-0.001)return;
+    const D=rcData(),cw=cv.width/dp,fs=Math.max(9,Math.min(14,cw/52)),dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",",");
+    // en qué largo vamos
+    let i=-1,a=R.t0,b=ct,closed=false;if(D.src==="video"){i=D.bnd.findIndex(([x,y])=>ct>x&&ct<=y);if(i>=0){[a]=D.bnd[i];b=ct}else{i=D.bnd.length;a=D.bnd.length?D.bnd[D.bnd.length-1][1]:R.t0}}else i=0;
+    const fin=D.nTot&&i>=D.nTot,st=fin?null:D.stat(a,b,i,false),full=!fin&&D.rows[i]?D.rows[i]:null;
+    // etiqueta del nadador (sobre el auto-seguimiento)
+    const tr=P.track.slice().sort((x,y)=>x.t-y.t);if(tr.length>1&&ct>=tr[0].t-0.05&&ct<=tr[tr.length-1].t+0.05){let k=tr.findIndex(q=>q.t>=ct);if(k<0)k=tr.length-1;const q0=tr[Math.max(0,k-1)],q1=tr[k];
+      if(Math.abs(q1.t-q0.t)<0.6){const u=q1.t>q0.t?(ct-q0.t)/(q1.t-q0.t):0,pp=[q0.x+(q1.x-q0.x)*u,q0.y+(q1.y-q0.y)*u],[x,y]=toCv(pp),nm=(P.nom||"").toUpperCase(),uwNow=!!(st&&st.boT!=null&&ct<st.boT);
+        if(nm){ctx.font=`800 ${fs*dp}px "Figtree",sans-serif`;const w=ctx.measureText(nm).width+16*dp,h=(fs+10)*dp,yy=y-h-14*dp;ctx.fillStyle="#F2C14E";ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,yy,w,h,h/2):ctx.rect(x-w/2,yy,w,h);ctx.fill();ctx.fillStyle="#111";ctx.textAlign="center";ctx.fillText(nm,x,yy+h-7*dp);
+          if(uwNow){ctx.font=`700 ${(fs-2)*dp}px "Figtree",sans-serif`;ctx.fillStyle="#fff";ctx.fillText("BAJO EL AGUA",x,yy-5*dp)}ctx.textAlign="left";
+          ctx.strokeStyle="#F2C14E";ctx.lineWidth=2*dp;ctx.beginPath();ctx.ellipse(x,y,22*dp,7*dp,0,0,7);ctx.stroke()}}}
+    if(R.hud===false||D.src!=="video")return;
+    // panel
+    const cells=[];if(fin){const tot=D.sp.reduce((x,y)=>x+y,0);cells.push(["TIEMPO FINAL",fmtRc(tot)]);if(D.meta)cells.push(["VS META",(tot-D.meta>0?"+":"−")+dec(Math.abs(tot-D.meta))]);const tb=D.rows.reduce((x,r)=>x+(r.br||0),0);if(tb)cells.push(["BRAZADAS",String(tb)])}
+    else{const s2=full&&ct>=D.bnd[i][1]-0.01?full:st;
+      if(s2.br!=null)cells.push(["BRAZADAS",String(s2.br)]);if(s2.ct!=null)cells.push(["S/CICLO",dec(s2.ct)]);if(full&&full.dpc!=null)cells.push(["M/CICLO",dec(full.dpc)]);
+      if(st.uwM!=null&&ct>=st.boT)cells.push(["BAJO AGUA",dec(st.uwM,1)+" m · "+dec(st.uwT,1)+" s"]);
+      if(st.uwV!=null&&ct>=st.boT)cells.push(["M/S B. AGUA",dec(st.uwV)]);if(st.t15!=null&&ct>=a+st.t15)cells.push(["15 M",dec(st.t15)+" s"])}
+    const head=fin?"LLEGADA":`LARGO ${i+1} · ${i*D.L}–${(i+1)*D.L} M`,prev=i>0&&D.rows[Math.min(i,D.rows.length)-1]?D.rows[Math.min(i,D.rows.length)-1]:null;
+    let right="",rcol="#fff";if(prev){right=`${(prev.i+1)*D.L} M  ${fmtRc(prev.acc)}`;if(D.obj&&D.obj[prev.i]!=null){const g=prev.acc-D.obj.slice(0,prev.i+1).reduce((x,y)=>x+y,0);right+=`  ${g>0?"+":"−"}${dec(Math.abs(g))}`;rcol=g>0?"#FF8A80":"#7CFC9A"}}
+    const pad=8*dp,x0=10*dp,y0=56*dp,cols=Math.min(3,Math.max(1,cells.length)),cwd=Math.min(130,Math.max(84,(cw-40)/3))*dp,W2=cols*cwd+pad*2,rowsN=Math.ceil(cells.length/cols),H2=(fs+8)*dp+rowsN*(fs*2+10)*dp+pad;
+    ctx.font=`700 ${(fs-1)*dp}px "Figtree",sans-serif`;const hw=ctx.measureText(head).width+(right?ctx.measureText(right).width+24*dp:0)+pad*2,PW=Math.max(W2,hw);
+    ctx.fillStyle="rgba(8,20,32,.78)";ctx.fillRect(x0,y0,PW,H2);ctx.fillStyle="#F2C14E";ctx.fillRect(x0,y0,3*dp,H2);
+    ctx.fillStyle="#fff";ctx.fillText(head,x0+pad,y0+(fs+2)*dp);if(right){ctx.fillStyle=rcol;ctx.textAlign="right";ctx.fillText(right,x0+PW-pad,y0+(fs+2)*dp);ctx.textAlign="left"}
+    cells.forEach(([l,v],k)=>{const cx=x0+pad+(k%cols)*cwd,cy=y0+(fs+8)*dp+Math.floor(k/cols)*(fs*2+10)*dp;ctx.fillStyle="rgba(255,255,255,.7)";ctx.font=`600 ${(fs-4)*dp}px "Figtree",sans-serif`;ctx.fillText(l,cx,cy+(fs-2)*dp);ctx.fillStyle="#fff";ctx.font=`700 ${(fs+3)*dp}px "JetBrains Mono",monospace`;ctx.fillText(v,cx,cy+(fs*2+4)*dp)})}
   function raceShow(){const R=P.race,k=$("#rc-k"),c=$("#rc-cy");if(!k)return;const out=[];
     out.push(`<div><b>${R.t0!=null?R.t0.toFixed(2)+" s":"—"}</b><span>Partida (video)</span></div>`);
     if(R.bo){const t=rT(R.bo.t),d=rDist(R.bo.p);out.push(`<div><b>${d!=null?d.toFixed(1)+" m":"—"}</b><span>Breakout distancia</span></div><div><b>${fmtRc(t)}</b><span>Breakout tiempo</span></div>`);
@@ -3225,29 +3257,53 @@ function initPlayer(v){
     k.innerHTML=out.join("");if(c)c.innerHTML=rows?`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${rows}</div>`:"";
     rcSplits();
   }
-  function rcSplits(){const box=$("#rc-pc");if(!box)return;const R=P.race,L=+R.L||25,walls=(R.walls||[]).slice().sort((a,b)=>a-b),dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",",");
-    const sl=$("#rc-L");if(sl)sl.value=String(L);const pi=$("#rc-parc");if(pi&&document.activeElement!==pi)pi.value=R.parc||"";const mi=$("#rc-meta");if(mi&&document.activeElement!==mi)mi.value=R.meta||"";const pc=$("#rc-par");if(pc)pc.checked=R.par!==false;
+  const rcPt=x=>{x=String(x||"").trim();if(!x)return null;if(!/:/.test(x)){const v=parseFloat(x.replace(",","."));return v>0?v:null}return parseT(x)};
+  function rcData(){const R=P.race,L=+R.L||25,walls=(R.walls||[]).slice().sort((a,b)=>a-b);
     let sp=[],src="",bnd=[];
     if(R.t0!=null&&walls.length){let prev=R.t0;walls.forEach(w=>{sp.push(w-prev);bnd.push([prev,w]);prev=w});src="video"}
-    const pt=x=>{x=String(x||"").trim();if(!x)return null;if(!/:/.test(x)){const v=parseFloat(x.replace(",","."));return v>0?v:null}return parseT(x)};
-    if(src!=="video"&&R.parc){let q=String(R.parc).trim().split(/[\s;]+/).map(pt).filter(x=>x!=null&&x>0);
+    if(src!=="video"&&R.parc){let q=String(R.parc).trim().split(/[\s;]+/).map(rcPt).filter(x=>x!=null&&x>0);
       if(q.length>1&&q.every((x,i)=>!i||x>q[i-1])&&q[q.length-1]>q[0]*1.6)q=q.map((x,i)=>i?x-q[i-1]:x);sp=q;src="oficial"}
+    const c=(P.bz&&P.bz.ev&&P.bz.ev.length)?bzCalc():null,bos=(R.bos||[]).slice().sort((a,b)=>a.t-b.t),m15=(R.m15||[]).slice().sort((a,b)=>a-b);
+    const stat=(a,b,i,closed)=>{const r={};
+      if(c){const E=c.E.filter(e=>e.t>a&&e.t<=b);r.br=E.length;r.cyc=c.sim?E.length:E.length/2;const q=c.cyc.filter(x=>!x.out&&x.t>a&&x.t<=b);r.ct=q.length?q.reduce((x,y)=>x+y.dur,0)/q.length:null;
+        if(c.pe){const g=q.filter(x=>x.gl!=null);r.gl=g.length?g.reduce((x,y)=>x+y.gl,0)/g.length:null}}
+      let bo=bos.find(x=>x.t>a&&x.t<=b);if(!bo&&i===0&&R.bo&&R.bo.t>a&&R.bo.t<=b){const d=rDist(R.bo.p);if(d!=null)bo={t:R.bo.t,m:d}}
+      if(bo){r.boT=bo.t;r.uwT=bo.t-a;r.uwM=bo.m;r.uwV=r.uwT>0?bo.m/r.uwT:null}
+      const f=m15.find(x=>x>a&&x<=b);if(f!=null)r.t15=f-a;
+      if(closed&&r.uwM!=null&&r.cyc)r.dpc=(L-r.uwM)/r.cyc;return r};
+    const rows=sp.map((x,i)=>Object.assign({i,s:x,acc:sp.slice(0,i+1).reduce((a,b)=>a+b,0),v:L/x},bnd[i]?stat(bnd[i][0],bnd[i][1],i,true):{}));
+    const meta=rcPt(R.meta);let obj=null;
+    if(meta&&meta>0&&sp.length){const n=R.dist&&+R.dist/L>sp.length?Math.round(+R.dist/L):sp.length;let b=sp.slice();while(b.length<n)b.push(b[b.length-1]);
+      if(R.par!==false&&b.length>2){const ref=b[1];b=b.map((x,i)=>i<2?x:ref+(x-ref)*0.5)}const f=meta/b.reduce((a,x)=>a+x,0);obj=b.map(x=>x*f)}
+    const nTot=R.dist?Math.round(+R.dist/L):null;
+    return {R,L,walls,sp,src,bnd,c,stat,rows,meta,obj,nTot}}
+  function rcBar(D){const el=$("#rc-bar");if(!el)return;D=D||rcData();P.rcBarSeg=[];
+    if(D.src!=="video"||!D.bnd.length){el.innerHTML="";el.className="";return}
+    const dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),avg=D.sp.reduce((a,b)=>a+b,0)/D.sp.length,n=Math.max(D.nTot||0,D.bnd.length);
+    const est=P.bz&&P.bz.est==="pecho"?"PECHO":P.bz&&P.bz.est==="sim"?"MARIP.":"";
+    el.className="rcbar";el.style.flexWrap="wrap";el.innerHTML=Array.from({length:n},(_,i)=>{const r=D.rows[i];if(!r)return `<div class="sg pend" style="flex:${avg.toFixed(2)}"><div class="tr"></div><div class="lb">${(i+1)*D.L} m<small>&nbsp;</small></div></div>`;
+      const uw=r.uwT!=null?Math.min(100,r.uwT/r.s*100):0,gh=D.obj&&D.obj[i]!=null?r.acc-D.obj.slice(0,i+1).reduce((a,b)=>a+b,0):null;
+      return `<div class="sg" data-rseg="${i}" style="flex:${r.s.toFixed(2)}" title="Largo ${i+1}: ${fmtRc(r.s)}"><div class="tr"><div class="uw" style="width:${uw.toFixed(1)}%"></div><div class="sw"></div></div><div class="mk" data-rmk="${i}"></div><div class="lb">${fmtRc(r.s)}${gh!=null?` <span class="${gh>0?"bad":"up"}" style="font-size:10px">${gh>0?"+":"−"}${dec(Math.abs(gh))}</span>`:""}<small>${r.uwM!=null?`<span style="color:#F2C14E">■</span> ${dec(r.uwM,1)} m`:(i+1)*D.L+" m"}</small></div></div>`}).join("")+(D.rows.some(r=>r.uwM!=null)?`<div class="small muted" style="flex-basis:100%;font-size:10px;margin-top:2px"><span style="color:#F2C14E">■</span> bajo el agua · <span style="color:#5BB8E8">■</span> nadando · toca un largo para ir a él</div>`:"");
+    $$("[data-rseg]").forEach(b=>b.onclick=()=>{const [a]=D.bnd[+b.dataset.rseg];vid.pause();vid.currentTime=a+0.02});
+    P.rcBarSeg=D.bnd.slice();rcBarHead()}
+  function rcBarHead(){if(!P.rcBarSeg||!P.rcBarSeg.length)return;const ct=vid.currentTime;
+    P.rcBarSeg.forEach(([a,b],i)=>{const m=document.querySelector(`[data-rmk="${i}"]`);if(!m)return;const f=Math.max(0,Math.min(1,(ct-a)/(b-a)));m.style.width=((1-f)*100).toFixed(1)+"%";m.style.borderRadius=f>0?"0 4px 4px 0":"4px"})}
+  function rcSplits(){const box=$("#rc-pc");if(!box)return;const R=P.race,L=+R.L||25,dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",",");
+    const sl=$("#rc-L");if(sl)sl.value=String(L);const pi=$("#rc-parc");if(pi&&document.activeElement!==pi)pi.value=R.parc||"";const mi=$("#rc-meta");if(mi&&document.activeElement!==mi)mi.value=R.meta||"";const pc=$("#rc-par");if(pc)pc.checked=R.par!==false;
+    const sd=$("#rc-dist");if(sd)sd.value=R.dist?String(R.dist):"";const hu=$("#rc-hud");if(hu)hu.checked=R.hud!==false;
+    const D=rcData();rcBar(D);const {sp,src,c}=D;
     if(!sp.length){box.innerHTML=`<div class="muted small">Sin parciales todavía.</div>`;return}
-    const c=(P.bz&&P.bz.ev&&P.bz.ev.length)?bzCalc():null,tot=sp.reduce((a,b)=>a+b,0);
-    const rows=sp.map((s,i)=>{const r={i,s,acc:sp.slice(0,i+1).reduce((a,b)=>a+b,0),v:L/s};
-      if(c&&bnd[i]){const [a,b]=bnd[i],E=c.E.filter(e=>e.t>a&&e.t<=b);r.br=E.length;r.cyc=c.sim?E.length:E.length/2;const q=c.cyc.filter(x=>!x.out&&x.t>a&&x.t<=b);r.ct=q.length?q.reduce((x,y)=>x+y.dur,0)/q.length:null;
-        if(c.pe){const g=q.filter(x=>x.gl!=null);r.gl=g.length?g.reduce((x,y)=>x+y.gl,0)/g.length:null}}return r});
-    const meta=pt(R.meta);let obj=null;
-    if(meta&&meta>0){let b=sp.slice();if(R.par!==false&&b.length>2){const ref=b[1];b=b.map((x,i)=>i<2?x:ref+(x-ref)*0.5)}const f=meta/b.reduce((a,x)=>a+x,0);obj=b.map(x=>x*f)}
-    const hasBr=rows.some(r=>r.br!=null),hasCt=rows.some(r=>r.ct!=null),hasGl=rows.some(r=>r.gl!=null);
-    const th=`<tr><th class="num">Metros</th><th class="num">Parcial</th><th class="num">Acumulado</th><th class="num">m/s</th>${hasBr?`<th class="num">Ciclos</th>`:""}${hasCt?`<th class="num">s/ciclo</th>`:""}${hasGl?`<th class="num">Desliza</th>`:""}${obj?`<th class="num">Objetivo</th><th class="num">Diferencia</th>`:""}</tr>`;
-    const tb=rows.map(r=>`<tr><td class="num">${(r.i+1)*L}</td><td class="num time">${fmtRc(r.s)}</td><td class="num time">${fmtRc(r.acc)}</td><td class="num time">${dec(r.v)}</td>${hasBr?`<td class="num">${r.br!=null?(c.sim?r.br:dec(r.cyc,1)):"—"}</td>`:""}${hasCt?`<td class="num time">${dec(r.ct)}</td>`:""}${hasGl?`<td class="num time">${dec(r.gl)}</td>`:""}${obj?`<td class="num time">${fmtRc(obj[r.i])}</td><td class="num time ${obj[r.i]-r.s<0?"down":""}">${obj[r.i]-r.s>0?"+":obj[r.i]-r.s<0?"−":""}${dec(Math.abs(obj[r.i]-r.s))}</td>`:""}</tr>`).join("");
-    const tf=`<tr><td class="num"><b>${sp.length*L}</b></td><td class="num time"><b>${fmtRc(tot)}</b></td><td></td><td class="num time">${dec(sp.length*L/tot)}</td>${hasBr?`<td class="num">${c.sim?rows.reduce((a,r)=>a+(r.br||0),0):dec(rows.reduce((a,r)=>a+(r.cyc||0),0),1)}</td>`:""}${hasCt?"<td></td>":""}${hasGl?"<td></td>":""}${obj?`<td class="num time"><b>${fmtRc(meta)}</b></td><td class="num time">${meta-tot<0?"−":"+"}${dec(Math.abs(meta-tot))}</td>`:""}</tr>`;
+    const tot=sp.reduce((a,b)=>a+b,0),rows=D.rows,meta=D.meta,obj=D.obj&&D.obj.length===sp.length?D.obj:null,objP=D.obj;
+    const hasBr=rows.some(r=>r.br!=null),hasCt=rows.some(r=>r.ct!=null),hasGl=rows.some(r=>r.gl!=null),hasUw=rows.some(r=>r.uwM!=null),has15=rows.some(r=>r.t15!=null),hasDpc=rows.some(r=>r.dpc!=null);
+    const th=`<tr><th class="num">Metros</th><th class="num">Parcial</th><th class="num">Acumulado</th><th class="num">m/s</th>${hasBr?`<th class="num">Ciclos</th>`:""}${hasCt?`<th class="num">s/ciclo</th>`:""}${hasGl?`<th class="num">Desliza</th>`:""}${hasDpc?`<th class="num">m/ciclo</th>`:""}${hasUw?`<th class="num">Bajo agua</th><th class="num">m/s b. agua</th>`:""}${has15?`<th class="num">15 m</th>`:""}${obj?`<th class="num">Objetivo</th><th class="num">Diferencia</th>`:""}</tr>`;
+    const tb=rows.map(r=>`<tr><td class="num">${(r.i+1)*L}</td><td class="num time">${fmtRc(r.s)}</td><td class="num time">${fmtRc(r.acc)}</td><td class="num time">${dec(r.v)}</td>${hasBr?`<td class="num">${r.br!=null?(c.sim?r.br:dec(r.cyc,1)):"—"}</td>`:""}${hasCt?`<td class="num time">${dec(r.ct)}</td>`:""}${hasGl?`<td class="num time">${dec(r.gl)}</td>`:""}${hasDpc?`<td class="num time">${dec(r.dpc)}</td>`:""}${hasUw?`<td class="num time">${r.uwM!=null?dec(r.uwM,1)+" m · "+dec(r.uwT,1)+" s":"—"}</td><td class="num time">${dec(r.uwV)}</td>`:""}${has15?`<td class="num time">${dec(r.t15)}</td>`:""}${obj?`<td class="num time">${fmtRc(obj[r.i])}</td><td class="num time ${obj[r.i]-r.s<0?"down":""}">${obj[r.i]-r.s>0?"+":obj[r.i]-r.s<0?"−":""}${dec(Math.abs(obj[r.i]-r.s))}</td>`:""}</tr>`).join("");
+    const tf=`<tr><td class="num"><b>${sp.length*L}</b></td><td class="num time"><b>${fmtRc(tot)}</b></td><td></td><td class="num time">${dec(sp.length*L/tot)}</td>${hasBr?`<td class="num">${c.sim?rows.reduce((a,r)=>a+(r.br||0),0):dec(rows.reduce((a,r)=>a+(r.cyc||0),0),1)}</td>`:""}${hasCt?"<td></td>":""}${hasGl?"<td></td>":""}${hasDpc?"<td></td>":""}${hasUw?"<td></td><td></td>":""}${has15?"<td></td>":""}${obj?`<td class="num time"><b>${fmtRc(meta)}</b></td><td class="num time">${meta-tot<0?"−":"+"}${dec(Math.abs(meta-tot))}</td>`:""}</tr>`;
     const msg=[];
     if(sp.length>2){const caida=sp[sp.length-1]-sp[1];msg.push(caida>0.3?`Del 2.º largo al último pierde <b>${dec(caida)} s</b>: ahí está el margen principal.`:`Ritmo parejo: del 2.º largo al último cambia solo ${dec(Math.abs(caida))} s.`)}
     const ct=rows.filter(r=>r.ct!=null);if(ct.length>1){const a=ct[0].ct,b=ct[ct.length-1].ct;if(b-a>0.08)msg.push(`El ciclo se alarga de ${dec(a)} a ${dec(b)} s entre el primer y el último largo medido.`)}
     if(obj){let bi=0;obj.forEach((o,i)=>{if(o-sp[i]<obj[bi]-sp[bi])bi=i});if(obj[bi]-sp[bi]<-0.05)msg.push(`Para llegar a ${fmtRc(meta)} la mayor ganancia está en los metros ${bi*L}–${(bi+1)*L} (${dec(obj[bi]-sp[bi])} s).`.replace("(-","(−"));
       msg.push(R.par!==false?`El plan reparte la meta reduciendo a la mitad lo que hoy se pierde después del 2.º largo.`:`El plan reparte la meta en la misma proporción que hoy.`)}
+    if(!obj&&objP&&objP.length>sp.length){const done=objP.slice(0,sp.length).reduce((a,b)=>a+b,0),act=tot;msg.push(`Plan para ${fmtRc(meta)} en ${D.nTot*L} m: ${objP.map((x,i)=>(i+1)*L+" m "+fmtRc(x)).join(" · ")}. Hasta ahora va ${act-done>0?"+":"−"}${dec(Math.abs(act-done))} s vs el plan.`)}
     box.innerHTML=`<div class="small muted" style="margin-bottom:4px">${src==="video"?"Parciales medidos en el video"+(R.parc?" (para usar los oficiales, quita las paredes)":""):"Parciales oficiales · cada uno de "+L+" m (cámbialo en Largo del tramo si son de "+(L===25?50:25)+" m)"}</div>
       <div class="tablewrap"><table><thead>${th}</thead><tbody>${tb}${tf}</tbody></table></div>${msg.length?`<div class="msg" style="margin-top:8px">${msg.join(" ")}</div>`:""}`;
   }
@@ -3302,13 +3358,21 @@ function initPlayer(v){
   $("#rc-t0").onclick=()=>{P.race.t0=+vid.currentTime.toFixed(3);P.dirty=true;raceShow();draw()};
   $("#rc-t0x").onclick=()=>{P.race.t0=null;P.dirty=true;raceShow();draw()};
   $("#rc-und").onclick=()=>{const R=P.race;if(R.cy.length)R.cy.pop();else if(R.bo)R.bo=null;else R.refs.pop();P.dirty=true;raceShow();draw()};
-  $("#rc-clr").onclick=()=>{P.race={t0:null,refs:[],bo:null,cy:[],L:P.race.L,parc:P.race.parc,meta:P.race.meta,par:P.race.par};P.dirty=true;raceShow();draw()};
+  $("#rc-clr").onclick=()=>{P.race={t0:null,refs:[],bo:null,cy:[],L:P.race.L,parc:P.race.parc,meta:P.race.meta,par:P.race.par,dist:P.race.dist,hud:P.race.hud};P.dirty=true;raceShow();draw()};
   $("#rc-w").onclick=()=>{const R=P.race;if(R.t0==null){$("#rc-pc").innerHTML=`<span class="bad">Primero marca la Partida.</span>`;return}vid.pause();const t=+vid.currentTime.toFixed(3);if(t<=R.t0)return;R.walls=(R.walls||[]).filter(w=>Math.abs(w-t)>0.05);R.walls.push(t);R.walls.sort((a,b)=>a-b);P.dirty=true;raceShow();draw()};
   $("#rc-wx").onclick=()=>{const R=P.race;if(R.walls&&R.walls.length){R.walls.pop();P.dirty=true;raceShow();draw()}};
   $("#rc-L").onchange=e=>{P.race.L=+e.target.value;P.dirty=true;raceShow();draw()};
   $("#rc-parc").oninput=e=>{P.race.parc=e.target.value.trim();P.dirty=true;rcSplits()};
   $("#rc-meta").oninput=e=>{P.race.meta=e.target.value.trim();P.dirty=true;rcSplits()};
   $("#rc-par").onchange=e=>{P.race.par=e.target.checked;P.dirty=true;rcSplits()};
+  $("#rc-dist").onchange=e=>{P.race.dist=+e.target.value||null;P.dirty=true;rcSplits();draw()};
+  $("#rc-hud").onchange=e=>{P.race.hud=e.target.checked;P.dirty=true;draw()};
+  const rcSpan=t=>{const R=P.race,w=(R.walls||[]).slice().sort((a,b)=>a-b);let a=R.t0,b=Infinity;for(const x of w){if(t<=x){b=x;break}a=x}return [a,b]};
+  const rcPut=(k,obj)=>{const R=P.race;if(R.t0==null){$("#rc-pc").innerHTML=`<span class="bad">Primero marca la Partida.</span>`;return false}const t=+vid.currentTime.toFixed(3);if(t<=R.t0)return false;const [a,b]=rcSpan(t);
+    R[k]=(R[k]||[]).filter(x=>{const tt=typeof x==="number"?x:x.t;return !(tt>a&&tt<=b)});R[k].push(obj(t));P.dirty=true;raceShow();draw();return true};
+  $$("[data-rbo]").forEach(b=>b.onclick=()=>{const m=b.dataset.rbo==="x"?parseFloat(String($("#rc-bom").value).replace(",",".")):+b.dataset.rbo;if(!(m>0))return;vid.pause();rcPut("bos",t=>({t,m}))});
+  $("#rc-15").onclick=()=>{vid.pause();rcPut("m15",t=>t)};
+  $("#rc-lx").onclick=()=>{const R=P.race;if(R.t0==null)return;const [a,b]=rcSpan(vid.currentTime);R.bos=(R.bos||[]).filter(x=>!(x.t>a&&x.t<=b));R.m15=(R.m15||[]).filter(x=>!(x>a&&x<=b));P.dirty=true;raceShow();draw()};
   raceShow();
   $("#clr").onclick=()=>{P.shapes=[];P.track=[];P.pts=[];P.calib=null;P.dirty=true;draw()};
   // reproducción
