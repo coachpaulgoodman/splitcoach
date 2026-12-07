@@ -2985,6 +2985,7 @@ function bindMetro(){if(!$("#mt-go"))return;const m=S.metro;
 addEventListener("hashchange",()=>{if(MT.on&&!/calculadora/.test(location.hash))metroStop()});
 
 /* ---------- VIDEOS ---------- */
+const VMAX=120; // segundos máximos por video subido (carrera completa de 100 m)
 const MOMENTOS=["Salida","Viraje","Nado","Llegada","Técnica"];
 const momChip=v=>v&&v.momento?`<span class="chip mine" style="margin-right:6px">${esc(v.momento)}</span>`:"";
 R.videos={html(){
@@ -3002,7 +3003,7 @@ R.videos={html(){
         <div id="v-cut" class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" id="v-ci">✂ Inicio aquí</button><button class="btn ghost sm" id="v-cf">✂ Fin aquí</button><button class="btn ghost sm" id="v-cr">Sin recorte</button><span class="small" id="v-ini-t"></span></div></div>
       <div class="row full"><button class="btn" id="v-up">Subir y analizar</button><button class="btn ghost" id="v-loc">👁 Solo mostrar (sin subir)</button><span id="v-msg" class="small"></span></div></div>
       <datalist id="dl-pr">${PRUEBAS.map(p=>`<option value="${p}">`).join("")}</datalist>
-      <div class="note">Máximo 30 segundos. Con la ✂ tijera: pausa la vista previa en la señal de salida y toca "Inicio aquí"; si quieres, pausa donde termina y toca "Fin aquí". Los videos de iPhone (.MOV) se convierten solos antes de subir (tarda lo que dura el clip).</div>`
+      <div class="note">Máximo 2 minutos: alcanza para una carrera completa de 100 m. Los videos de más de 30 s se suben con un poco menos de calidad para que no pesen tanto. Con la ✂ tijera: pausa la vista previa en la señal de salida y toca "Inicio aquí"; si quieres, pausa donde termina y toca "Fin aquí". Los videos de iPhone (.MOV) se convierten solos antes de subir (tarda lo que dura el clip).</div>`
     :`<div class="msg">Solo el entrenador puede subir videos.</div>`}</section>
     <section class="card"><h2>Biblioteca</h2>
     ${list.length?`<div class="vgrid">${list.map(v=>{const n=nadById(v.nadadorId);return `<a class="vcard" href="#video-${encodeURIComponent(v.id)}"><video data-media="${esc(v.assetId)}" data-media-frag="#t=0.5" crossorigin="anonymous" preload="metadata" muted playsinline></video>
@@ -3014,12 +3015,12 @@ R.videos={html(){
   const cutTxt=()=>{const t=$("#v-ini-t");if(!t)return;const len=cF-cI;t.innerHTML=`Se sube <b>${cI.toFixed(1)}–${cF.toFixed(1)} s</b> (${len.toFixed(1)} s${dur?` de ${dur.toFixed(1)}`:""})`};
   const pick=async inp=>{const f=inp.files[0];if(!f)return;file=f;S.vfile=f;$("#v-fn").textContent=f.name;$("#v-msg").textContent="";
     const pv=$("#v-pv");pv.src=URL.createObjectURL(f);$("#v-prep").hidden=false;
-    pv.onloadedmetadata=()=>{dur=pv.duration||0;cI=0;cF=Math.min(dur,30);cutTxt()};
+    pv.onloadedmetadata=()=>{dur=pv.duration||0;cI=0;cF=Math.min(dur,VMAX);cutTxt()};
     pv.onerror=()=>{dur=0;$("#v-msg").innerHTML=`<span class="small muted">Este navegador no muestra la vista previa de este formato; se intentará convertir al subir.</span>`}};
   $("#v-cam").onchange=e=>pick(e.target);$("#v-file").onchange=e=>pick(e.target);
-  $("#v-ci").onclick=e=>{e.preventDefault();const pv=$("#v-pv");pv.pause();cI=+pv.currentTime.toFixed(1);if(cF<=cI+0.5||cF-cI>30)cF=Math.min(dur||cI+30,cI+30);cutTxt()};
-  $("#v-cf").onclick=e=>{e.preventDefault();const pv=$("#v-pv");pv.pause();const t=+pv.currentTime.toFixed(1);if(t<=cI+0.5){$("#v-ini-t").innerHTML=`<span class="down">El fin debe ir después del inicio.</span>`;return}cF=Math.min(t,cI+30);cutTxt()};
-  $("#v-cr").onclick=e=>{e.preventDefault();cI=0;cF=Math.min(dur,30);cutTxt()};
+  $("#v-ci").onclick=e=>{e.preventDefault();const pv=$("#v-pv");pv.pause();cI=+pv.currentTime.toFixed(1);if(cF<=cI+0.5||cF-cI>VMAX)cF=Math.min(dur||cI+VMAX,cI+VMAX);cutTxt()};
+  $("#v-cf").onclick=e=>{e.preventDefault();const pv=$("#v-pv");pv.pause();const t=+pv.currentTime.toFixed(1);if(t<=cI+0.5){$("#v-ini-t").innerHTML=`<span class="down">El fin debe ir después del inicio.</span>`;return}cF=Math.min(t,cI+VMAX);cutTxt()};
+  $("#v-cr").onclick=e=>{e.preventDefault();cI=0;cF=Math.min(dur,VMAX);cutTxt()};
   $("#v-loc").onclick=()=>{const m=$("#v-msg");if(!file){m.innerHTML=`<span class="down">Graba o elige un video.</span>`;return}
     if(S.localVid&&S.localVid.src)URL.revokeObjectURL(S.localVid.src);
     S.localVid={id:"local",local:true,src:URL.createObjectURL(file),nadadorId:$("#v-nad").value,prueba:$("#v-pr").value.trim()||"Solo mostrar",fecha:today(),marcas:[],trazos:[],notas:""};
@@ -3033,7 +3034,7 @@ R.videos={html(){
       const ok=["video/mp4","video/webm"].includes(f.type)||/\.(mp4|webm)$/i.test(f.name);
       let out=f;
       const cut=dur&&(cI>0.05||cF<dur-0.1);
-      if(!ok||cut||dur>30.5||f.size>25*1024*1024){const len=dur?Math.max(0.5,(cF||Math.min(dur,30))-cI):30;out=await recodeVideo(f,cI,Math.min(30,len),t=>{m.textContent=`Preparando video… ${t.toFixed(0)} de ${len.toFixed(0)} s`})}
+      if(!ok||cut||dur>VMAX+0.5||f.size>(dur>30.5?20:25)*1024*1024){const len=Math.min(VMAX,dur?Math.max(0.5,(cF||Math.min(dur,VMAX))-cI):VMAX),br=len<=35?4000000:Math.max(1500000,Math.min(4000000,Math.floor(38*8*1048576/len)-96000));out=await recodeVideo(f,cI,len,t=>{m.textContent=`Preparando video… ${t.toFixed(0)} de ${len.toFixed(0)} s`},br)}
       if(out.size>45*1024*1024)throw {code:"too_large"};
       const type=out.type.startsWith("video/webm")?"video/webm":"video/mp4";
       m.textContent="Subiendo…";
@@ -3044,7 +3045,7 @@ R.videos={html(){
   };
 }};
 // convierte a MP4/WebM (H.264 o VP8/9), recorta a "max" s y baja a 1280 px: dibuja el video en un canvas y lo graba
-async function recodeVideo(file,start,max,onProg){
+async function recodeVideo(file,start,max,onProg,br){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw {code:"no_recode"};
   const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw {code:"no_recode"};
   const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=URL.createObjectURL(file);
@@ -3058,7 +3059,7 @@ async function recodeVideo(file,start,max,onProg){
     // audio: el video pasa por Web Audio (no suena en los parlantes) y su pista se graba junto con la imagen
     let ac=null,aTr=[];
     try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();await ac.resume().catch(()=>{});const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);aTr=dst.stream.getAudioTracks();v.muted=false}}catch(_){aTr=[]}
-    const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...aTr]),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:4000000,audioBitsPerSecond:96000}),parts=[];
+    const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...aTr]),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:br||4000000,audioBitsPerSecond:96000}),parts=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
     const done=new Promise(res=>rec.onstop=res);
     x.drawImage(v,0,0,cw,ch);rec.start(250);await v.play();
