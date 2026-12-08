@@ -520,11 +520,12 @@ function route(){
   else if(h.startsWith("video-")){v="video";p=h.slice(6)}
   else if(h.startsWith("chat-")){v="chat";p=h.slice(5)}
   else if(h.startsWith("inf-")){v="informe";p=h.slice(4)}
+  else if(h.startsWith("importar-")){v="importar";p=h.slice(9)}
   else if(!VIEWS.includes(h))v="plantel";
   if(S.mode==="nadador"&&v!=="informe"&&v!=="video"){v=h==="mensajes"?"yo":h==="torneos"?"mistorneos":h==="misvideos"?"misvideos":h==="misentrenos"?"misinformes":h==="marcas"?"marcas":"mificha";p=""}
   S.view=v;S.param=p;
   if(S.mode==="coach"&&S.db&&(v==="resultados"||(v==="tiempos"&&S.mt.scope!=="plantel")))loadFullTor();
-  const tab=S.mode==="nadador"&&v==="video"?"misvideos":S.mode==="nadador"&&v==="informe"?"misentrenos":v==="misinformes"?"misentrenos":v==="mistorneos"?"torneos":v==="informe"?(S.mode==="nadador"?"mificha":"evolucion"):v==="ficha"?"plantel":v==="video"?"videos":v==="chat"||v==="yo"?"mensajes":v;
+  const tab=v==="importar"?"plantel":S.mode==="nadador"&&v==="video"?"misvideos":S.mode==="nadador"&&v==="informe"?"misentrenos":v==="misinformes"?"misentrenos":v==="mistorneos"?"torneos":v==="informe"?(S.mode==="nadador"?"mificha":"evolucion"):v==="ficha"?"plantel":v==="video"?"videos":v==="chat"||v==="yo"?"mensajes":v;
   S.navTab=tab;
   if(S.mode==="coach"){const g=grupoDeVista(tab);if(NAV_GRUPOS[g]&&NAV_GRUPOS[g].length>1&&NAV_GRUPOS[g].some(x=>x[0]===tab)){S.navSub[g]=tab;try{localStorage.setItem("sc-navsub",JSON.stringify(S.navSub))}catch(_){}}
     $$("#tabs a").forEach(a=>{const k=a.dataset.v;a.setAttribute("aria-current",k===g?"page":"false");if(NAV_GRUPOS[k]&&NAV_GRUPOS[k].length>1)a.setAttribute("href","#"+(S.navSub[k]||NAV_GRUPOS[k][0][0]))})}
@@ -1525,6 +1526,26 @@ async function linkUid(n,uid){
       return true;
     }catch(e){linking[uid]=0;return false}
 }
+/* ===== importar metas y marcas desde un enlace preparado (#importar-<base64>) ===== */
+function impData(){try{const b=S.param.replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(b))))}catch(_){return null}}
+R.importar={html(){
+  if(S.mode!=="coach")return emptyBox("Solo para el coach","Abre este enlace con tu sesión de coach.");
+  const d=impData();if(!d||!Array.isArray(d.items))return emptyBox("Enlace no válido","El enlace de carga está incompleto. Pide uno nuevo.");
+  if(!S.got.nad)return `<section class="card"><div class="muted small">Cargando nadadores…</div></section>`;
+  const rows=d.items.map((it,i)=>{const n=nadByName(it.nad)||S.nad.find(x=>norm(x.nombre).startsWith(norm(it.nad)));const L=parseMarkLines(it.lineas);
+    return `<tr><td>${n?`<b>${esc(n.nombre)}</b>`:`<span class="down">No encontrado: ${esc(it.nad)}</span>`}</td><td>${it.tipo==="meta"?"Metas":"Marcas"}</td><td>${L.ok.map(x=>`${esc(x.prueba)}${x.pis==="50"?" (larga)":""} <b>${fmtT(x.seg)}</b>`).join(" · ")}${L.bad.length?`<br><span class="down">No reconocidas: ${L.bad.map(esc).join(" · ")}</span>`:""}</td></tr>`}).join("");
+  return `<section class="card"><h2>Cargar metas y marcas</h2><p class="muted small">${esc(d.nota||"Preparado por Claude.")} Revisa y toca Guardar.</p>
+    <div style="overflow-x:auto"><table><tr><th>Nadador</th><th>Tipo</th><th>Datos</th></tr>${rows}</table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="imp-save" ${S.impDone===S.param?"disabled":""}>${S.impDone===S.param?"Ya guardado":"Guardar todo"}</button><span id="imp-msg" class="small"></span></div></section>`},
+ bind(){const b=$("#imp-save");if(!b)return;b.onclick=async()=>{const d=impData(),m=$("#imp-msg");b.disabled=true;let ok=0,mal=0;
+  for(const it of d.items){const n=nadByName(it.nad)||S.nad.find(x=>norm(x.nombre).startsWith(norm(it.nad)));const L=parseMarkLines(it.lineas);if(!n||!L.ok.length){mal++;continue}
+    if(it.tipo==="meta"){const metas=Object.assign({},n.metas||{});L.ok.forEach(x=>{metas[x.prueba+"|"+x.pis]={total:fmtT(x.seg)}});
+      if(await dbWrite(db=>db.collection("nadadores").doc(n.id).update({metas}),m)){n.metas=metas;ok+=L.ok.length}else mal++}
+    else{const e2=edadMaster(n.nacimiento),f=it.fecha||today(),o=it.origen||"PB de referencia";
+      for(const x of L.ok){const r={torneo:o,fecha:f,piscina:x.pis,nadador:n.nombre,sexo:n.sexo||"",edad:e2,categoria:catDe(e2),club:n.club||"",prueba:x.prueba,tiempo:fmtT(x.seg),seg:x.seg,lugar:null,tipo:"control"};
+        if(await dbWrite(db=>db.collection("resultados").add(r),m))ok++;else mal++}}}
+  await publicarYa();S.impDone=S.param;
+  if(ok)showOk(`${ok} dato${ok>1?"s":""} guardado${ok>1?"s":""}`,mal?`${mal} con problemas: revisa el mensaje.`:"Ya se ven en las fichas.");render(true)}}};
 R.mensajes={html(){
   const rows=S.nad.slice().map(n=>({n,th:S.buz[tk(n)]})).sort((a,b)=>(unread(b.th,"coach")-unread(a.th,"coach"))||((b.th&&b.th.ultimo?b.th.ultimo.t:0)-(a.th&&a.th.ultimo?a.th.ultimo.t:0))||a.n.nombre.localeCompare(b.n.nombre,"es"));
   const pend=Object.entries(S.buz).filter(([k,d])=>d.codigo&&!d.nadadorId&&!k.startsWith("n_"));
