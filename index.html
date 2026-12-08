@@ -286,6 +286,13 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 .fd-f{background:color-mix(in srgb,var(--good) 20%,transparent)}.fd-o{background:color-mix(in srgb,var(--z2) 20%,transparent)}.fd-d{background:color-mix(in srgb,var(--z4) 24%,transparent)}.fd-a{background:color-mix(in srgb,var(--bad) 20%,transparent)}
 @media (max-width:420px){.inf-foda{grid-template-columns:1fr}}
 .rcbar{display:flex;gap:3px;margin:8px 0 2px}.rcbar .sg{position:relative;min-width:22px;cursor:pointer;flex-basis:0}.rcbar .tr{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.rcbar .uw{background:#F2C14E}.rcbar .sw{background:#5BB8E8;flex:1}.rcbar .mk{position:absolute;top:0;right:0;height:12px;background:rgba(0,0,0,.5);border-radius:0 4px 4px 0;pointer-events:none}.rcbar .lb{font:600 11px/1.25 var(--f-mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcbar .lb small{display:block;font-weight:400;color:var(--muted);font-size:10px}.rcbar .sg.pend .tr{background:repeating-linear-gradient(90deg,var(--soft) 0 6px,transparent 6px 9px)}
+.vinf{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:14px;background:var(--surface)}.vinf h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.vinf .vi-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-end;border-bottom:3px solid var(--accent);padding-bottom:8px}.vinf .vi-top b{font-size:19px}.vinf .vi-clave{font-size:17px;font-weight:700;background:color-mix(in srgb,var(--gold) 18%,transparent);border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px}
+.vinf .vi-k{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.vinf .vi-k div{background:var(--soft);border-radius:10px;padding:8px 10px}.vinf .vi-k b{display:block;font:700 19px/1.2 var(--f-mono)}.vinf .vi-k span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.vinf ul,.vinf ol{margin:0;padding-left:20px;display:grid;gap:6px}.vinf .vi-ok{background:color-mix(in srgb,#2E9E6A 14%,transparent);border-left:5px solid #2E9E6A;border-radius:10px;padding:10px 12px}.vinf .vi-mej{background:color-mix(in srgb,var(--gold) 14%,transparent);border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px}.vinf .vi-mej li b{font-weight:700}.vinf .vi-tar{background:var(--soft);border-radius:10px;padding:10px 12px}
+.vinf .vi-foot{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}.vi-it{display:flex;gap:6px;align-items:center;margin:4px 0}.vi-it input{flex:1}.vi-sug{display:flex;gap:6px;flex-wrap:wrap}.vi-sug button{font-size:12px}
+.vprev-bar{position:sticky;top:0;z-index:5}
+@media print{body.pr-vinf #view>*>section:not(#vinf-card),body.pr-vinf #view>*>.msg,body.pr-vinf .vinf-ed,body.pr-vinf #vinf-card>.head,body.pr-vinf .vprev-bar,body.pr-vinf .newmsg,body.pr-vinf #view>.msg,body.pr-vinf #view>a{display:none!important}body.pr-vinf #vinf-card{border:0!important;padding:0!important;box-shadow:none!important}body.pr-vinf .vinf{border:0;padding:0}.vinf>div{break-inside:avoid}}
 .vro #hint,.vro #meas,.vro .tools,.vro .tools-mas,.vro .coach-only,.vro #clrplay,.vro [data-mdel]{display:none!important}
 .inf-last{border:1px solid var(--accent);border-radius:14px;padding:12px;margin-top:10px}
 .inf-pdf{width:100%;height:75vh;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
@@ -1664,7 +1671,7 @@ async function syncFichas(){
     const payload={nombre:n.nombre||"",sexo:n.sexo||"",nacimiento:n.nacimiento||"",club:n.club||"",objetivos:n.objetivos||"",pruebasFav:n.pruebasFav||"",pruebaTest:n.pruebaTest||"",metas:n.metas||{},proy:n.proy||[],fbTor:n.fbTor||{},coachTel:(S.aj&&S.aj.tel)||"",
       res:resOf(n.nombre).filter(r=>r.seg!=null).map(r=>({prueba:r.prueba,piscina:String(r.piscina||""),seg:r.seg,tiempo:r.tiempo||"",fecha:r.fecha||"",torneo:r.torneo||"",lugar:r.lugar||null})),
       par:S.par.filter(p=>ks.has(norm(p.nadador))).map(p=>({prueba:p.prueba,piscina:String(p.piscina||""),tramo:p.tramo,tipo:p.tipo||"",fecha:p.fecha||"",torneo:p.torneo||"",splits:p.splits||[]})),
-      vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null,brazada:v.brazada||null})),
+      vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null,brazada:v.brazada||null,informe:v.informe||null})),
       plan:S.plan&&S.plan.semanas?(g=>{const r=ritmoObj(n);return {competencia:S.plan.competencia||"",fecha:S.plan.fecha||"",inicio:S.plan.inicio||"",grupo:g,semanas:{[g]:S.plan.semanas[g]||[]},
         ritmo:r&&r.r?{prueba:r.prueba,seg:r.r.seg,p100:r.p100,p50:r.p50,fuente:r.fuente}:null}})(grupoDe(n)):null,
       inf:(S.inf||[]).filter(i=>i.nadador===n.id).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,20).map(i=>({id:i.id,fecha:i.fecha||"",titulo:i.titulo||"",data:i.data||null,pdf:i.pdf||null}))};
@@ -3012,7 +3019,15 @@ function bindMetro(){if(!$("#mt-go"))return;const m=S.metro;
   $("#mt-st").onchange=e=>{m.step=+e.target.value;metroSet(m.iv)};$("#mt-n").onchange=e=>{m.n=+e.target.value;metroSet(m.iv)};
   $("#mt-go").onclick=()=>MT.on?metroStop():metroStart();
   if(MT.on){$("#mt-go").textContent="■ Detener"}}
-addEventListener("hashchange",()=>{if(MT.on&&!/calculadora/.test(location.hash))metroStop()});
+addEventListener("hashchange",()=>{if(MT.on&&!/calculadora/.test(location.hash))metroStop();S.vprev=false});
+const VI_SUG=["Mucha resistencia en los 15 m: cabeza entre los brazos y el cuerpo bien alineado, sin frenar con las manos",
+  "Atacar la vuelta: llega a la pared con velocidad, sin deslizar antes de girar",
+  "Salida bajo el agua: patada de delfín más fuerte y sostenida hasta romper la superficie",
+  "Breakout: sal del agua con la primera brazada ya en marcha, sin frenar",
+  "Mantén la frecuencia en el último largo: que no se alarguen los ciclos con el cansancio",
+  "Deslizamiento demasiado largo: empieza la tracción cuando sientes que empiezas a frenar",
+  "Respiración: gira con el cuerpo, sin levantar la cabeza",
+  "Llegada: termina con brazada completa, sin deslizar a la pared"];
 
 /* ---------- VIDEOS ---------- */
 const VMAX=120; // segundos máximos por video subido (carrera completa de 100 m)
@@ -3107,10 +3122,23 @@ const vidOf=id=>id==="local"?S.localVid:S.vid.find(x=>x.id===id);
 R.video={html(){
   const v=vidOf(S.param);
   if(!v)return `<section class="card"><a class="back" href="#videos">← Videos</a><div class="muted">${loading()||!S.got.vid?"Cargando…":"Video no encontrado."}</div></section>`;
-  const n=nadById(v.nadadorId),ro=S.mode==="nadador",loc=!!v.local;
-  return `<div class="${ro?"vro":""}${loc?" vloc":""}">${loc?`<div class="msg" style="margin-bottom:10px">👁 <b>Modo solo mostrar:</b> el video está solo en este celular, no se sube ni se guarda. Al salir o recargar desaparece.</div>`:""}<section class="card"><a class="back" href="${ro?"#misvideos":"#videos"}">← ${ro?"Mis videos":"Videos"}</a>
+  const n=nadById(v.nadadorId),ro=S.mode==="nadador"||!!S.vprev,loc=!!v.local,pv=!!S.vprev&&S.mode!=="nadador";
+  const inf=v.informe||{},hasInf=!!((inf.bien||"").trim()||(inf.mej||[]).length||(inf.tarea||"").trim()||v.clave||v.carrera&&v.carrera.t0!=null||v.brazada&&(v.brazada.ev||[]).length>2);
+  const infCard=!ro||hasInf?`<section class="card" id="vinf-card"><div class="head"><h3>${ro?"Tu informe":"Informe para el nadador"}</h3><button class="btn ghost sm" id="vinf-pdf">📄 Descargar PDF</button></div>
+    <div class="coach-only vinf-ed" style="display:grid;gap:10px;margin-bottom:12px">
+      <div class="note">Esto es lo que verá ${esc(n?n.nombre.split(" ")[0]:"el nadador")} justo debajo de su video, y lo puede descargar en PDF. Los números y la lectura de los datos salen solos de tu análisis; tú agregas lo que hace bien, los puntos de mejora y la tarea. Se guarda con <b>Guardar análisis</b>.</div>
+      <label>Lo que hace bien <span class="muted small">(una idea por línea)</span><textarea id="vi-bien" rows="3" placeholder="Ej.: Muy buena posición al deslizar después de la patada"></textarea></label>
+      <div><b class="small">Puntos de mejora</b> <span class="muted small">(se muestran en este orden; con segundo, tiene botón para ir a ese momento del video)</span>
+        <div id="vi-list"></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><input id="vi-txt" class="grow" placeholder="Ej.: En los 15 m hay mucha resistencia: cabeza entre los brazos"><label class="small" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="vi-t" style="width:auto" checked>en el segundo actual</label><button class="btn sm" id="vi-add">Agregar</button></div>
+        <div class="vi-sug" style="margin-top:6px">${VI_SUG.map((x,i)=>`<button class="btn ghost sm" data-visug="${i}" title="${esc(x)}">+ ${esc(x.split(":")[0])}</button>`).join("")}</div></div>
+      <label>Para el próximo entreno<textarea id="vi-tarea" rows="2" placeholder="Ej.: 6x25 pecho: 2 normal, 2 'cuenta uno y tracciona', 2 'tracciona ya'. Anota tiempo y brazadas."></textarea></label>
+      <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vi-auto" style="width:auto">Incluir la lectura automática de los datos</label>
+      <div class="small muted">Vista previa de lo que verá:</div></div>
+    <div class="vinf" id="vinf"></div></section>`:"";
+  return `<div class="${ro?"vro":""}${loc?" vloc":""}">${pv?`<div class="msg vprev-bar" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">👁 <b>Vista del nadador:</b> así lo verá ${esc(n?n.nombre.split(" ")[0]:"el nadador")}.<span class="grow"></span><button class="btn sm" id="vprev-x">Volver a mi vista</button></div>`:""}${loc?`<div class="msg" style="margin-bottom:10px">👁 <b>Modo solo mostrar:</b> el video está solo en este celular, no se sube ni se guarda. Al salir o recargar desaparece.</div>`:""}<section class="card"><a class="back" href="${ro?"#misvideos":"#videos"}">← ${ro?"Mis videos":"Videos"}</a>
     <div class="head"><div><h2>${esc(ro?(v.prueba||"Video"):n?n.nombre:"Video")}</h2><div class="small muted">${momChip(v)}${ro?"":esc(v.prueba||"")+" · "}${fmtD(v.fecha)}</div></div>
-      ${ro||loc?"":n?`<button class="btn ${v.compartido?"":"ghost "}sm" id="vshare">${v.compartido?"✓ Compartido con "+esc(n.nombre.split(" ")[0]):"Compartir con "+esc(n.nombre.split(" ")[0])}</button>`:`<span class="small muted">Asigna un nadador para compartir</span>`}</div>
+      ${ro||loc?"":`<button class="btn ghost sm" id="vprev">👁 Ver como nadador</button>`}${ro||loc?"":n?`<button class="btn ${v.compartido?"":"ghost "}sm" id="vshare">${v.compartido?"✓ Compartido con "+esc(n.nombre.split(" ")[0]):"Compartir con "+esc(n.nombre.split(" ")[0])}</button>`:`<span class="small muted">Asigna un nadador para compartir</span>`}</div>
     ${v.clave?`<div class="msg" style="margin:8px 0;font-weight:700">🎯 ${esc(v.clave)}</div>`:""}
     ${ro?`<div class="note">Dale ▶: las correcciones de tu entrenador aparecen sobre el video en el momento justo. Usa 0,25× para verlas con calma.</div>`:""}
     <div class="stage" id="stage"><div class="vbox"><video id="vid" ${v.local?`src="${v.src}"`:`data-media="${esc(v.assetId)}" crossorigin="anonymous"`} playsinline preload="auto"></video><canvas id="ov"></canvas></div></div>
@@ -3128,21 +3156,22 @@ R.video={html(){
     <div class="note" id="hint">Elige Flecha, Círculo o Ángulo y dibuja: el video se pausa solo. "Borrar y seguir" limpia lo que dibujaste y continúa; si sigues con ▶, los dibujos se ven 2 s y desaparecen.</div>
     <div class="kpi" id="meas"></div>
   </section>
-  <section class="card"><div class="head"><h3>Carrera: cronómetro, breakout y DPS</h3></div>
+  ${ro?infCard:""}
+  <section class="card"${ro&&!(v.carrera&&(v.carrera.t0!=null||(v.carrera.refs||[]).length))?" hidden":""}><div class="head"><h3>Carrera: cronómetro, breakout y DPS</h3></div>
     <div class="coach-only" style="display:grid;gap:8px">
       <div class="note">1) Detén el video en la señal de salida y pulsa <b>Partida aquí</b>. 2) Marca 2 o más referencias en el carril: elige los metros y toca ese punto (pared = 0, banderines = 5 m, marca de 15 m…). 3) <b>Breakout</b>: avanza hasta que la cabeza rompe la superficie y tócala. 4) <b>Ciclos</b>: toca la cabeza al inicio de cada ciclo de brazada, siempre en el mismo momento del ciclo.</div>
-      <div class="row"><button class="btn sm" id="rc-t0">⏱ Partida aquí</button><button class="btn ghost sm" id="rc-t0x">Quitar partida</button></div>
+      <div class="row"><button class="btn sm" id="rc-t0">⏱ Partida aquí</button><button class="btn sm" id="rc-w2">🧱 Pared / llegada aquí</button><button class="btn ghost sm" id="rc-t0x">Quitar partida</button></div>
       <div class="row rc-refs"><span class="small muted">Referencia:</span>${[0,5,10,15,25].map(m=>`<button class="btn ghost sm" data-rref="${m}">${m===0?"Pared 0 m":m+" m"}</button>`).join("")}<input id="rc-m" type="number" step="0.5" min="0" placeholder="otro" style="width:70px;padding:4px 8px" aria-label="Metros de otra referencia"><button class="btn ghost sm" data-rref="x">OK</button></div>
       <div class="row"><button class="btn ghost sm" data-tool="bo">🌊 Breakout</button><button class="btn ghost sm" data-tool="cy">🔁 Ciclos (DPS)</button><button class="btn ghost sm" id="rc-und">↶ Último punto</button><button class="btn ghost sm" id="rc-clr">Borrar carrera</button></div>
     </div>
     <div class="kpi" id="rc-k"></div><div id="rc-cy" class="small"></div>
     <h4 style="margin:14px 0 6px">Parciales por largo</h4>
     <div class="coach-only" style="display:grid;gap:8px">
-      <div class="note">Con la <b>Partida</b> marcada, detén el video cada vez que toca la pared (pies en la vuelta, manos en la llegada) y pulsa <b>Pared aquí</b>. Si marcaste la brazada abajo, se cuentan solas las brazadas de cada largo. Si el video no muestra la carrera completa, escribe los parciales oficiales.</div>
+      <div class="note">Con la <b>Partida</b> marcada, detén el video cada vez que toca la pared (pies en la vuelta, manos en la llegada) y pulsa <b>Pared / llegada aquí</b>. Si marcaste la brazada abajo, se cuentan solas las brazadas de cada largo. Si el video no muestra la carrera completa, escribe los parciales oficiales.</div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
-        <button class="btn sm" id="rc-w">🧱 Pared aquí</button><button class="btn ghost sm" id="rc-wx">↶ Quitar última pared</button>
+        <button class="btn sm" id="rc-w">🧱 Pared / llegada aquí</button><button class="btn ghost sm" id="rc-wx">↶ Quitar última pared</button>
         <label>Largo del tramo<select id="rc-L" style="width:auto"><option value="25">25 m</option><option value="50">50 m</option></select></label>
-        <label>Prueba<select id="rc-dist" style="width:auto"><option value="">—</option>${[50,100,200,400,800,1500].map(d=>`<option value="${d}">${d} m</option>`).join("")}</select></label></div>
+        <label>Prueba<select id="rc-dist" style="width:auto"><option value="">—</option>${[25,50,100,200,400,800,1500].map(d=>`<option value="${d}">${d} m</option>`).join("")}</select></label></div>
       <div class="note">En cada largo, pausa cuando la cabeza <b>rompe la superficie</b> y elige a cuántos metros de la pared salió (si la cámara se mueve, estímalo con las marcas del carril: banderines a 5 m, cambio de color de la corchera a 15 m). Si se ve, pausa también cuando la cabeza pasa los <b>15 m</b>.</div>
       <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="small muted">Sale del agua a:</span>${[3,5,7.5,10,12.5,15].map(m=>`<button class="btn ghost sm" data-rbo="${m}">${String(m).replace(".",",")} m</button>`).join("")}<input id="rc-bom" type="number" step="0.5" min="0" max="15" placeholder="otro" style="width:70px;padding:4px 8px" aria-label="Metros bajo el agua"><button class="btn ghost sm" data-rbo="x">OK</button>
         <button class="btn ghost sm" id="rc-15">🚩 15 m aquí</button><button class="btn ghost sm" id="rc-lx">↶ Borrar en este largo</button></div>
@@ -3177,10 +3206,11 @@ R.video={html(){
     <div id="bz-ch" style="margin-top:10px"></div>
     <div id="bz-ph"></div>
     <div id="bz-tx" class="small" style="margin-top:6px"></div></section>`:""}
+  ${ro?"":infCard}
   <section class="card"><div class="head"><h3>${ro?"Correcciones":"Marcas y notas"}</h3></div>
     <div class="row coach-only"><input id="mk" class="grow" placeholder="Nota en el segundo actual: codo cae en el agarre…"><button class="btn sm" id="mkadd">Agregar</button></div>
     <div class="list marks" id="marks"></div>
-    ${ro?(v.notas?`<div class="bt">${esc(v.notas)}</div>`:""):""}<div class="form coach-only"><label>Nadador<select id="vnad"><option value="">— Sin nadador —</option>${S.nad.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).map(x=>`<option value="${esc(x.id)}" ${v.nadadorId===x.id?"selected":""}>${esc(x.nombre)}</option>`).join("")}</select></label><label>Momento<select id="vmo"><option value="">—</option>${MOMENTOS.map(m=>`<option ${v.momento===m?"selected":""}>${m}</option>`).join("")}</select></label><label>Corrección clave<input id="vcl" maxlength="90" value="${esc(v.clave||"")}" placeholder="Ej.: Mirada abajo en la salida"></label></div><label class="coach-only">Notas generales<textarea id="vn">${esc(v.notas||"")}</textarea></label>
+    ${ro&&!infCard?(v.notas?`<div class="bt">${esc(v.notas)}</div>`:""):""}<div class="form coach-only"><label>Nadador<select id="vnad"><option value="">— Sin nadador —</option>${S.nad.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).map(x=>`<option value="${esc(x.id)}" ${v.nadadorId===x.id?"selected":""}>${esc(x.nombre)}</option>`).join("")}</select></label><label>Momento<select id="vmo"><option value="">—</option>${MOMENTOS.map(m=>`<option ${v.momento===m?"selected":""}>${m}</option>`).join("")}</select></label><label>Corrección clave<input id="vcl" maxlength="90" value="${esc(v.clave||"")}" placeholder="Ej.: Mirada abajo en la salida"></label></div><label class="coach-only">Notas generales<textarea id="vn">${esc(v.notas||"")}</textarea></label>
     <div class="row coach-only"><button class="btn" id="vsave">Guardar análisis</button><span id="vmsg" class="small"></span><span class="grow"></span><button class="btn ghost sm" id="vdel">Eliminar video</button></div></section>
   ${S.sample||v.analisis?`<section class="card"><div class="head"><h3>Análisis técnico</h3>${S.sample?'<button class="btn ghost sm" id="ai">Analizar 4 cuadros</button>':""}</div>
     ${S.sample?`<div class="note">Toma 4 cuadros desde la posición actual (cada 0,25 s) y pide una revisión técnica. Es una ayuda, no reemplaza tu ojo.</div>`:""}
@@ -3188,9 +3218,13 @@ R.video={html(){
 },bind(){
   const v=vidOf(S.param);if(!v)return;
   if(S.mode==="nadador")markSeen("vid",v.id);
+  const vpTog=()=>{const P=S.vp;if(P){Object.assign(v,{marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,informe:P.inf});
+      const cl=$("#vcl"),nt=$("#vn");if(cl)v.clave=cl.value.trim();if(nt)v.notas=nt.value;S.vpDirty=S.vpDirty||P.dirty}
+    S.vprev=!S.vprev;render(true);scrollTo(0,0)};
+  if($("#vprev"))$("#vprev").onclick=vpTog;if($("#vprev-x"))$("#vprev-x").onclick=vpTog;
   initPlayer(v);
   const b=$("#vshare");if(b)b.onclick=async()=>{const P=S.vp||{};const on=!v.compartido,n=nadById(($("#vnad")||{}).value||v.nadadorId);
-    const d={compartido:on,nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||v.momento||"",clave:(($("#vcl")||{}).value||v.clave||"").trim(),notas:($("#vn")||{}).value||"",marcas:P.marks||v.marcas||[],trazos:P.shapes||v.trazos||[],track:P.track||v.track||[],calib:P.calib||null,carrera:P.race||v.carrera||null,brazada:P.bz||v.brazada||null};
+    const d={compartido:on,nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||v.momento||"",clave:(($("#vcl")||{}).value||v.clave||"").trim(),notas:($("#vn")||{}).value||"",marcas:P.marks||v.marcas||[],trazos:P.shapes||v.trazos||[],track:P.track||v.track||[],calib:P.calib||null,carrera:P.race||v.carrera||null,brazada:P.bz||v.brazada||null,informe:P.inf||v.informe||null};
     b.disabled=true;if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){Object.assign(v,d);P.dirty=false;
       if(on)await publicarYa();
       if(on)showOk("Video compartido correctamente",(n?n.nombre:"El nadador")+" lo verá en Mis videos.");
@@ -3201,7 +3235,7 @@ function refreshMarks(){if(S.vp&&S.vp.drawMarks)S.vp.drawMarks()}
 function initPlayer(v){
   const vid=$("#vid"),cv=$("#ov"),ctx=cv.getContext("2d");
   const P={race:JSON.parse(JSON.stringify(v.carrera||{t0:null,refs:[],bo:null,cy:[]})),tool:null,pts:[],shapes:JSON.parse(JSON.stringify(v.trazos||[])),calib:v.calib||null,track:(v.track||[]).slice(),marks:(v.marcas||[]).slice(),bz:JSON.parse(JSON.stringify(v.brazada||{est:"alt",d:null,ev:[]})),dirty:false,auto:null};
-  S.vp=P;const FPS=30,dt=1/FPS;{const nn=nadById(v.nadadorId);P.nom=nn?nn.nombre.split(" ")[0]:""}
+  S.vp=P;const FPS=30,dt=1/FPS;const RO=S.mode==="nadador"||!!S.vprev;P.inf=JSON.parse(JSON.stringify(v.informe||{bien:"",mej:[],tarea:"",auto:true}));if(S.vpDirty&&!S.vprev){P.dirty=true;S.vpDirty=false}{const nn=nadById(v.nadadorId);P.nom=nn?nn.nombre.split(" ")[0]:""}
   const W=()=>vid.videoWidth||1280,H=()=>vid.videoHeight||720;
   function fit(){const r=vid.getBoundingClientRect();cv.width=Math.round(r.width*devicePixelRatio);cv.height=Math.round(r.height*devicePixelRatio);draw()}
   const toCv=p=>[p[0]/W()*cv.width,p[1]/H()*cv.height];
@@ -3455,6 +3489,7 @@ function initPlayer(v){
   $("#rc-und").onclick=()=>{const R=P.race;if(R.cy.length)R.cy.pop();else if(R.bo)R.bo=null;else R.refs.pop();P.dirty=true;raceShow();draw()};
   $("#rc-clr").onclick=()=>{P.race={t0:null,refs:[],bo:null,cy:[],L:P.race.L,parc:P.race.parc,meta:P.race.meta,par:P.race.par,dist:P.race.dist,hud:P.race.hud};P.dirty=true;raceShow();draw()};
   $("#rc-w").onclick=()=>{const R=P.race;if(R.t0==null){$("#rc-pc").innerHTML=`<span class="bad">Primero marca la Partida.</span>`;return}vid.pause();const t=+vid.currentTime.toFixed(3);if(t<=R.t0)return;R.walls=(R.walls||[]).filter(w=>Math.abs(w-t)>0.05);R.walls.push(t);R.walls.sort((a,b)=>a-b);P.dirty=true;raceShow();draw()};
+  $("#rc-w2").onclick=()=>$("#rc-w").click();
   $("#rc-wx").onclick=()=>{const R=P.race;if(R.walls&&R.walls.length){R.walls.pop();P.dirty=true;raceShow();draw()}};
   $("#rc-L").onchange=e=>{P.race.L=+e.target.value;P.dirty=true;raceShow();draw()};
   $("#rc-parc").oninput=e=>{P.race.parc=e.target.value.trim();P.dirty=true;rcSplits()};
@@ -3532,7 +3567,7 @@ function initPlayer(v){
     kp.push(`<div><b>${n>2?dec(c.cv,1)+" %":"—"}</b><span>Variación entre ciclos</span></div>`);
     if(c.pe)kp.push(`<div><b>${c.gl!=null?dec(c.gl)+" s":"—"}</b><span>Deslizamiento por ciclo</span></div><div><b>${c.glp!=null?dec(c.glp,0)+" %":"—"}</b><span>Del ciclo deslizando</span></div>`);
     if(!c.sim)kp.push(`<div><b>${c.nlr&&c.nrl?dec(Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100,0)+" %":"—"}</b><span>Diferencia izq./der.</span></div>`);
-    k.innerHTML=kp.join("");
+    k.innerHTML=(RO?kp.filter(x=>!x.includes("<b>—</b>")):kp).join("");
     // gráfico: duración de cada ciclo en el tiempo del video, sincronizado
     const ch=$("#bz-ch");
     if(!n){ch.innerHTML=c.E.length?`<div class="muted small">Marca una entrada más de la misma mano para cerrar el primer ciclo.</div>`:"";$("#bz-ph").innerHTML="";$("#bz-tx").innerHTML="";return}
@@ -3573,8 +3608,48 @@ function initPlayer(v){
     $("#bz-tx").innerHTML=tx.join(" ");
     $$("[data-bzgo]").forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=+b.dataset.bzgo});
     $$("[data-bzdel]").forEach(b=>b.onclick=()=>{const [h,t]=b.dataset.bzdel.split("|");P.bz.ev=P.bz.ev.filter(e=>!(e.f==="E"&&e.h===h&&Math.abs(e.t-+t)<0.002));P.dirty=true;bzShow();draw(true)});
-    bzHead();raceShow();
+    bzHead();raceShow();infShow();
   }
+  function infAuto(){const out=[],dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",",");
+    const D=rcData();
+    if(D.sp.length){const tot=D.sp.reduce((a,b)=>a+b,0);if(D.sp.length>1)out.push(`Parciales: ${D.rows.map(r=>`${(r.i+1)*D.L} m <b>${fmtRc(r.s)}</b>`).join(" · ")} (total ${fmtRc(tot)}).`);
+      if(D.meta)out.push(tot<=D.meta?`Bajaste tu meta de ${fmtRc(D.meta)} por <b>${dec(D.meta-tot)} s</b>.`:`Quedaste a <b>${dec(tot-D.meta)} s</b> de tu meta de ${fmtRc(D.meta)}.`);
+      if(D.sp.length>2){const f=D.sp[D.sp.length-1]-D.sp[1];if(f>0.5)out.push(`Del 2.º largo al último perdiste <b>${dec(f)} s</b>: el cierre es donde más puedes ganar.`)}
+      const uw=D.rows.filter(r=>r.uwM!=null);if(uw.length)out.push(`Bajo el agua: ${uw.map(r=>`largo ${r.i+1} <b>${dec(r.uwM,1)} m</b> en ${dec(r.uwT,1)} s (${dec(r.uwV)} m/s)`).join(" · ")}.`);
+      const q=D.rows.filter(r=>r.t15!=null);if(q.length)out.push(`Tiempo a los 15 m: ${q.map(r=>`largo ${r.i+1} <b>${dec(r.t15)} s</b>`).join(" · ")}.`)}
+    if(P.bz&&P.bz.ev&&P.bz.ev.length){const c=bzCalc();
+      if(c.cyc.length>=2){out.push(`Hiciste <b>${dec(c.sr,1)} ciclos por minuto</b> (un ciclo cada ${dec(c.m)} s)${c.dps?`, avanzando <b>${dec(c.dps)} m por ciclo</b> a ${dec(c.v)} m/s`:""}.`);
+        const ok=c.cyc.filter(x=>!x.out);if(ok.length>=4){const h=Math.floor(ok.length/2),m1=ok.slice(0,h).reduce((a,x)=>a+x.dur,0)/h,m2=ok.slice(ok.length-h).reduce((a,x)=>a+x.dur,0)/h;
+          if(m2>m1*1.05)out.push(`Tus ciclos se fueron <b>alargando</b> hacia el final (de ${dec(m1)} a ${dec(m2)} s): ${c.pe?"se te alarga el deslizamiento":"pierdes ritmo"} con el cansancio.`);else if(m2<m1*0.95)out.push(`Subiste el ritmo hacia el final (ciclos de ${dec(m1)} a ${dec(m2)} s).`)}
+        if(c.cyc.length>2)out.push(c.cv<3?`Ritmo <b>muy parejo</b> entre ciclos (${dec(c.cv,1)} % de variación).`:c.cv<6?`Ritmo <b>parejo</b> entre ciclos (${dec(c.cv,1)} % de variación).`:`Ritmo <b>irregular</b> entre ciclos (${dec(c.cv,1)} % de variación).`);
+        if(!c.sim&&c.nlr&&c.nrl){const df=Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100;if(df>=8)out.push(`Tu brazo <b>${c.lr>c.rl?"izquierdo":"derecho"}</b> se queda más tiempo adelante (${dec(df,0)} % de diferencia): revisa la respiración hacia ese lado y el agarre de ese brazo.`)}
+        if(c.pe&&c.gl!=null){out.push(`Deslizas <b>${dec(c.gl)} s</b> por ciclo (${dec(c.glp,0)} % del ciclo)${c.glp>35?": <b>es demasiado largo</b>, al final ya vas frenando antes de traccionar":""}.`);
+          if(c.gl1!=null&&c.gl2-c.gl1>0.08)out.push(`El deslizamiento se alarga en la segunda mitad (${dec(c.gl1)} → ${dec(c.gl2)} s).`)}}}
+    return out}
+  function infShow(){const box=$("#vinf");if(!box)return;const I=P.inf,dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),n=nadById(v.nadadorId);
+    // editor
+    const eb=$("#vi-bien");if(eb&&document.activeElement!==eb)eb.value=I.bien||"";const et=$("#vi-tarea");if(et&&document.activeElement!==et)et.value=I.tarea||"";const ea=$("#vi-auto");if(ea)ea.checked=I.auto!==false;
+    const L=$("#vi-list");if(L&&!L.contains(document.activeElement)){L.innerHTML=(I.mej||[]).map((m,i)=>`<div class="vi-it"><button class="btn ghost sm" data-vigo="${m.t==null?"":m.t}" ${m.t==null?"disabled":""} title="Ir a ese momento">${m.t==null?"—":dec(m.t,1)+" s"}</button><input data-vied="${i}" value="${esc(m.txt)}"><button class="btn ghost sm" data-viup="${i}" ${i?"":"disabled"} aria-label="Subir">↑</button><button class="btn ghost sm" data-videl="${i}" aria-label="Quitar">×</button></div>`).join("")||`<div class="muted small">Sin puntos de mejora todavía.</div>`;
+      $$("[data-vied]").forEach(x=>x.oninput=()=>{I.mej[+x.dataset.vied].txt=x.value;P.dirty=true;infShow()});
+      $$("[data-videl]").forEach(x=>x.onclick=()=>{I.mej.splice(+x.dataset.videl,1);P.dirty=true;infShow()});
+      $$("[data-viup]").forEach(x=>x.onclick=()=>{const i=+x.dataset.viup;[I.mej[i-1],I.mej[i]]=[I.mej[i],I.mej[i-1]];P.dirty=true;infShow()})}
+    // informe
+    const cl=(($("#vcl")||{}).value??v.clave??"").trim(),nt=(($("#vn")||{}).value??v.notas??"").trim(),auto=I.auto!==false?infAuto():[];
+    const K=[];const D=rcData();if(D.sp.length){const tot=D.sp.reduce((a,b)=>a+b,0);K.push([fmtRc(tot),D.sp.length*D.L+" m"]);if(D.meta)K.push([(tot-D.meta>0?"+":"−")+dec(Math.abs(tot-D.meta)),"vs meta "+fmtRc(D.meta)])}
+    if(P.bz&&P.bz.ev&&P.bz.ev.length){const c=bzCalc();if(c.cyc.length>=2){K.push([dec(c.sr,1),"ciclos/min"]);K.push([dec(c.m)+" s","por ciclo"]);if(c.dps)K.push([dec(c.dps)+" m","por ciclo (distancia)"]);if(c.v)K.push([dec(c.v),"m/s"]);if(c.pe&&c.gl!=null)K.push([dec(c.gl)+" s","deslizamiento"]);if(c.cyc.length>2)K.push([dec(c.cv,1)+" %","variación"])}}
+    const bien=(I.bien||"").split(/\n+/).map(x=>x.trim()).filter(Boolean),mej=(I.mej||[]).filter(m=>(m.txt||"").trim()),tar=(I.tarea||"").trim();
+    const empty=!cl&&!K.length&&!bien.length&&!mej.length&&!tar&&!auto.length&&!nt;
+    box.innerHTML=empty?`<div class="muted small">Todavía no hay nada para el informe: marca la carrera o la brazada, o escribe los puntos de mejora.</div>`:`
+      <div class="vi-top"><div><b>${esc(n?n.nombre:"Informe")}</b><div class="small muted">${esc(v.prueba||"Video")} · ${fmtD(v.fecha)}</div></div><div class="small muted" style="text-align:right"><b style="font-size:13px;color:var(--accent)">SplitCoach</b><br>Análisis de video</div></div>
+      ${cl?`<div class="vi-clave">🎯 ${esc(cl)}</div>`:""}
+      ${K.length?`<div><h4>Tus números</h4><div class="vi-k">${K.map(([a,b])=>`<div><b>${a}</b><span>${esc(b)}</span></div>`).join("")}</div></div>`:""}
+      ${bien.length?`<div class="vi-ok"><h4 style="color:#2E9E6A">✅ Lo que haces bien</h4><ul>${bien.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+      ${mej.length?`<div class="vi-mej"><h4 style="color:var(--gold)">⚠️ Puntos de mejora</h4><ol>${mej.map(m=>{const [a,...r]=m.txt.split(":");return `<li>${r.length?`<b>${esc(a)}:</b>${esc(r.join(":"))}`:esc(m.txt)}${m.t!=null?` <button class="btn ghost sm" data-vigo="${m.t}">▶ Ver en el video · ${dec(m.t,1)} s</button>`:""}</li>`}).join("")}</ol></div>`:""}
+      ${auto.length?`<div><h4>Lo que dicen los datos</h4><ul>${auto.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+      ${tar?`<div class="vi-tar"><h4>Para el próximo entreno</h4><div style="white-space:pre-wrap">${esc(tar)}</div></div>`:""}
+      ${nt?`<div><h4>Notas del entrenador</h4><div style="white-space:pre-wrap">${esc(nt)}</div></div>`:""}
+      <div class="vi-foot">Informe generado con SplitCoach a partir del análisis de tu video. Los valores medidos sobre video son aproximados.</div>`;
+    $$("[data-vigo]").forEach(b=>{if(b.dataset.vigo!=="")b.onclick=()=>{vid.pause();vid.currentTime=+b.dataset.vigo;$("#stage").scrollIntoView({behavior:"smooth",block:"center"})}})}
   function md2(c){const q=c.cyc.map(x=>x.dur).sort((a,b)=>a-b);return q.length?q[Math.floor(q.length/2)]:0}
   function bzHead(){const l=document.getElementById("bz-head");if(!l||!P.bzX)return;const {t0,t1,pl,pr,W2}=P.bzX,ct=vid.currentTime,x=pl+(ct-t0)/((t1-t0)||1)*(W2-pl-pr);l.setAttribute("x1",x);l.setAttribute("x2",x);l.style.display=ct<t0||ct>t1?"none":""}
   function bzDraw(){const po=P.bz.pos,ct0=vid.currentTime;
@@ -3593,17 +3668,28 @@ function initPlayer(v){
     if(c.E.length<2){tx.innerHTML=`<span class="bad">Primero marca las entradas de mano.</span>`;return}
     P.bzM={t0:c.E[0].t,t1:c.E[c.E.length-1].t};if(P.tool!=="bzp")setTool("bzp");vid.pause();vid.currentTime=P.bzM.t0;
     $("#hint").textContent=`Toca la cabeza de la nadadora en la PRIMERA entrada (${P.bzM.t0.toFixed(2).replace(".",",")} s).`};
-  P.bzKey=ev=>{if(!document.getElementById("bz-card")||S.mode==="nadador")return;const tg=ev.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  P.bzKey=ev=>{if(!document.getElementById("bz-card")||RO)return;const tg=ev.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     const k=ev.key.toLowerCase(),sim=P.bz.est!=="alt";if(k==="z"&&!sim)bzAdd("L","E");else if(k==="m"&&!sim)bzAdd("R","E");else if(k==="b"&&sim)bzAdd("B","E");else if(k==="p"&&P.bz.est==="pecho")bzAdd("B","K");else if(k==="x")bzUndo();else return;ev.preventDefault()};
   if(!window.__bzKey){window.__bzKey=1;document.addEventListener("keydown",ev=>{if(S.vp&&S.vp.bzKey)S.vp.bzKey(ev)})}
   bzShow();
+  // informe: editor
+  if($("#vi-bien"))$("#vi-bien").oninput=e=>{P.inf.bien=e.target.value;P.dirty=true;infShow()};
+  if($("#vi-tarea"))$("#vi-tarea").oninput=e=>{P.inf.tarea=e.target.value;P.dirty=true;infShow()};
+  if($("#vi-auto"))$("#vi-auto").onchange=e=>{P.inf.auto=e.target.checked;P.dirty=true;infShow()};
+  const viAdd=txt=>{txt=String(txt||"").trim();if(!txt)return;const t=$("#vi-t")&&$("#vi-t").checked?+vid.currentTime.toFixed(1):null;(P.inf.mej=P.inf.mej||[]).push({t,txt});P.dirty=true;infShow()};
+  if($("#vi-add"))$("#vi-add").onclick=()=>{viAdd($("#vi-txt").value);$("#vi-txt").value=""};
+  if($("#vi-txt"))$("#vi-txt").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();viAdd(e.target.value);e.target.value=""}};
+  $$("[data-visug]").forEach(b=>b.onclick=()=>viAdd(VI_SUG[+b.dataset.visug]));
+  ["#vcl","#vn"].forEach(q=>{const x=$(q);if(x)x.addEventListener("input",()=>infShow())});
+  if($("#vinf-pdf"))$("#vinf-pdf").onclick=()=>{document.body.classList.add("pr-vinf");const off=()=>{document.body.classList.remove("pr-vinf");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(()=>{window.print();setTimeout(off,1500)},50)};
+  infShow();
   // marcas
   P.drawMarks=()=>{const m=$("#marks");if(!m)return;m.innerHTML=P.marks.slice().sort((a,b)=>a.t-b.t).map((k,i)=>`<div class="item"><button class="btn ghost sm" data-seek="${k.t}">${k.t.toFixed(2)} s</button><div class="main">${esc(k.txt)}</div><button class="btn ghost sm" data-mdel="${i}" aria-label="Quitar">×</button></div>`).join("")||`<div class="muted small">Sin marcas.</div>`;
     $$("[data-seek]").forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=+b.dataset.seek});
     $$("[data-mdel]").forEach(b=>b.onclick=()=>{const s=P.marks.slice().sort((a,b)=>a.t-b.t);const k=s[+b.dataset.mdel];P.marks=P.marks.filter(x=>x!==k);P.dirty=true;P.drawMarks()})};
   P.drawMarks();
   $("#mkadd").onclick=()=>{const t=$("#mk").value.trim();if(!t)return;P.marks.push({t:+vid.currentTime.toFixed(2),txt:t});$("#mk").value="";P.dirty=true;P.drawMarks()};
-  $("#vsave").onclick=async()=>{const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz};
+  $("#vsave").onclick=async()=>{const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,informe:P.inf};
     if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){P.dirty=false;$("#vmsg").innerHTML=`<span class="up">Análisis guardado</span>`}};
   $("#vdel").onclick=async e=>{const b=e.target;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Eliminar video?";b.className="btn danger sm";return}
     const ok=await dbWrite(db=>db.collection("videos").doc(v.id).delete(),$("#vmsg"));if(ok){try{if(S.assets)await S.assets.delete(v.assetId)}catch(_){}location.hash="#videos"}};
