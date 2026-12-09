@@ -3144,6 +3144,7 @@ R.video={html(){
   const infCard=!ro||hasInf?`<section class="card" id="vinf-card"><div class="head"><h3>${ro?"Tu informe":"Informe para el nadador"}</h3><button class="btn ghost sm" id="vinf-pdf">📄 Descargar PDF</button></div>
     <div class="coach-only vinf-ed" style="display:grid;gap:10px;margin-bottom:12px">
       <div class="note">Esto es lo que verá ${esc(n?n.nombre.split(" ")[0]:"el nadador")} justo debajo de su video, y lo puede descargar en PDF. Los números y la lectura de los datos salen solos de tu análisis; tú agregas lo que hace bien, los puntos de mejora y la tarea. Se guarda con <b>Guardar análisis</b>.</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm" id="vi-draft">✨ Armar informe con los datos</button><span class="small muted" id="vi-dmsg">Escribe un borrador en lenguaje simple a partir de tus marcas (carrera y brazada). Revísalo y ajústalo antes de compartir. Si el informe está vacío, se arma solo al guardar.</span></div>
       <label>Lo que hace bien <span class="muted small">(una idea por línea)</span><textarea id="vi-bien" rows="3" placeholder="Ej.: Muy buena posición al deslizar después de la patada"></textarea></label>
       <div><b class="small">Puntos de mejora</b> <span class="muted small">(se muestran en este orden; con segundo, tiene botón para ir a ese momento del video)</span>
         <div id="vi-list"></div>
@@ -3648,10 +3649,50 @@ function initPlayer(v){
         if(c.pe&&c.gl!=null){out.push(`Deslizas <b>${dec(c.gl)} s</b> por ciclo (${dec(c.glp,0)} % del ciclo)${c.glp>35?": <b>es demasiado largo</b>, al final ya vas frenando antes de traccionar":""}.`);
           if(c.gl1!=null&&c.gl2-c.gl1>0.08)out.push(`El deslizamiento se alarga en la segunda mitad (${dec(c.gl1)} → ${dec(c.gl2)} s).`)}}}
     return out}
+  function infDraft(){const dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),nom=P.nom||"",D=rcData(),c=D.c,L=D.L;
+    const bien=[],mej=[];let tarea="",tk=0;const addT=(k,txt)=>{if(k>tk){tk=k;tarea=txt}};
+    const tot=D.sp.length?D.sp.reduce((a,b)=>a+b,0):null,dist=D.sp.length*L;
+    const ok=c?c.cyc.filter(x=>!x.out):[],uw=D.rows.filter(r=>r.uwM!=null);
+    // ---- lo bueno
+    if(uw.length){const r=uw[0];if(r.uwM>=6)bien.push(r.i?`en la vuelta sales bajo el agua hasta los ${dec(r.uwM,0)} m`:`muy buena salida: el piquero y el tramo bajo el agua te llevan hasta los ${dec(r.uwM,0)} m`)}
+    if(D.meta&&tot!=null&&tot<=D.meta)bien.push(`bajaste tu meta de ${fmtRc(D.meta)}`);
+    if(D.sp.length>2&&D.sp[D.sp.length-1]-D.sp[1]<=0.3)bien.push("sostuviste el ritmo hasta el final, sin caerte en los últimos largos");
+    if(c&&c.cyc.length>2&&c.cv!=null&&c.cv<4)bien.push("tu ritmo de brazada es muy parejo de un ciclo a otro");
+    if(c&&!c.sim&&c.nlr&&c.nrl&&Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100<5)bien.push("tus dos brazos trabajan equilibrados");
+    if(c&&c.pe&&c.glp!=null&&c.glp>=15&&c.glp<=35)bien.push("tienes un buen deslizamiento, en la medida justa");
+    let bt=bien.length?`Muy bien${nom?", "+nom:""}: ${bien.slice(0,3).join("; ")}.`:`Buen trabajo${nom?", "+nom:""}: este video nos deja la base para medir tu avance.`;
+    if(tot!=null)bt+=` ${D.src==="video"&&D.sp.length===1?"Tu tiempo en el video":"Tu tiempo"}: ${fmtRc(tot)}${D.src==="video"?" (de la salida a la pared)":""}.`;
+    // ---- puntos de mejora
+    if(c&&c.pe&&c.glp!=null&&c.glp>35){const g=c.gq.slice().sort((a,b)=>b.gl-a.gl)[0];
+      mej.push({k:9,t:g?+g.K.toFixed(1):null,txt:`Estás alargando demasiado tu deslizamiento: pasas ${dec(c.gl)} s por ciclo deslizando (${dec(c.glp,0)} % del ciclo). Al final ya vas frenando antes de traccionar. Apenas se junten las piernas, cuenta "uno" y tracciona.`});
+      addT(9,`6x25 pecho: 2 normal, 2 contando "uno" y traccionando, 2 traccionando apenas se juntan las piernas. Anota tiempo y brazadas de cada uno.`)}
+    if(ok.length>=4){const h=Math.floor(ok.length/2),m1=ok.slice(0,h).reduce((a,x)=>a+x.dur,0)/h,m2=ok.slice(ok.length-h).reduce((a,x)=>a+x.dur,0)/h;
+      if(m2>m1*1.05){const q=ok[Math.min(ok.length-1,h+1)];
+        mej.push({k:7,t:+q.t0.toFixed(1),txt:c.pe?`Tu ciclo se va alargando a lo largo del largo (de ${dec(m1)} a ${dec(m2)} s): el deslizamiento crece con el cansancio. Mantén hasta la pared el ritmo de tus primeros ciclos.`:`Tu brazada se va poniendo más lenta a medida que avanzas: cada ciclo pasa de ${dec(m1)} s al salir a ${dec(m2)} s más adelante, y no avanzas más por eso. Mantén hasta la pared el ritmo de tus primeras brazadas.`});
+        if(!c.pe)addT(7,`8x25 manteniendo el mismo ritmo de brazada de principio a fin (puedes usar el metrónomo a ${Math.round(60/m1)} ciclos por minuto). Anota tiempo y brazadas.`)}}
+    if(c&&!c.sim&&c.nlr&&c.nrl){const df=Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100;if(df>=8){const iz=c.lr>c.rl,hh=iz?"L":"R";const q=(c.byH[hh]||[]).filter(x=>!x.out)[1]||(c.byH[hh]||[])[0];
+      mej.push({k:6,t:q?+q.t0.toFixed(1):null,txt:`Tu brazo ${iz?"izquierdo":"derecho"} se queda estirado adelante esperando antes de tirar (${dec(df,0)} % más que el otro). Esa pausa no te empuja. Apenas entre la mano, apoya y tira el agua hacia atrás.`});
+      addT(5,`4x50 respirando cada 3 brazadas, cuidando que la mano ${iz?"izquierda":"derecha"} apoye y tire apenas entra al agua.`)}}
+    if(c&&c.dps&&!c.pe&&c.m){const meta=c.sim?null:1.8;if(meta&&c.dps<meta){const sw=c.d,gain=sw/c.dps*c.m-sw/(c.dps+0.1)*c.m,r0=D.rows[0],br=r0&&r0.br?r0.br:null,last=c.cyc[c.cyc.length-1];
+      mej.push({k:8,t:last?+last.t.toFixed(1):null,txt:`Hoy avanzas unos ${dec(c.dps)} m por cada ciclo${br?` (${br} brazadas en el ${L})`:""}. Si ganas 10 cm por ciclo sin bajar el ritmo, son cerca de ${dec(gain,1)} s menos${tot!=null&&D.sp.length===1?`: de ${dec(tot,1)} a ${dec(tot-gain,1)}`:""}.`});
+      addT(8,`6x25 libre con salida, contando brazadas. Meta: ${br?br-1+" o menos":"una brazada menos que hoy"}, sin que el tiempo suba. Anota en cada uno las brazadas y el tiempo.`)}}
+    if(D.sp.length>2){const f=D.sp[D.sp.length-1]-D.sp[1];if(f>0.5){mej.push({k:7,t:D.walls.length?+D.walls[D.walls.length-2].toFixed(1):null,txt:`Del 2.º largo al último perdiste ${dec(f)} s: el cierre es donde más puedes ganar. Ataca la última vuelta y llega a la pared sin respirar.`});
+      addT(6,`4x50 con la segunda mitad igual o más rápida que la primera. Anota los dos parciales.`)}}
+    if(uw.length){const r=uw.slice().sort((a,b)=>a.uwM-b.uwM)[0];if(r.uwM<5){mej.push({k:5,t:r.boT!=null?+r.boT.toFixed(1):null,txt:`${r.i?"En la vuelta":"En la salida"} sales a nadar a los ${dec(r.uwM,1)} m: puedes aprovechar más el impulso. Cabeza entre los brazos, cuerpo alineado y patada hasta los ${Math.ceil(r.uwM)+1}–${Math.ceil(r.uwM)+2} m.`});
+      addT(4,`6x15 m de ${r.i?"vuelta":"salida"} con patada bajo el agua hasta los ${Math.ceil(r.uwM)+2} m antes de la primera brazada.`)}}
+    if(c&&c.cyc.length>2&&c.cv!=null&&c.cv>=6){const q=c.outs[0]||ok.slice().sort((a,b)=>Math.abs(b.dur-c.m)-Math.abs(a.dur-c.m))[0];
+      mej.push({k:4,t:q?+q.t0.toFixed(1):null,txt:`Tu ritmo de brazada es irregular (${dec(c.cv,1)} % de variación entre ciclos). Busca que todas las brazadas duren lo mismo, sin pausas.`});
+      addT(3,`8x25 con metrónomo a ${Math.round(c.sr)} ciclos por minuto, siguiendo el pitido en cada brazada.`)}
+    if(D.meta&&tot!=null&&tot>D.meta)mej.push({k:3,t:null,txt:`Quedaste a ${dec(tot-D.meta)} s de tu meta de ${fmtRc(D.meta)}.`});
+    mej.sort((a,b)=>b.k-a.k);
+    if(!tarea)tarea="Repite este mismo test en 2 a 3 semanas para comparar.";
+    return {bien:bt,mej:mej.slice(0,4).map(m=>({t:m.t,txt:m.txt})),tarea,has:!!(tot!=null||(c&&c.cyc.length>=2))}}
+  function infEmpty(){const I=P.inf||{};return !String(I.bien||"").trim()&&!(I.mej||[]).length&&!String(I.tarea||"").trim()}
+  function infApply(){const d=infDraft();if(!d.has)return false;P.inf=Object.assign(P.inf||{},{bien:d.bien,mej:d.mej,tarea:d.tarea,auto:false});P.dirty=true;infShow();return true}
   function infShow(){const box=$("#vinf");if(!box)return;const I=P.inf,dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),n=nadById(v.nadadorId);
     // editor
     const eb=$("#vi-bien");if(eb&&document.activeElement!==eb)eb.value=I.bien||"";const et=$("#vi-tarea");if(et&&document.activeElement!==et)et.value=I.tarea||"";const ea=$("#vi-auto");if(ea)ea.checked=I.auto!==false;
-    const L=$("#vi-list");if(L&&!L.contains(document.activeElement)){L.innerHTML=(I.mej||[]).map((m,i)=>`<div class="vi-it"><button class="btn ghost sm" data-vigo="${m.t==null?"":m.t}" ${m.t==null?"disabled":""} title="Ir a ese momento">${m.t==null?"—":dec(m.t,1)+" s"}</button><input data-vied="${i}" value="${esc(m.txt)}"><button class="btn ghost sm" data-viup="${i}" ${i?"":"disabled"} aria-label="Subir">↑</button><button class="btn ghost sm" data-videl="${i}" aria-label="Quitar">×</button></div>`).join("")||`<div class="muted small">Sin puntos de mejora todavía.</div>`;
+    const L=$("#vi-list");if(L&&!(L.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")){L.innerHTML=(I.mej||[]).map((m,i)=>`<div class="vi-it"><button class="btn ghost sm" data-vigo="${m.t==null?"":m.t}" ${m.t==null?"disabled":""} title="Ir a ese momento">${m.t==null?"—":dec(m.t,1)+" s"}</button><input data-vied="${i}" value="${esc(m.txt)}"><button class="btn ghost sm" data-viup="${i}" ${i?"":"disabled"} aria-label="Subir">↑</button><button class="btn ghost sm" data-videl="${i}" aria-label="Quitar">×</button></div>`).join("")||`<div class="muted small">Sin puntos de mejora todavía.</div>`;
       $$("[data-vied]").forEach(x=>x.oninput=()=>{I.mej[+x.dataset.vied].txt=x.value;P.dirty=true;infShow()});
       $$("[data-videl]").forEach(x=>x.onclick=()=>{I.mej.splice(+x.dataset.videl,1);P.dirty=true;infShow()});
       $$("[data-viup]").forEach(x=>x.onclick=()=>{const i=+x.dataset.viup;[I.mej[i-1],I.mej[i]]=[I.mej[i],I.mej[i-1]];P.dirty=true;infShow()})}
@@ -3704,6 +3745,8 @@ function initPlayer(v){
   $$("[data-visug]").forEach(b=>b.onclick=()=>viAdd(VI_SUG[+b.dataset.visug]));
   ["#vcl","#vn"].forEach(q=>{const x=$(q);if(x)x.addEventListener("input",()=>infShow())});
   if($("#vinf-pdf"))$("#vinf-pdf").onclick=()=>{document.body.classList.add("pr-vinf");const off=()=>{document.body.classList.remove("pr-vinf");removeEventListener("afterprint",off)};addEventListener("afterprint",off);setTimeout(()=>{window.print();setTimeout(off,1500)},50)};
+  if($("#vi-draft"))$("#vi-draft").onclick=()=>{const m=$("#vi-dmsg");if(!infEmpty()&&!confirm("Esto reemplaza lo que escribiste en el informe por un borrador nuevo. ¿Seguir?"))return;
+    m.innerHTML=infApply()?`<span class="up">Borrador listo: revísalo abajo, ajusta lo que quieras y guarda.</span>`:`<span class="bad">Faltan datos: marca la partida y la llegada (Carrera) o al menos 3 ciclos (Brazada).</span>`};
   infShow();
   // marcas
   P.drawMarks=()=>{const m=$("#marks");if(!m)return;m.innerHTML=P.marks.slice().sort((a,b)=>a.t-b.t).map((k,i)=>`<div class="item"><button class="btn ghost sm" data-seek="${k.t}">${k.t.toFixed(2)} s</button><div class="main">${esc(k.txt)}</div><button class="btn ghost sm" data-mdel="${i}" aria-label="Quitar">×</button></div>`).join("")||`<div class="muted small">Sin marcas.</div>`;
@@ -3711,8 +3754,8 @@ function initPlayer(v){
     $$("[data-mdel]").forEach(b=>b.onclick=()=>{const s=P.marks.slice().sort((a,b)=>a.t-b.t);const k=s[+b.dataset.mdel];P.marks=P.marks.filter(x=>x!==k);P.dirty=true;P.drawMarks()})};
   P.drawMarks();
   $("#mkadd").onclick=()=>{const t=$("#mk").value.trim();if(!t)return;P.marks.push({t:+vid.currentTime.toFixed(2),txt:t});$("#mk").value="";P.dirty=true;P.drawMarks()};
-  $("#vsave").onclick=async()=>{const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,informe:P.inf};
-    if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){P.dirty=false;$("#vmsg").innerHTML=`<span class="up">Análisis guardado</span>`}};
+  $("#vsave").onclick=async()=>{const auto=infEmpty()&&infApply();const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,informe:P.inf};
+    if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){P.dirty=false;$("#vmsg").innerHTML=`<span class="up">Análisis guardado</span>${auto?` · <b>armé el borrador del informe</b>: revísalo antes de compartir`:""}`}};
   $("#vdel").onclick=async e=>{const b=e.target;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Eliminar video?";b.className="btn danger sm";return}
     const ok=await dbWrite(db=>db.collection("videos").doc(v.id).delete(),$("#vmsg"));if(ok){try{if(S.assets)await S.assets.delete(v.assetId)}catch(_){}location.hash="#videos"}};
   // captura de cuadros
