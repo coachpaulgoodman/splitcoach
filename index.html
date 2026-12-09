@@ -3256,11 +3256,14 @@ R.video={html(){
     <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="rc-hud" style="width:auto">Mostrar también el panel encima de la imagen (estilo TV; tapa parte del video)</label>
     <div id="rc-pc"></div></section>
   <section class="card" id="ex-card"><div class="head"><h3>🎬 Exportar video con datos</h3></div>
-    <div class="note">Crea un video nuevo con el cronómetro, el panel por largo y la barra de la carrera, listo para WhatsApp o Instagram. Se graba en tiempo real (tarda lo mismo que el tramo) y sin sonido: deja esta pantalla abierta mientras graba.</div>
+    <div class="note">Crea un video nuevo con el cronómetro, el panel por largo y la barra de la carrera, listo para WhatsApp o Instagram. Se graba en tiempo real (tarda lo mismo que el tramo) y con el sonido del video: deja esta pantalla abierta mientras graba. Con <b>✂ Elegir tramo</b> sacas solo un pedazo (por ejemplo, una vuelta) sin cambiar el video guardado.</div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
       <label>Formato<select id="ex-f" style="width:auto"><option value="v">Vertical 9:16 (Instagram, WhatsApp)</option><option value="h">Igual al video</option></select></label>
-      <label>Tramo<select id="ex-r" style="width:auto"><option value="race">Solo la carrera</option><option value="all">Todo el video</option></select></label>
+      <label>Tramo<select id="ex-r" style="width:auto"><option value="race">Solo la carrera</option><option value="all">Todo el video</option><option value="cut">✂ Elegir tramo</option></select></label>
       <button class="btn" id="ex-go">🎬 Exportar</button></div>
+    <div id="ex-cut" hidden style="margin-top:8px"><div class="trim"><div class="trim-bar"><div class="trim-sel" id="ex-tsel"></div></div><input type="range" id="ex-ra" min="0" max="1" step="0.1" value="0" aria-label="Inicio del tramo"><input type="range" id="ex-rb" min="0" max="1" step="0.1" value="1" aria-label="Fin del tramo"></div>
+      <div class="small" id="ex-ct" style="margin-top:4px"></div>
+      <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn ghost sm" id="ex-ci">✂ Inicio aquí</button><button class="btn ghost sm" id="ex-cf">✂ Fin aquí</button><button class="btn ghost sm" id="ex-tp">▶ Ver tramo</button></div></div>
     <div id="ex-st" class="small" style="margin-top:8px"></div></section>
   ${!ro||(v.brazada&&(v.brazada.ev||[]).length)?`<section class="card" id="bz-card"><div class="head"><h3>Análisis de brazada</h3></div>
     <div class="coach-only" style="display:grid;gap:8px">
@@ -3424,7 +3427,7 @@ function initPlayer(v){
   async function exportar(){const st=$("#ex-st"),btn=$("#ex-go"),mode=$("#ex-f").value,R=P.race;
     const oc=document.createElement("canvas");if(!window.MediaRecorder||!oc.captureStream){st.innerHTML=`<span class="bad">Este navegador no puede grabar video. Prueba con Chrome o Safari actualizados.</span>`;return}
     if(!vid.duration){st.innerHTML=`<span class="bad">El video todavía no carga.</span>`;return}
-    let from=0,to=vid.duration;if($("#ex-r").value==="race"&&R.t0!=null){from=Math.max(0,R.t0-1);const w=(R.walls||[]).slice().sort((a,b)=>a-b);if(w.length)to=Math.min(vid.duration,w[w.length-1]+2.5)}
+    let from=0,to=vid.duration;if($("#ex-r").value==="cut"&&P.exCut){from=P.exCut[0];to=P.exCut[1]}else if($("#ex-r").value==="race"&&R.t0!=null){from=Math.max(0,R.t0-1);const w=(R.walls||[]).slice().sort((a,b)=>a-b);if(w.length)to=Math.min(vid.duration,w[w.length-1]+2.5)}
     if(mode==="v"){oc.width=720;oc.height=1280}else{const w0=Math.min(1280,W());oc.width=Math.round(w0/2)*2;oc.height=Math.round(w0*H()/W()/2)*2}
     // audio: el sonido del video pasa por Web Audio y se graba junto con la imagen (en el parlante se silencia mientras graba)
     let aTr=[];try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!P.ac){P.ac=new AC();P.asrc=P.ac.createMediaElementSource(vid);P.again=P.ac.createGain();P.adst=P.ac.createMediaStreamDestination();P.asrc.connect(P.again);P.again.connect(P.ac.destination);P.asrc.connect(P.adst)}
@@ -3435,15 +3438,22 @@ function initPlayer(v){
     const n=nadById(v.nadadorId);P.nomFull=n?n.nombre:"";P.expTit=[v.prueba||"",n?"":""].filter(Boolean).join(" · ")||"SplitCoach";
     const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     const rate=vid.playbackRate,muted=vid.muted;let cancel=false;P.exp=mode;P.expOn=true;btn.disabled=true;
-    st.innerHTML=`<div>⏺ Grabando… deja esta pantalla abierta.</div><div style="height:8px;border-radius:4px;background:var(--soft);margin:6px 0;overflow:hidden"><div id="ex-pg" style="height:100%;width:0;background:var(--accent)"></div></div><button class="btn ghost sm" id="ex-x">Cancelar</button>`;
+    st.innerHTML=`<div>⏺ Grabando… deja esta pantalla abierta.</div><div id="ex-sm" style="color:var(--gold)"></div><div style="height:8px;border-radius:4px;background:var(--soft);margin:6px 0;overflow:hidden"><div id="ex-pg" style="height:100%;width:0;background:var(--accent)"></div></div><button class="btn ghost sm" id="ex-x">Cancelar</button>`;
     $("#ex-x").onclick=()=>{cancel=true;P.expOn=false};
     vid.pause();vid.playbackRate=1;if(aTr.length){vid.muted=false;P.again.gain.value=0}await new Promise(r=>{const h=()=>{vid.removeEventListener("seeked",h);r()};vid.addEventListener("seeked",h);vid.currentTime=from});
     draw(true);expFrame(g,oc.width,oc.height,mode);
     const done=new Promise(r=>rec.onstop=r);rec.start(250);
+    // si cambias de pestaña o se minimiza, el navegador deja de dibujar: se pausa todo (imagen y sonido) y sigue al volver
+    const onVis=()=>{if(!P.expOn)return;const sm=document.getElementById("ex-sm");if(document.hidden){vid.pause();try{rec.state==="recording"&&rec.pause()}catch(_){}if(sm)sm.textContent="⏸ En pausa: vuelve a esta pestaña para seguir grabando."}
+      else{try{rec.state==="paused"&&rec.resume()}catch(_){}vid.play().catch(()=>{});if(sm)sm.textContent=""}};document.addEventListener("visibilitychange",onVis);
+    // si el video se detiene a cargar (conexión lenta), la grabación espera para no dejar la imagen pegada
+    const onWait=()=>{if(!P.expOn)return;try{rec.state==="recording"&&rec.pause()}catch(_){}const sm=document.getElementById("ex-sm");if(sm)sm.textContent="⏳ Cargando el video… la grabación espera."},
+      onPlay=()=>{if(!P.expOn||document.hidden)return;try{rec.state==="paused"&&rec.resume()}catch(_){}const sm=document.getElementById("ex-sm");if(sm)sm.textContent=""};
+    vid.addEventListener("waiting",onWait);vid.addEventListener("playing",onPlay);
     try{await vid.play()}catch(e){vid.muted=true;try{await vid.play()}catch(_){}}
     await new Promise(res=>{const tick=()=>{if(!P.expOn||vid.currentTime>=to-0.02||vid.ended){res();return}draw(true);expFrame(g,oc.width,oc.height,mode);const pg=document.getElementById("ex-pg");if(pg)pg.style.width=((vid.currentTime-from)/(to-from)*100).toFixed(1)+"%";requestAnimationFrame(tick)};requestAnimationFrame(tick)});
     draw(true);expFrame(g,oc.width,oc.height,mode);await new Promise(r=>setTimeout(r,300));
-    vid.pause();rec.stop();await done;P.exp=null;P.expOn=false;vid.playbackRate=rate;vid.muted=muted;if(P.again)P.again.gain.value=1;btn.disabled=false;draw();
+    document.removeEventListener("visibilitychange",onVis);vid.removeEventListener("waiting",onWait);vid.removeEventListener("playing",onPlay);vid.pause();rec.stop();await done;P.exp=null;P.expOn=false;vid.playbackRate=rate;vid.muted=muted;if(P.again)P.again.gain.value=1;btn.disabled=false;draw();
     if(cancel){st.innerHTML=`<span class="muted">Exportación cancelada.</span>`;return}
     const type=(mime||chunks[0]&&chunks[0].type||"video/webm").split(";")[0],ext=/mp4/.test(type)?"mp4":"webm",blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob);
     const name=("splitcoach-"+(P.nomFull||"video")+"-"+(v.prueba||"")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"")+"."+ext,file=new File([blob],name,{type});
@@ -3577,6 +3587,17 @@ function initPlayer(v){
   $("#rc-par").onchange=e=>{P.race.par=e.target.checked;P.dirty=true;rcSplits()};
   $("#rc-dist").onchange=e=>{P.race.dist=+e.target.value||null;P.dirty=true;rcSplits();draw()};
   $("#ex-go").onclick=()=>exportar();
+  // tijera al exportar: elige un pedazo sin cambiar el video guardado
+  const exMs=x=>{x=Math.max(0,x);const m=Math.floor(x/60),r=x-m*60;return m+":"+(r<10?"0":"")+r.toFixed(1)};
+  const exCutTxt=()=>{const D=vid.duration||0;if(!D||!P.exCut)return;const [a,b]=P.exCut,ra=$("#ex-ra"),rb=$("#ex-rb");ra.max=rb.max=D.toFixed(1);ra.value=a;rb.value=b;
+    $("#ex-tsel").style.left=(a/D*100)+"%";$("#ex-tsel").style.width=((b-a)/D*100)+"%";$("#ex-ct").innerHTML=`✂ Se exporta <b>${exMs(a)} → ${exMs(b)}</b> (${(b-a).toFixed(1)} s). El video guardado no cambia.`};
+  const exCutInit=()=>{const D=vid.duration||0;if(!D)return;if(!P.exCut){const R=P.race,w=(R.walls||[]).slice().sort((a,b)=>a-b);P.exCut=R.t0!=null?[+Math.max(0,R.t0-1).toFixed(1),+(w.length?Math.min(D,w[w.length-1]+2.5):D).toFixed(1)]:[0,+D.toFixed(1)]}exCutTxt()};
+  const exIn=w=>{let a=+$("#ex-ra").value,b=+$("#ex-rb").value;if(w==="a"&&a>b-0.5)a=Math.max(0,b-0.5);if(w==="b"&&b<a+0.5)b=Math.min(vid.duration,a+0.5);P.exCut=[+a.toFixed(1),+b.toFixed(1)];vid.pause();vid.currentTime=w==="a"?P.exCut[0]:P.exCut[1];exCutTxt()};
+  $("#ex-r").onchange=e=>{$("#ex-cut").hidden=e.target.value!=="cut";if(e.target.value==="cut")exCutInit()};
+  $("#ex-ra").oninput=()=>exIn("a");$("#ex-rb").oninput=()=>exIn("b");
+  $("#ex-ci").onclick=()=>{exCutInit();if(!P.exCut)return;const t=+vid.currentTime.toFixed(1);P.exCut=[Math.min(t,P.exCut[1]-0.5),P.exCut[1]];exCutTxt()};
+  $("#ex-cf").onclick=()=>{exCutInit();if(!P.exCut)return;const t=+vid.currentTime.toFixed(1);P.exCut=[P.exCut[0],Math.max(t,P.exCut[0]+0.5)];exCutTxt()};
+  $("#ex-tp").onclick=()=>{exCutInit();if(!P.exCut)return;const [a,b]=P.exCut;vid.currentTime=a;vid.play().catch(()=>{});const stop=()=>{if(vid.currentTime>=b){vid.pause();vid.removeEventListener("timeupdate",stop)}};vid.addEventListener("timeupdate",stop)};
   $("#rc-hud").onchange=e=>{P.race.hud=e.target.checked;P.dirty=true;draw()};
   const rcSpan=t=>{const R=P.race,w=(R.walls||[]).slice().sort((a,b)=>a-b);let a=R.t0,b=Infinity;for(const x of w){if(t<=x){b=x;break}a=x}return [a,b]};
   const rcPut=(k,obj)=>{const R=P.race;if(R.t0==null){$("#rc-pc").innerHTML=`<span class="bad">Primero marca la Partida.</span>`;return false}const t=+vid.currentTime.toFixed(3);if(t<=R.t0)return false;const [a,b]=rcSpan(t);
