@@ -3058,7 +3058,7 @@ R.videos={html(){
       :`<div class="muted small">${loading()?"Cargando…":"Aún no hay videos."}</div>`}</section>`;
 },bind(){
   if(!$("#v-up"))return;
-  let file=null,dur=0,cI=0,cF=0;
+  let file=null,dur=0,cI=0,cF=0,prep=null;
   const cutTxt=()=>{const t=$("#v-ini-t");if(!t)return;const len=cF-cI;t.innerHTML=`Se sube <b>${cI.toFixed(1)}–${cF.toFixed(1)} s</b> (${len.toFixed(1)} s${dur?` de ${dur.toFixed(1)}`:""})`};
   const pick=async inp=>{const f=inp.files[0];if(!f)return;file=f;S.vfile=f;$("#v-fn").textContent=f.name;$("#v-msg").textContent="";
     const pv=$("#v-pv");pv.src=URL.createObjectURL(f);$("#v-prep").hidden=false;
@@ -3081,15 +3081,16 @@ R.videos={html(){
       const ok=["video/mp4","video/webm"].includes(f.type)||/\.(mp4|webm)$/i.test(f.name);
       let out=f;
       const cut=dur&&(cI>0.05||cF<dur-0.1);
-      if(!ok||cut||dur>VMAX+0.5||f.size>(dur>30.5?20:25)*1024*1024){const len=Math.min(VMAX,dur?Math.max(0.5,(cF||Math.min(dur,VMAX))-cI):VMAX),br=len<=35?4000000:Math.max(1500000,Math.min(4000000,Math.floor(38*8*1048576/len)-96000));try{out=await recodeVideo(f,cI,len,t=>{m.innerHTML=`Preparando video… <b>${Math.max(0,t).toFixed(0)} de ${len.toFixed(0)} s</b><br><span class="small muted">Deja esta pantalla abierta y el celular encendido hasta que termine.</span>`},br)}
-          catch(e){if(ok&&!cut&&f.size<=45*1024*1024){out=f}else throw e}}
+      if(!ok||cut||dur>VMAX+0.5||f.size>(dur>30.5?20:25)*1024*1024){const len=Math.min(VMAX,dur?Math.max(0.5,(cF||Math.min(dur,VMAX))-cI):VMAX),br=len<=35?4000000:Math.max(1500000,Math.min(4000000,Math.floor(38*8*1048576/len)-96000));const pk=[f.name,f.size,f.lastModified,cI,cF].join("|");if(prep&&prep.k===pk)out=prep.out;else try{out=await recodeVideo(f,cI,len,t=>{m.innerHTML=`Preparando video… <b>${Math.max(0,t).toFixed(0)} de ${len.toFixed(0)} s</b><br><span class="small muted">Deja esta pantalla abierta y el celular encendido hasta que termine.</span>`},br)}
+          catch(e){if(ok&&!cut&&f.size<=45*1024*1024){out=f}else throw e}prep={k:pk,out}}
       if(out.size>45*1024*1024)throw {code:"too_large"};
       const type=out.type.startsWith("video/webm")?"video/webm":"video/mp4";
-      m.innerHTML=`Subiendo… <b>${(out.size/1048576).toFixed(1)} MB</b><br><span class="small muted">Con wifi lento puede tardar un par de minutos.</span>`;
-      const up=await withTO(S.assets.upload(out,{type}),300000,"up_slow");
+      const mb=(out.size/1048576).toFixed(1),upTxt=f=>{m.innerHTML=`Subiendo… <b>${f==null?"":Math.round(f*100)+" % de "}${mb} MB</b><div style="height:6px;background:var(--line,#2a3a44);border-radius:3px;margin:6px 0;overflow:hidden"><div style="height:100%;width:${Math.round((f||0)*100)}%;background:var(--accent,#2bb5b0)"></div></div><span class="small muted">No cierres esta pantalla. Si la barra no avanza en 45 s, se corta y te avisa.</span>`};upTxt(0);
+      const up=await withTO(S.assets.upload(out,{type,onProgress:upTxt}),600000,"up_slow");
+      m.innerHTML="Guardando…";
       const doc={nadadorId:$("#v-nad").value,prueba:$("#v-pr").value.trim(),fecha:$("#v-f").value||today(),momento:$("#v-mo").value,clave:$("#v-cl").value.trim(),assetId:up.id,notas:"",marcas:[],trazos:[],analisis:"",subido:today()};
       const ref=await S.db.collection("videos").add(doc);S.busy=false;S.vfile=null;showOk("Video subido correctamente","Analízalo y toca Compartir para que el nadador lo vea.");location.hash="#video-"+encodeURIComponent(ref.id)}
-    catch(e){S.busy=false;showErr((e&&e.message)||(e&&e.code)||String(e));m.innerHTML=`<span class="down">${e.code==="too_large"?"El video quedó muy pesado. Graba un clip más corto.":e.code==="no_recode"?"Este navegador no puede convertir el video. Súbelo desde el iPhone (Safari) o expórtalo como MP4.":e.code==="up_slow"?"La subida tardó demasiado: revisa la conexión (mejor wifi) y vuelve a intentarlo.":e.code==="stall"?"La preparación del video se detuvo. Prueba de nuevo; si se repite, recorta el video (Inicio/Fin) o grábalo en 1080p en vez de 4K.":e.code==="hidden"?"La preparación se detuvo porque saliste de la app o se apagó la pantalla. Vuelve a subirlo y deja esta pantalla abierta hasta que termine.":e.code==="quota_or_state"?"Se llenó el espacio de almacenamiento. Elimina videos antiguos.":"No se pudo subir: "+esc(e.message||e.code||e)}</span>`;$("#v-up").disabled=false}
+    catch(e){S.busy=false;showErr((e&&e.message)||(e&&e.code)||String(e));m.innerHTML=`<span class="down">${e.code==="too_large"?"El video quedó muy pesado. Graba un clip más corto.":e.code==="no_recode"?"Este navegador no puede convertir el video. Súbelo desde el iPhone (Safari) o expórtalo como MP4.":e.code==="up_slow"?"La subida no avanzaba: la conexión se quedó quieta. Prueba con otra red (o datos móviles) y vuelve a tocar Subir; el video ya quedó preparado, así que esta vez parte subiendo de inmediato.":e.code==="stall"?"La preparación del video se detuvo. Prueba de nuevo; si se repite, recorta el video (Inicio/Fin) o grábalo en 1080p en vez de 4K.":e.code==="hidden"?"La preparación se detuvo porque saliste de la app o se apagó la pantalla. Vuelve a subirlo y deja esta pantalla abierta hasta que termine.":e.code==="quota_or_state"?"Se llenó el espacio de almacenamiento. Elimina videos antiguos.":"No se pudo subir: "+esc(e.message||e.code||e)}</span>`;$("#v-up").disabled=false}
   };
 }};
 // convierte a MP4/WebM (H.264 o VP8/9), recorta a "max" s y baja a 1280 px: dibuja el video en un canvas y lo graba
