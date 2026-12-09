@@ -261,8 +261,35 @@
       const ext = (/\.(\w{2,5})$/.exec(file.name || "") || [, type.split("/")[1] || "bin"])[1].toLowerCase();
       const name = (crypto.randomUUID ? crypto.randomUUID() : rid()) + "." + ext;
       if (file.size > 50 * 1024 * 1024) throw { code: "too_large", message: "Máximo 50 MB" };
-      const { error } = await sb.storage.from("media").upload(name, file, { contentType: type, upsert: false });
-      if (error) throw { code: /size|large/i.test(error.message) ? "too_large" : "unavailable", message: error.message };
+      const onProg = opts && opts.onProgress;
+      if (window.XMLHttpRequest && onProg) {
+        // subida directa con avance (%) y corte si la conexión se queda quieta
+        let tok = session && session.access_token;
+        try { const { data } = await sb.auth.getSession(); if (data && data.session) tok = data.session.access_token; } catch (_) {}
+        await new Promise((res, rej) => {
+          const x = new XMLHttpRequest(); let last = Date.now(), fin = false;
+          const end = f => { if (fin) return; fin = true; clearInterval(iv); f(); };
+          const iv = setInterval(() => { if (Date.now() - last > 45000) { x.abort(); end(() => rej({ code: "up_slow", message: "La conexión se quedó quieta" })); } }, 2000);
+          x.open("POST", cfg.url.replace(/\/$/, "") + "/storage/v1/object/media/" + encodeURIComponent(name));
+          x.setRequestHeader("apikey", cfg.anonKey);
+          x.setRequestHeader("Authorization", "Bearer " + (tok || cfg.anonKey));
+          x.setRequestHeader("Content-Type", type);
+          x.setRequestHeader("x-upsert", "false");
+          x.setRequestHeader("cache-control", "max-age=3600");
+          x.upload.onprogress = e => { last = Date.now(); if (e.lengthComputable) onProg(e.loaded / e.total); };
+          x.onload = () => end(() => {
+            if (x.status >= 200 && x.status < 300) return res();
+            let msg = x.responseText || ("HTTP " + x.status); try { const j = JSON.parse(x.responseText); msg = j.message || j.error || msg; } catch (_) {}
+            rej({ code: x.status === 413 || /size|large/i.test(msg) ? "too_large" : "unavailable", message: msg });
+          });
+          x.onerror = () => end(() => rej({ code: "unavailable", message: "Se cortó la conexión al subir" }));
+          x.onabort = () => end(() => rej({ code: "up_slow", message: "Subida cancelada" }));
+          x.send(file);
+        });
+      } else {
+        const { error } = await sb.storage.from("media").upload(name, file, { contentType: type, upsert: false });
+        if (error) throw { code: /size|large/i.test(error.message) ? "too_large" : "unavailable", message: error.message };
+      }
       return { id: name, url: "", sizeBytes: file.size, contentType: type };
     },
     async delete(id) { await sb.storage.from("media").remove([id]); }
