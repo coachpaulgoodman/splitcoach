@@ -3081,37 +3081,52 @@ R.videos={html(){
       const ok=["video/mp4","video/webm"].includes(f.type)||/\.(mp4|webm)$/i.test(f.name);
       let out=f;
       const cut=dur&&(cI>0.05||cF<dur-0.1);
-      if(!ok||cut||dur>VMAX+0.5||f.size>(dur>30.5?20:25)*1024*1024){const len=Math.min(VMAX,dur?Math.max(0.5,(cF||Math.min(dur,VMAX))-cI):VMAX),br=len<=35?4000000:Math.max(1500000,Math.min(4000000,Math.floor(38*8*1048576/len)-96000));out=await recodeVideo(f,cI,len,t=>{m.textContent=`Preparando video… ${t.toFixed(0)} de ${len.toFixed(0)} s`},br)}
+      if(!ok||cut||dur>VMAX+0.5||f.size>(dur>30.5?20:25)*1024*1024){const len=Math.min(VMAX,dur?Math.max(0.5,(cF||Math.min(dur,VMAX))-cI):VMAX),br=len<=35?4000000:Math.max(1500000,Math.min(4000000,Math.floor(38*8*1048576/len)-96000));try{out=await recodeVideo(f,cI,len,t=>{m.innerHTML=`Preparando video… <b>${Math.max(0,t).toFixed(0)} de ${len.toFixed(0)} s</b><br><span class="small muted">Deja esta pantalla abierta y el celular encendido hasta que termine.</span>`},br)}
+          catch(e){if(ok&&!cut&&f.size<=45*1024*1024){out=f}else throw e}}
       if(out.size>45*1024*1024)throw {code:"too_large"};
       const type=out.type.startsWith("video/webm")?"video/webm":"video/mp4";
-      m.textContent="Subiendo…";
-      const up=await S.assets.upload(out,{type});
+      m.innerHTML=`Subiendo… <b>${(out.size/1048576).toFixed(1)} MB</b><br><span class="small muted">Con wifi lento puede tardar un par de minutos.</span>`;
+      const up=await withTO(S.assets.upload(out,{type}),300000,"up_slow");
       const doc={nadadorId:$("#v-nad").value,prueba:$("#v-pr").value.trim(),fecha:$("#v-f").value||today(),momento:$("#v-mo").value,clave:$("#v-cl").value.trim(),assetId:up.id,notas:"",marcas:[],trazos:[],analisis:"",subido:today()};
       const ref=await S.db.collection("videos").add(doc);S.busy=false;S.vfile=null;showOk("Video subido correctamente","Analízalo y toca Compartir para que el nadador lo vea.");location.hash="#video-"+encodeURIComponent(ref.id)}
-    catch(e){S.busy=false;showErr((e&&e.message)||(e&&e.code)||String(e));m.innerHTML=`<span class="down">${e.code==="too_large"?"El video quedó muy pesado. Graba un clip más corto.":e.code==="no_recode"?"Este navegador no puede convertir el video. Súbelo desde el iPhone (Safari) o expórtalo como MP4.":e.code==="quota_or_state"?"Se llenó el espacio de almacenamiento. Elimina videos antiguos.":"No se pudo subir: "+esc(e.message||e.code||e)}</span>`;$("#v-up").disabled=false}
+    catch(e){S.busy=false;showErr((e&&e.message)||(e&&e.code)||String(e));m.innerHTML=`<span class="down">${e.code==="too_large"?"El video quedó muy pesado. Graba un clip más corto.":e.code==="no_recode"?"Este navegador no puede convertir el video. Súbelo desde el iPhone (Safari) o expórtalo como MP4.":e.code==="up_slow"?"La subida tardó demasiado: revisa la conexión (mejor wifi) y vuelve a intentarlo.":e.code==="stall"?"La preparación del video se detuvo. Prueba de nuevo; si se repite, recorta el video (Inicio/Fin) o grábalo en 1080p en vez de 4K.":e.code==="hidden"?"La preparación se detuvo porque saliste de la app o se apagó la pantalla. Vuelve a subirlo y deja esta pantalla abierta hasta que termine.":e.code==="quota_or_state"?"Se llenó el espacio de almacenamiento. Elimina videos antiguos.":"No se pudo subir: "+esc(e.message||e.code||e)}</span>`;$("#v-up").disabled=false}
   };
 }};
 // convierte a MP4/WebM (H.264 o VP8/9), recorta a "max" s y baja a 1280 px: dibuja el video en un canvas y lo graba
+const withTO=(p,ms,code)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code}),ms))]);
 async function recodeVideo(file,start,max,onProg,br){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw {code:"no_recode"};
   const mime=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw {code:"no_recode"};
   const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=URL.createObjectURL(file);
   v.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none";document.body.appendChild(v);
   try{
-    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej({code:"no_recode"})});
+    onProg&&onProg(0);
+    await withTO(new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej({code:"no_recode"})}),20000,"no_recode");
+    if((!v.videoWidth||!v.videoHeight)&&v.readyState<2)await withTO(new Promise(res=>{v.onloadeddata=res}),8000,"no_recode");
+    if(!v.videoWidth||!v.videoHeight)throw {code:"no_recode"};
     const sc=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),cw=Math.round(v.videoWidth*sc/2)*2,ch=Math.round(v.videoHeight*sc/2)*2;
     const c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");
     const end=Math.min(v.duration,start+max);
-    await new Promise(res=>{v.onseeked=res;v.currentTime=start});
+    await Promise.race([new Promise(res=>{v.onseeked=res;v.currentTime=start}),new Promise(res=>setTimeout(res,4000))]);
     // audio: el video pasa por Web Audio (no suena en los parlantes) y su pista se graba junto con la imagen
     let ac=null,aTr=[];
-    try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();await ac.resume().catch(()=>{});const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);aTr=dst.stream.getAudioTracks();v.muted=false}}catch(_){aTr=[]}
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();await withTO(ac.resume(),1500,"ac").catch(()=>{});if(ac.state!=="running")throw 0;const src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);aTr=dst.stream.getAudioTracks();v.muted=false}}catch(_){aTr=[]}
     const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...aTr]),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:br||4000000,audioBitsPerSecond:96000}),parts=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
     const done=new Promise(res=>rec.onstop=res);
-    x.drawImage(v,0,0,cw,ch);rec.start(250);await v.play();
-    await new Promise(res=>{const tick=()=>{x.drawImage(v,0,0,cw,ch);onProg&&onProg(v.currentTime-start);if(v.currentTime>=end-0.03||v.ended){res();return}
-      (v.requestVideoFrameCallback?v.requestVideoFrameCallback(tick):requestAnimationFrame(tick))};tick()});
+    let wl=null;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{})}catch(_){}
+    x.drawImage(v,0,0,cw,ch);rec.start(250);
+    try{await withTO(v.play(),5000,"play")}catch(_){/* sin permiso para sonar: sigue sin audio */if(ac){ac.close().catch(()=>{});ac=null}v.muted=true;await withTO(v.play(),5000,"no_recode")}
+    // avanza con cada cuadro; si el video deja de avanzar 10 s (pestaña en segundo plano, formato que no decodifica), se corta
+    await new Promise((res,rej)=>{let last=-1,lastAt=Date.now(),fin=false;const stop=f=>{if(fin)return;fin=true;clearInterval(iv);f()};
+      const tick=()=>{if(fin)return;x.drawImage(v,0,0,cw,ch);onProg&&onProg(v.currentTime-start);if(v.currentTime>=end-0.03||v.ended){stop(res);return}
+        (v.requestVideoFrameCallback?v.requestVideoFrameCallback(tick):requestAnimationFrame(tick))};
+      const iv=setInterval(()=>{if(fin)return;if(v.currentTime>last+0.01){last=v.currentTime;lastAt=Date.now()}
+        if(v.paused&&!v.ended&&document.visibilityState==="visible")v.play().catch(()=>{});
+        if(v.currentTime>=end-0.03||v.ended){stop(res);return}
+        if(Date.now()-lastAt>10000)stop(()=>rej({code:document.visibilityState==="visible"?"stall":"hidden"}))},500);
+      tick()});
+    try{wl&&wl.release()}catch(_){}
     v.pause();rec.stop();await done;if(ac)ac.close().catch(()=>{});
     const type=mime.split(";")[0],blob=new Blob(parts,{type});
     return new File([blob],"clip."+(type==="video/mp4"?"mp4":"webm"),{type});
