@@ -2571,17 +2571,27 @@ function marcasHTML(n,coach){
   if(!L.length)return `<section class="card"><h3>${coach?"Mejores marcas":"Mis mejores marcas"}</h3><div class="muted small">Aún no hay marcas registradas.</div></section>`;
   const Y=L[0].Y,Y1=L[0].Y1,t=r=>r?fmtT(r.seg):"—";
   const rows=L.map(x=>{const falta=x.meta!=null?x.pb.seg-x.meta:null;
-    return `<details class="mk"><summary>
+    return `<details class="mk" data-mko="${esc(x.k)}" ${S.mkOpen===x.k?"open":""}><summary>
       <span class="mk-p"><b>${esc(x.prueba)}</b><small>${esc(x.pis)} m</small></span>
       <span class="mk-c"><small>PB</small><b class="time">${t(x.pb)}</b></span>
       <span class="mk-c"><small>${Y}</small><span class="time ${x.bY&&x.bY===x.pb?"up":""}">${t(x.bY)}</span></span>
       <span class="mk-c"><small>${Y1}</small><span class="time">${t(x.bY1)}</span></span>
       <span class="mk-c"><small>Meta</small>${x.meta!=null?`<span class="time">${fmtT(x.meta)}</span><small class="${falta<=0?"up":"down"}">${falta<=0?"✓ lograda":"faltan "+falta.toFixed(2)}</small>`:`<span class="muted">—</span>`}</span></summary>
-      <div class="mk-h">${x.hist.slice(0,12).map(r=>`<div class="mk-r"><span class="date">${fmtD(r.fecha)}</span><span class="small grow">${esc(r.torneo||"")}</span><span class="time">${fmtT(r.seg)}</span>${r===x.pb?`<span class="chip pas-pb">PB</span>`:""}</div>`).join("")}
+      <div class="mk-h">${x.hist.slice(0,12).map(r=>`<div class="mk-r"><span class="date">${fmtD(r.fecha)}</span><span class="small grow">${esc(r.torneo||"")}</span><span class="time">${fmtT(r.seg)}</span>${r===x.pb?`<span class="chip pas-pb">PB</span>`:""}${coach?(r.id&&!String(r.id).startsWith("t:")&&S.resDocs&&S.resDocs.some(d=>d.id===r.id)?`<button class="btn ghost sm" data-mke="${esc(r.id)}" title="Corregir esta marca" aria-label="Corregir">✎</button><button class="btn ghost sm" data-mkd="${esc(r.id)}" title="Borrar esta marca" aria-label="Borrar">×</button>`:`<span class="small muted" title="Viene de un torneo cargado: se corrige en Competencia">torneo</span>`):""}</div>`).join("")}
         ${coach?`<div class="row" style="margin-top:8px"><input data-mt="${esc(x.k)}" value="${x.meta!=null?esc(fmtT(x.meta)):""}" placeholder="Meta, ej. ${esc(fmtT(x.pb.seg*0.98))}" inputmode="decimal" style="max-width:150px;font-family:var(--f-mono)"><button class="btn sm" data-mts="${esc(x.k)}">Guardar meta</button><span class="small" data-mtm="${esc(x.k)}"></span></div>`:""}</div></details>`}).join("");
   return `<section class="card"><h3>${coach?"Mejores marcas":"Mis mejores marcas"}</h3><div class="note">Toca una prueba para ver su historial${coach?" y fijar su meta":""}.</div><div class="mk-list">${rows}</div></section>`;
 }
 function bindMarcas(n){
+  $$("[data-mko]").forEach(d=>d.ontoggle=()=>{if(d.open)S.mkOpen=d.dataset.mko;else if(S.mkOpen===d.dataset.mko)S.mkOpen=null});
+  $$("[data-mkd]").forEach(b=>b.onclick=async()=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Borrar?";b.className="btn danger sm";return}
+    const id=b.dataset.mkd;b.disabled=true;if(await dbWrite(db=>db.collection("resultados").doc(id).delete(),b.parentElement)){S.resDocs=S.resDocs.filter(d=>d.id!==id);mergeRes();try{publicarYa()}catch(_){}render(true)}});
+  $$("[data-mke]").forEach(b=>b.onclick=()=>{const r=S.resDocs.find(d=>d.id===b.dataset.mke);if(!r)return;const row=b.closest(".mk-r");
+    row.innerHTML=`<input type="date" class="mk-ef" value="${esc(r.fecha||"")}" style="max-width:150px"><input class="mk-eo grow" value="${esc(r.torneo||"")}" placeholder="Origen"><input class="mk-et" value="${esc(r.tiempo||fmtT(r.seg))}" inputmode="decimal" style="max-width:110px;font-family:var(--f-mono)"><button class="btn sm mk-es">Guardar</button><button class="btn ghost sm mk-ex">Cancelar</button><span class="small mk-em"></span>`;
+    row.style.flexWrap="wrap";row.style.gap="6px";row.querySelector(".mk-et").focus();
+    row.querySelector(".mk-ex").onclick=()=>render(true);
+    row.querySelector(".mk-es").onclick=async()=>{const t=row.querySelector(".mk-et").value.trim(),seg=parseT(t),m=row.querySelector(".mk-em");if(seg==null){m.innerHTML=`<span class="down">Tiempo no reconocido. Ej.: 2:30.00</span>`;return}
+      const d={tiempo:fmtT(seg),seg,fecha:row.querySelector(".mk-ef").value||r.fecha||today(),torneo:row.querySelector(".mk-eo").value.trim()||r.torneo||"Control interno"};
+      if(await dbWrite(db=>db.collection("resultados").doc(r.id).update(d),m)){Object.assign(r,d);mergeRes();try{publicarYa()}catch(_){}render(true)}}});
   $$("[data-mts]").forEach(b=>b.onclick=async()=>{const k=b.dataset.mts,inp=document.querySelector(`[data-mt="${CSS.escape(k)}"]`),m=document.querySelector(`[data-mtm="${CSS.escape(k)}"]`),v=inp.value.trim();
     if(v&&parseT(v)==null){m.innerHTML=`<span class="down">Escribe un tiempo, ej. 1:04.50</span>`;return}
     const metas=Object.assign({},n.metas||{});if(v)metas[k]=Object.assign({},metas[k]||{},{total:v});else delete metas[k];
