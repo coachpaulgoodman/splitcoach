@@ -42,7 +42,17 @@ export type ReelProps = {
   frase_reps?: string; // opcional; si no, se arma sola
   frase_equivale?: [string, string]; // opcional; si no, se arma sola
   titulo_equivale?: string; // opcional, p. ej. "Proyección para el Nacional"
+  // Opcionales para metas o proyecciones (mismo diseño, otros textos):
+  titulo_intro?: string; // en vez de "Análisis de serie", p. ej. "Metas Nacional"
+  filas?: Fila[]; // en vez de las repeticiones: una fila por prueba
+  titulo_filas?: string; // p. ej. "Sus metas en Temuco"
+  sub_filas?: string; // p. ej. "vs. su marca"
+  frase_filas?: string;
+  desde_equivale?: string; // el contador parte de aquí en vez de la mejor marca (p. ej. "3:20")
+  titulo_meta?: string; // en vez de "Próxima meta"
 };
+
+export type Fila = { etiqueta: string; valor: string; dif: string };
 
 const coma = (n: number) => String(Math.round(n * 100) / 100).replace(".", ","); // 22.25 → "22,25"
 const fmtDiff = (d: number) => (d <= 0 ? "−" : "+") + coma(Math.abs(d));
@@ -51,6 +61,7 @@ const toSec = (s: string) => {
   return r === undefined ? Number(m) : Number(m) * 60 + Number(r);
 };
 const mmss = (x: number) => {
+  if (x < 60) return coma(Math.round(x * 10) / 10); // 37,5
   const m = Math.floor(x / 60);
   const s = Math.floor(x - m * 60);
   return `${m}:${String(s).padStart(2, "0")}`;
@@ -105,7 +116,7 @@ const Brand: React.FC = () => (
   </div>
 );
 
-const Intro: React.FC<{ nombre: string; serie: string }> = ({ nombre, serie }) => {
+const Intro: React.FC<{ nombre: string; serie: string; titulo?: string }> = ({ nombre, serie, titulo }) => {
   const frame = useCurrentFrame();
   const line = interpolate(frame, [10, 35], [0, 1], {
     extrapolateLeft: "clamp",
@@ -114,7 +125,7 @@ const Intro: React.FC<{ nombre: string; serie: string }> = ({ nombre, serie }) =
   });
   return (
     <Bg>
-      <Label>Análisis de serie</Label>
+      <Label>{titulo || "Análisis de serie"}</Label>
       <div style={{ ...useIn(5), fontSize: nombre.length > 9 ? 140 : 190, fontWeight: 900, lineHeight: 1, marginTop: 30 }}>
         {nombre}
       </div>
@@ -168,6 +179,61 @@ const Rep: React.FC<{ i: number; t: number; ritmo: number; n: number }> = ({ i, 
     </div>
   );
 };
+
+const FilaRow: React.FC<{ i: number; f: Fila }> = ({ i, f }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: frame - (12 + i * 14), fps, config: { damping: 200 } });
+  const fast = /^[−-]/.test(f.dif.trim());
+  return (
+    <div
+      style={{
+        opacity: s,
+        transform: `translateX(${interpolate(s, [0, 1], [-120, 0])}px)`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        background: "rgba(255,255,255,0.06)",
+        borderLeft: `14px solid ${fast ? C.green : C.gold}`,
+        borderRadius: 24,
+        padding: "30px 40px",
+        marginTop: 28,
+      }}
+    >
+      <div style={{ fontSize: 40, fontWeight: 700, color: C.muted, width: 250, lineHeight: 1.15 }}>{f.etiqueta}</div>
+      <div style={{ fontSize: 96, fontWeight: 900 }}>{f.valor}</div>
+      <div style={{ fontSize: 56, fontWeight: 900, color: fast ? C.green : C.gold, minWidth: 150, textAlign: "right" }}>
+        {f.dif}
+      </div>
+    </div>
+  );
+};
+
+const Filas: React.FC<{ filas: Fila[]; titulo?: string; sub?: string; frase?: string }> = ({ filas, titulo, sub, frase }) => (
+  <Bg>
+    <Label>{titulo || "Metas"}</Label>
+    {sub ? (
+      <div style={{ ...useIn(4), fontSize: 50, fontWeight: 500, color: C.muted, marginTop: 14, marginBottom: 20 }}>{sub}</div>
+    ) : null}
+    {filas.map((f, i) => (
+      <FilaRow key={i} i={i} f={f} />
+    ))}
+    {frase ? (
+      <div
+        style={{
+          ...useIn(12 + filas.length * 14 + 6),
+          fontSize: frase.length > 22 ? 54 : 64,
+          fontWeight: 900,
+          color: C.green,
+          marginTop: 50,
+          textAlign: "center",
+        }}
+      >
+        {frase}
+      </div>
+    ) : null}
+  </Bg>
+);
 
 const Reps: React.FC<{ reps: number[]; ritmo: number; frase?: string }> = ({ reps, ritmo, frase }) => {
   const bajo = reps.filter((t) => t <= ritmo).length;
@@ -259,13 +325,13 @@ const Equivale: React.FC<{ pb: string; equivale: string; prueba: string; frase?:
   );
 };
 
-const Meta: React.FC<{ meta: string; nombre: string }> = ({ meta, nombre }) => {
+const Meta: React.FC<{ meta: string; nombre: string; titulo?: string }> = ({ meta, nombre, titulo }) => {
   const frame = useCurrentFrame();
   const glow = interpolate(Math.sin(frame / 8), [-1, 1], [0.5, 1]);
   return (
     <Bg>
       <div style={{ textAlign: "center" }}>
-        <Label color={C.gold}>Próxima meta</Label>
+        <Label color={C.gold}>{titulo || "Próxima meta"}</Label>
         <div
           style={{
             ...useIn(6),
@@ -292,7 +358,7 @@ export const TOTAL = Object.values(SCENES).reduce((a, b) => a + b, 0) - T * (Obj
 export const Reel: React.FC<ReelProps> = (p) => (
   <TransitionSeries>
     <TransitionSeries.Sequence name="Intro" durationInFrames={SCENES.intro}>
-      <Intro nombre={p.nombre} serie={p.serie} />
+      <Intro nombre={p.nombre} serie={p.serie} titulo={p.titulo_intro} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
     <TransitionSeries.Sequence name="Ritmo" durationInFrames={SCENES.ritmo}>
@@ -300,15 +366,19 @@ export const Reel: React.FC<ReelProps> = (p) => (
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
     <TransitionSeries.Sequence name="Repeticiones" durationInFrames={SCENES.reps}>
-      <Reps reps={p.reps} ritmo={p.ritmo} frase={p.frase_reps} />
+      {p.filas?.length ? (
+        <Filas filas={p.filas} titulo={p.titulo_filas} sub={p.sub_filas} frase={p.frase_filas} />
+      ) : (
+        <Reps reps={p.reps} ritmo={p.ritmo} frase={p.frase_reps} />
+      )}
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
     <TransitionSeries.Sequence name="Equivale" durationInFrames={SCENES.equivale}>
-      <Equivale pb={p.pb} equivale={p.equivale} prueba={p.prueba} frase={p.frase_equivale} titulo={p.titulo_equivale} />
+      <Equivale pb={p.desde_equivale || p.pb} equivale={p.equivale} prueba={p.prueba} frase={p.frase_equivale} titulo={p.titulo_equivale} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
     <TransitionSeries.Sequence name="Meta" durationInFrames={SCENES.meta}>
-      <Meta meta={p.meta} nombre={p.nombre} />
+      <Meta meta={p.meta} nombre={p.nombre} titulo={p.titulo_meta} />
     </TransitionSeries.Sequence>
   </TransitionSeries>
 );

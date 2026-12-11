@@ -67,6 +67,10 @@ Además del PDF, entrega un reel vertical de 15 s (1080x1920, sin audio: la mús
 3. Ejecuta `bash .claude/skills/analisis-serie/scripts/reel-serie.sh datos-reel.json Nombre-reel.mp4 <scratchpad>/reel-work`. La primera vez instala las dependencias (unos 15 s) y luego renderiza en menos de un minuto.
 4. Antes de enviarlo, revisa 4–5 cuadros. Para sacarlos usa `npx remotion ffmpeg -ss <seg> -i video.mp4 -frames:v 1 cuadro.png` desde la carpeta de trabajo. Luego envíalo con la herramienta para mandar archivos.
 
+**Metas o proyecciones** (no una serie), como las metas de una prueba para un torneo, usan el mismo diseño y solo cambian los textos:
+- En el PDF, usa `titulos` (tabla, col_rep, col_salida, col_dif, lectura, plan, fila_total) y pon en la tabla una fila por prueba o por parcial.
+- En el reel, usa `titulo_intro` y `filas` (`[{"etiqueta":"50 espalda","valor":"37,5","dif":"−0,4"}]`, en vez de `reps`), con `titulo_filas`, `sub_filas` y `frase_filas`. También están `desde_equivale` (dónde parte el contador, p. ej. la marca del año) y `titulo_meta`.
+
 El reel es público si el entrenador lo sube a Instagram. Cuando la serie salió mal, recuérdale en una línea que lo comparta solo si el nadador está de acuerdo.
 
 ## Después
