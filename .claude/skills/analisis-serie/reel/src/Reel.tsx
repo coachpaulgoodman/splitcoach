@@ -142,7 +142,7 @@ const Ritmo: React.FC<{ pb: string; ritmo: number; prueba: string; dist: string 
     <div style={{ ...useIn(4), fontSize: 200, fontWeight: 900, marginTop: 20 }}>{pb}</div>
     <div style={{ ...useIn(18), fontSize: 56, fontWeight: 500, color: C.muted, marginTop: 60 }}>Eso da un ritmo de</div>
     <div style={{ ...useIn(24), fontSize: 140, fontWeight: 900, color: C.gold }}>
-      {coma(ritmo)} <span style={{ fontSize: 60, fontWeight: 700 }}>cada {dist}</span>
+      {ritmo >= 60 ? mmss(ritmo) : coma(ritmo)} <span style={{ fontSize: 60, fontWeight: 700 }}>cada {dist}</span>
     </div>
     <Brand />
   </Bg>
@@ -304,7 +304,7 @@ const Equivale: React.FC<{ pb: string; equivale: string; prueba: string; frase?:
       <Label>{titulo || `Su promedio equivale a un ${prueba} de`}</Label>
       <div
         style={{
-          fontSize: 250,
+          fontSize: mmss(b).length > 4 ? 200 : 250, // "39:00" no cabe a 250
           fontWeight: 900,
           marginTop: 40,
           color: done ? (mejor ? C.green : C.gold) : C.ink,
