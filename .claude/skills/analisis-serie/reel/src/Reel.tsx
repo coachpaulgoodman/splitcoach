@@ -41,6 +41,7 @@ export type ReelProps = {
   meta: string; // "2:32"
   frase_reps?: string; // opcional; si no, se arma sola
   frase_equivale?: [string, string]; // opcional; si no, se arma sola
+  titulo_equivale?: string; // opcional, p. ej. "Proyección para el Nacional"
 };
 
 const coma = (n: number) => String(Math.round(n * 100) / 100).replace(".", ","); // 22.25 → "22,25"
@@ -205,11 +206,12 @@ const Reps: React.FC<{ reps: number[]; ritmo: number; frase?: string }> = ({ rep
   );
 };
 
-const Equivale: React.FC<{ pb: string; equivale: string; prueba: string; frase?: [string, string] }> = ({
+const Equivale: React.FC<{ pb: string; equivale: string; prueba: string; frase?: [string, string]; titulo?: string }> = ({
   pb,
   equivale,
   prueba,
   frase,
+  titulo,
 }) => {
   const frame = useCurrentFrame();
   const a = toSec(pb);
@@ -233,7 +235,7 @@ const Equivale: React.FC<{ pb: string; equivale: string; prueba: string; frase?:
         : [`A ${s(dif)} de su marca.`, "Hay que ganar velocidad de ritmo."]);
   return (
     <Bg>
-      <Label>Su promedio equivale a un {prueba} de</Label>
+      <Label>{titulo || `Su promedio equivale a un ${prueba} de`}</Label>
       <div
         style={{
           fontSize: 250,
@@ -302,7 +304,7 @@ export const Reel: React.FC<ReelProps> = (p) => (
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
     <TransitionSeries.Sequence name="Equivale" durationInFrames={SCENES.equivale}>
-      <Equivale pb={p.pb} equivale={p.equivale} prueba={p.prueba} frase={p.frase_equivale} />
+      <Equivale pb={p.pb} equivale={p.equivale} prueba={p.prueba} frase={p.frase_equivale} titulo={p.titulo_equivale} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
     <TransitionSeries.Sequence name="Meta" durationInFrames={SCENES.meta}>
