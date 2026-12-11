@@ -51,7 +51,12 @@ Tono: cercano, de entrenador a nadador, frases cortas, 2–4 emojis en total (�
 
 ## Entrega en PDF (lo que prefiere el entrenador)
 
-Además del mensaje en el chat, arma un PDF de una página para mandarle al nadador. Usa `assets/plantilla-informe.html` como base (es el informe de Sergio): cambia nombre, serie, números, tabla, "Lo bueno", "Lo que esto dice" y "Para la próxima", y ajusta el título del resumen a la idea principal (por ejemplo "tu 2:36 ya te quedó chico" o "te falta velocidad de ritmo"). Si es más lento que el ritmo, las diferencias van en negro, no en verde. Genera el PDF con Playwright (`page.pdf` con `format:'A4'`, `printBackground:true`, `preferCSSPageSize:true`), revisa que quede en una sola página (si no, acorta textos o márgenes) y envíalo con la herramienta para mandar archivos. Guárdalo en el scratchpad con un nombre como `Nombre-serie-4x75.pdf`.
+Además del mensaje en el chat, arma un PDF de una página para mandarle al nadador. El entrenador pidió **exactamente el mismo formato siempre**, así que no escribas HTML a mano: usa el generador, que tiene el diseño fijo (encabezado, resumen, 4 números, tabla, Lo bueno / Lo que falta, Para la próxima, pie).
+
+1. Escribe un `datos.json` en el scratchpad con los campos que describe el comentario al inicio de `scripts/informe-serie.js` (nombre, serie, sub, resumen, kpis, reps, promedio, bueno, dice, plan, guía, pie). Solo cambia el contenido, nunca el diseño.
+2. `resumen_tono`: `"ok"` (verde) si la serie fue a ritmo o mejor, `"idea"` (dorado) si le falta. Las diferencias negativas (más rápido) salen en verde solas; las positivas en negro.
+3. Ejecuta `node .claude/skills/analisis-serie/scripts/informe-serie.js datos.json Nombre-serie-4x75.pdf` (usa Playwright de Node; Python no lo tiene).
+4. Revisa con `pdfinfo` que tenga 1 página (si no, acorta textos) y envíalo con la herramienta para mandar archivos.
 
 ## Después
 
