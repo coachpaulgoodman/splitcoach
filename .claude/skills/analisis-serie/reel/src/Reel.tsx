@@ -43,8 +43,8 @@ export type ReelProps = {
   frase_equivale?: [string, string]; // opcional; si no, se arma sola
 };
 
-const coma = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
-const fmtDiff = (d: number) => (d <= 0 ? "−" : "+") + Math.abs(d).toFixed(1).replace(".", ",");
+const coma = (n: number) => String(Math.round(n * 100) / 100).replace(".", ","); // 22.25 → "22,25"
+const fmtDiff = (d: number) => (d <= 0 ? "−" : "+") + coma(Math.abs(d));
 const toSec = (s: string) => {
   const [m, r] = s.replace(",", ".").split(":");
   return r === undefined ? Number(m) : Number(m) * 60 + Number(r);
