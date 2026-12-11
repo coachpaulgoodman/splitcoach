@@ -13,7 +13,7 @@
 //   "promedio": ["55,5","−3,0"],
 //   "bueno_html": "…", "dice_titulo": "Lo que esto dice", "dice_html": "…",
 //   "plan_html": ["<b>Misma serie…</b> …", "…"], "guia": "Guía de paso para los 75: …",
-//   "titulos": {"tabla","col_rep","col_salida","lectura","plan","fila_total"}  (opcional: solo cambia los títulos, no el diseño)
+//   "titulos": {"tabla","col_rep","col_salida","col_dif","lectura","plan","fila_total"}  (opcional: solo cambia los títulos, no el diseño)
 //   "pie": "Ritmo de 200 calculado con tu mejor marca en piscina de 25 m (2:36). Vamos por el 2:32 🔥"
 // }
 const fs = require("fs"), path = require("path");
@@ -56,7 +56,7 @@ table,.box,.kpis{break-inside:avoid}h2{break-after:avoid}
 <h2>Tus números</h2>
 <div class="kpis">${(d.kpis || []).map(k => `<div class="kpi${k[2] ? " hl" + (tono === "idea" ? " idea" : "") : ""}"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join("")}</div>
 <h2>${esc(d.titulos?.tabla || "Repetición por repetición")}</h2>
-<table><tr><th>${esc(d.titulos?.col_rep || "Rep.")}</th><th>${esc(d.titulos?.col_salida || "Salida")}</th><th style="text-align:right">Tiempo</th><th style="text-align:right">vs. tu ritmo (${esc(d.ritmo)})</th></tr>
+<table><tr><th>${esc(d.titulos?.col_rep || "Rep.")}</th><th>${esc(d.titulos?.col_salida || "Salida")}</th><th style="text-align:right">Tiempo</th><th style="text-align:right">${esc(d.titulos?.col_dif || `vs. tu ritmo (${d.ritmo})`)}</th></tr>
 ${(d.reps || []).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="${dcls(r[3])}">${esc(r[3])}</td></tr>`).join("")}
 ${d.promedio ? `<tr class="tot"><td>${esc(d.titulos?.fila_total || "Promedio")}</td><td></td><td class="n">${esc(d.promedio[0])}</td><td class="${dcls(d.promedio[1])}">${esc(d.promedio[1])}</td></tr>` : ""}</table>
 <h2>${esc(d.titulos?.lectura || "Lo que muestra la serie")}</h2>
