@@ -286,6 +286,8 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 .fd-f{background:color-mix(in srgb,var(--good) 20%,transparent)}.fd-o{background:color-mix(in srgb,var(--z2) 20%,transparent)}.fd-d{background:color-mix(in srgb,var(--z4) 24%,transparent)}.fd-a{background:color-mix(in srgb,var(--bad) 20%,transparent)}
 @media (max-width:420px){.inf-foda{grid-template-columns:1fr}}
 .rcbar{display:flex;gap:3px;margin:8px 0 2px}.rcbar .sg{position:relative;min-width:22px;cursor:pointer;flex-basis:0}.rcbar .tr{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.rcbar .uw{background:#F2C14E}.rcbar .sw{background:#5BB8E8;flex:1}.rcbar .mk{position:absolute;top:0;right:0;height:12px;background:rgba(0,0,0,.5);border-radius:0 4px 4px 0;pointer-events:none}.rcbar .lb{font:600 11px/1.25 var(--f-mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcbar .lb small{display:block;font-weight:400;color:var(--muted);font-size:10px}.rcbar .sg.pend .tr{background:repeating-linear-gradient(90deg,var(--soft) 0 6px,transparent 6px 9px)}
+.mkt{display:grid;gap:6px}.mkt-r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:8px;align-items:center}.mkt-h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.mkt-p{display:flex;gap:6px;align-items:center;min-width:0}.mkt-p select{min-width:0}
+@media (max-width:560px){.mkt-r{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.mkt-r>span:last-child{display:none}.mkt-p{flex-wrap:wrap}}
 .mk-pbe{cursor:pointer;border-radius:8px;padding:2px 6px;margin:-2px -6px}.mk-pbe:hover{background:var(--soft)}.mk-pbe small{color:var(--accent)}
 .dict-w{position:relative;display:block}.dict-w>textarea{width:100%;padding-right:44px}
 .dict-b{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:16px;line-height:1;padding:0;opacity:.85}
@@ -2607,9 +2609,23 @@ function marcasData(n){
     return {k,prueba,pis,hist:g,pb:best(g),bY:best(g.filter(r=>yearOf(r)===Y)),bY1:best(g.filter(r=>yearOf(r)===Y1)),meta:metaOf(n,prueba,pis),Y,Y1}})
     .sort((a,b)=>ordPrueba(a.prueba)-ordPrueba(b.prueba)||a.pis.localeCompare(b.pis));
 }
+function marcasEditHTML(n){
+  const L=marcasData(n),inp=(a,v,ph)=>`<input ${a} value="${esc(v||"")}" placeholder="${esc(ph||"")}" inputmode="decimal" autocomplete="off" style="font-family:var(--f-mono);min-width:0">`;
+  const opt=PRUEBAS.map(p=>`<option>${p}</option>`).join("");
+  const nuevas=Array.from({length:S.mkNew||2},(_,i)=>`<div class="mkt-r"><span class="mkt-p"><select data-np="${i}"><option value="">+ Prueba nueva</option>${opt}</select><select data-npi="${i}" style="width:auto"><option value="25">25 m</option><option value="50">50 m</option></select></span>${inp(`data-npb="${i}"`,"","PB")}${inp(`data-nme="${i}"`,"","Meta")}<span></span></div>`).join("");
+  return `<section class="card" id="mk-card"><div class="head"><h3>Editar marcas y metas</h3><button class="btn ghost sm" id="mk-x">Cancelar</button></div>
+    <div class="note">Escribe el <b>PB nuevo</b> y/o la <b>meta</b> en cada prueba y toca <b>Guardar todo</b>. Si el PB que escribes es más rápido, se agrega como marca nueva; si es más lento y el PB actual fue cargado a mano, se corrige. Lo que no tocas no cambia. <b>Enter</b> pasa al siguiente casillero.</div>
+    <div class="form" style="margin:8px 0"><label>Fecha de los PB nuevos<input type="date" id="mk-f" value="${today()}"></label><label>Origen<input id="mk-o" value="Mejor marca personal"></label></div>
+    <div class="mkt"><div class="mkt-r mkt-h"><span>Prueba</span><span>PB</span><span>Meta</span><span></span></div>
+      ${L.map(x=>`<div class="mkt-r"><span class="mkt-p"><b>${esc(x.prueba)}</b> <small class="muted">${esc(x.pis)} m</small></span>${inp(`data-epb="${esc(x.k)}"`,fmtT(x.pb.seg))}${inp(`data-eme="${esc(x.k)}"`,x.meta!=null?fmtT(x.meta):"","—")}<span class="small" data-emsg="${esc(x.k)}"></span></div>`).join("")}
+      ${nuevas}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="mk-save">Guardar todo</button><button class="btn ghost sm" id="mk-more">+ otra prueba</button><span class="small" id="mk-msg"></span></div></section>`;
+}
 function marcasHTML(n,coach){
+  if(coach&&S.mkEdit===n.id)return marcasEditHTML(n);
   const L=marcasData(n);
-  if(!L.length)return `<section class="card"><h3>${coach?"Mejores marcas":"Mis mejores marcas"}</h3><div class="muted small">Aún no hay marcas registradas.</div></section>`;
+  const eb=coach?`<button class="btn sm" id="mk-ed">✎ Editar marcas y metas</button>`:"";
+  if(!L.length)return `<section class="card"><div class="head"><h3>${coach?"Mejores marcas":"Mis mejores marcas"}</h3>${eb}</div><div class="muted small">Aún no hay marcas registradas.</div></section>`;
   const Y=L[0].Y,Y1=L[0].Y1,t=r=>r?fmtT(r.seg):"—";
   const rows=L.map(x=>{const falta=x.meta!=null?x.pb.seg-x.meta:null;
     return `<details class="mk" data-mko="${esc(x.k)}" ${S.mkOpen===x.k?"open":""}><summary>
@@ -2620,9 +2636,35 @@ function marcasHTML(n,coach){
       <span class="mk-c"><small>Meta</small>${x.meta!=null?`<span class="time">${fmtT(x.meta)}</span><small class="${falta<=0?"up":"down"}">${falta<=0?"✓ lograda":"faltan "+falta.toFixed(2)}</small>`:`<span class="muted">—</span>`}</span></summary>
       <div class="mk-h"><div class="small mk-pbm" data-pbm="${esc(x.k)}"></div>${x.hist.slice(0,12).map(r=>`<div class="mk-r"><span class="date">${fmtD(r.fecha)}</span><span class="small grow">${esc(r.torneo||"")}</span><span class="time">${fmtT(r.seg)}</span>${r===x.pb?`<span class="chip pas-pb">PB</span>`:""}${coach?(r.id&&!String(r.id).startsWith("t:")&&S.resDocs&&S.resDocs.some(d=>d.id===r.id)?`<button class="btn ghost sm" data-mke="${esc(r.id)}" title="Corregir esta marca" aria-label="Corregir">✎</button><button class="btn ghost sm" data-mkd="${esc(r.id)}" title="Borrar esta marca" aria-label="Borrar">×</button>`:`<span class="small muted" title="Viene de un torneo cargado: se corrige en Competencia">torneo</span>`):""}</div>`).join("")}
         ${coach?`<div class="row" style="margin-top:8px"><input data-mt="${esc(x.k)}" value="${x.meta!=null?esc(fmtT(x.meta)):""}" placeholder="Meta, ej. ${esc(fmtT(x.pb.seg*0.98))}" inputmode="decimal" style="max-width:150px;font-family:var(--f-mono)"><button class="btn sm" data-mts="${esc(x.k)}">Guardar meta</button><span class="small" data-mtm="${esc(x.k)}"></span></div>`:""}</div></details>`}).join("");
-  return `<section class="card"><h3>${coach?"Mejores marcas":"Mis mejores marcas"}</h3><div class="note">Toca una prueba para ver su historial${coach?" y fijar su meta":""}.</div><div class="mk-list">${rows}</div></section>`;
+  return `<section class="card"><div class="head"><h3>${coach?"Mejores marcas":"Mis mejores marcas"}</h3>${eb}</div>${S.mkDone&&coach&&S.mkDoneId===n.id?`<div class="msg" style="margin-bottom:8px">${S.mkDone}</div>`:""}<div class="note">Toca una prueba para ver su historial${coach?" y fijar su meta":""}.</div><div class="mk-list">${rows}</div></section>`;
 }
 function bindMarcas(n){
+  if($("#mk-ed"))$("#mk-ed").onclick=()=>{S.mkEdit=n.id;S.mkNew=2;S.mkDone="";render(true);const f=$("[data-epb]")||$("[data-np]");if(f)f.focus()};
+  if($("#mk-card")){
+    $("#mk-x").onclick=()=>{S.mkEdit=null;render(true)};
+    $("#mk-more").onclick=()=>{const keep=$$(".mkt input,.mkt select").map(x=>x.value);S.mkNew=(S.mkNew||2)+1;render(true);$$(".mkt input,.mkt select").forEach((x,i)=>{if(keep[i]!=null)x.value=keep[i]})};
+    const fields=()=>$$(".mkt input,.mkt select");
+    fields().forEach(x=>x.addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();if(e.ctrlKey||e.metaKey){$("#mk-save").click();return}const L=fields(),i=L.indexOf(x);if(L[i+1])L[i+1].focus();else $("#mk-save").focus()}));
+    $("#mk-save").onclick=async()=>{const m=$("#mk-msg"),b=$("#mk-save"),D=marcasData(n),f=$("#mk-f").value||today(),o=$("#mk-o").value.trim()||"Mejor marca personal",e2=edadMaster(n.nacimiento);
+      const adds=[],upds=[],metas=Object.assign({},n.metas||{}),bad=[],done=[];let metaCh=false;
+      const pbIn=(prueba,pis,cur,v)=>{v=String(v||"").trim();if(!v)return;const seg=parseT(v);if(seg==null){bad.push(`${prueba} ${pis} m: PB "${v}" no es un tiempo`);return}
+        if(cur&&Math.abs(seg-cur.seg)<0.005)return;
+        if(!cur||seg<cur.seg){adds.push({torneo:o,fecha:f,piscina:String(pis),nadador:n.nombre,sexo:n.sexo||"",edad:e2,categoria:catDe(e2),club:n.club||"",prueba,tiempo:fmtT(seg),seg,lugar:null,tipo:"control"});done.push(`${prueba} PB <b>${fmtT(seg)}</b>`);return}
+        const man=cur.id&&!String(cur.id).startsWith("t:")&&S.resDocs.find(d=>d.id===cur.id);
+        if(man){upds.push([man,{tiempo:fmtT(seg),seg}]);done.push(`${prueba} PB corregido a <b>${fmtT(seg)}</b>`)}else bad.push(`${prueba} ${pis} m: el PB ${fmtT(cur.seg)} viene de un torneo; no se puede subir desde aquí`)};
+      const metaIn=(prueba,pis,cur,v)=>{v=String(v||"").trim();if(!v)return;const k=prueba+"|"+pis,seg=parseT(v);if(seg==null){bad.push(`${prueba} ${pis} m: meta "${v}" no es un tiempo`);return}
+        if(cur!=null&&Math.abs(seg-cur)<0.005)return;metas[k]=Object.assign({},metas[k]||{},{total:fmtT(seg)});metaCh=true;done.push(`${prueba} meta <b>${fmtT(seg)}</b>`)};
+      D.forEach(x=>{const ep=document.querySelector(`[data-epb="${CSS.escape(x.k)}"]`),em=document.querySelector(`[data-eme="${CSS.escape(x.k)}"]`);pbIn(x.prueba,x.pis,x.pb,ep&&ep.value);metaIn(x.prueba,x.pis,x.meta,em&&em.value)});
+      $$("[data-np]").forEach(sel=>{const i=sel.dataset.np,pr=sel.value;if(!pr)return;const pis=$(`[data-npi="${i}"]`).value,ex=D.find(x=>x.prueba===pr&&x.pis===pis);
+        pbIn(pr,pis,ex?ex.pb:null,$(`[data-npb="${i}"]`).value);metaIn(pr,pis,ex?ex.meta:null,$(`[data-nme="${i}"]`).value)});
+      if(bad.length){m.innerHTML=`<span class="down">Revisa:<br>${bad.map(esc).join("<br>")}</span>`;return}
+      if(!adds.length&&!upds.length&&!metaCh){m.innerHTML=`<span class="muted">No hay cambios que guardar.</span>`;return}
+      b.disabled=true;S.busy=true;m.textContent="Guardando…";let ok=true;
+      try{for(const r of adds){if(!await dbWrite(db=>db.collection("resultados").add(r),m)){ok=false;break}}
+        if(ok)for(const [d,u] of upds){if(!await dbWrite(db=>db.collection("resultados").doc(d.id).update(u),m)){ok=false;break}Object.assign(d,u)}
+        if(ok&&metaCh){if(await dbWrite(db=>db.collection("nadadores").doc(n.id).update({metas}),m))n.metas=metas;else ok=false}}
+      finally{S.busy=false;b.disabled=false}
+      if(!ok)return;mergeRes();try{publicarYa()}catch(_){}S.mkEdit=null;S.mkDoneId=n.id;S.mkDone=`✓ Guardado: ${done.join(" · ")}`;render(true)}}
   $$("[data-mkpb]").forEach(c=>c.onclick=e=>{e.preventDefault();e.stopPropagation();const d=c.closest("details");d.open=true;S.mkOpen=c.dataset.mkpb;
     const b=d.querySelector(`[data-mke="${CSS.escape(c.dataset.pbid)}"]`),m=d.querySelector(".mk-pbm");
     if(b){b.click()}else if(m)m.innerHTML=`<span style="color:var(--gold)">Este PB viene de un torneo cargado (resultado oficial): se corrige en Competencia. Si fue un error de carga allí, corrígelo en ese torneo.</span>`});
