@@ -49,6 +49,10 @@ Va listo para copiar, como cita, con este orden:
 
 Tono: cercano, de entrenador a nadador, frases cortas, 2–4 emojis en total (💪 ✅ 🎯 🔥). Sin tecnicismos que el nadador no use; sin porcentajes en el mensaje (esos son para el entrenador).
 
+## Entrega en PDF (lo que prefiere el entrenador)
+
+Además del mensaje en el chat, arma un PDF de una página para mandarle al nadador. Usa `assets/plantilla-informe.html` como base (es el informe de Sergio): cambia nombre, serie, números, tabla, "Lo bueno", "Lo que esto dice" y "Para la próxima", y ajusta el título del resumen a la idea principal (por ejemplo "tu 2:36 ya te quedó chico" o "te falta velocidad de ritmo"). Si es más lento que el ritmo, las diferencias van en negro, no en verde. Genera el PDF con Playwright (`page.pdf` con `format:'A4'`, `printBackground:true`, `preferCSSPageSize:true`), revisa que quede en una sola página (si no, acorta textos o márgenes) y envíalo con la herramienta para mandar archivos. Guárdalo en el scratchpad con un nombre como `Nombre-serie-4x75.pdf`.
+
 ## Después
 
 Ofrece en una línea el siguiente paso útil, por ejemplo cargar la meta de la prueba en la app. Yo no tengo acceso a los datos de la app, así que explica dónde se hace: Plantel → nadador → Marcas → **✎ Editar marcas y metas**.

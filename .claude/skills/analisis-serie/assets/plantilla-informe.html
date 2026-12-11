@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Sergio · Serie 4x75 a ritmo de 200</title>
+<style>
+@page{size:A4;margin:12mm 14mm}
+:root{--ink:#14202B;--muted:#5B6B78;--accent:#1D8C97;--gold:#D9A520;--soft:#EEF4F6;--line:#D7E1E6;--green:#2E8B57}
+*{box-sizing:border-box}
+body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:11pt;line-height:1.38;margin:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:14px}
+h1{font-size:21pt;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:10.5pt;margin-top:2px}
+.brand{font-weight:800;color:var(--accent);font-size:12pt;text-align:right}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:9pt}
+h2{font-size:12pt;margin:13px 0 6px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:17pt;font-family:"Courier New",monospace;font-weight:700}
+.kpi span{font-size:8.5pt;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.box{border-radius:10px;padding:9px 13px;margin:6px 0}
+.ok{background:#E6F4EA;border-left:5px solid var(--green)}
+.idea{background:#FFF6DF;border-left:5px solid var(--gold)}
+.plan{background:var(--soft);border-left:5px solid var(--accent)}
+.box b.t{display:block;margin-bottom:3px}
+table{width:100%;border-collapse:collapse;margin:6px 0;font-size:10.5pt}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--soft);font-size:9pt;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.n{font-family:"Courier New",monospace;font-weight:700;text-align:right}
+td.g{color:var(--green)}
+tr.tot td{font-weight:700;background:#F7FAFB}
+.bars{display:grid;gap:6px;margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:70px 1fr 52px;gap:8px;align-items:center;font-size:9.5pt}
+.track{position:relative;height:16px;background:var(--soft);border-radius:8px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:8px}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold)}
+.legend{font-size:9pt;color:var(--muted)}
+ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
+table,.box,.kpis,.bars{break-inside:avoid}h2{break-after:avoid}
+.foot{margin-top:18px;padding-top:8px;border-top:1px solid var(--line);font-size:9pt;color:var(--muted)}
+</style></head><body>
+<header><div><h1>Sergio · Serie 4x75 libre</h1><div class="sub">A ritmo de 200 · piscina de 25 m · diciembre 2026</div></div><div class="brand">SplitCoach<small>Análisis de entrenamiento</small></div></header>
+
+<div class="box ok" style="font-size:12.5pt;margin-top:0"><b class="t" style="font-size:14pt">En resumen: tu 2:36 ya te quedó chico</b>Hiciste los cuatro 75 entre <b>2,5 y 3,5 s más rápido</b> que tu ritmo de 200, y sin piquero. Tu promedio equivale a un 200 cerca de <b>2:28</b>.</div>
+
+<h2>Tus números</h2>
+<div class="kpis">
+  <div class="kpi"><b>58,5</b><span>tu ritmo de 200 cada 75 (por tu 2:36)</span></div>
+  <div class="kpi"><b>55,5</b><span>tu promedio en la serie</span></div>
+  <div class="kpi"><b>−3,0 s</b><span>bajo tu ritmo, en cada 75</span></div>
+  <div class="kpi" style="background:#E6F4EA;outline:2px solid var(--green)"><b>~2:28</b><span>a lo que equivale en un 200</span></div>
+</div>
+
+<h2>Repetición por repetición</h2>
+<table>
+<tr><th>75</th><th>Salida</th><th style="text-align:right">Tiempo</th><th style="text-align:right">vs. tu ritmo (58,5)</th></tr>
+<tr><td>1.º</td><td>@1:35 + 200 cómodo</td><td class="n">56</td><td class="n g">−2,5</td></tr>
+<tr><td>2.º</td><td>@1:30 + 150</td><td class="n">55</td><td class="n g">−3,5</td></tr>
+<tr><td>3.º</td><td>@1:25 + 100</td><td class="n">56</td><td class="n g">−2,5</td></tr>
+<tr><td>4.º</td><td>@1:20 + 50</td><td class="n">55</td><td class="n g">−3,5</td></tr>
+<tr class="tot"><td>Promedio</td><td></td><td class="n">55,5</td><td class="n g">−3,0</td></tr>
+</table>
+
+<h2>Lo que muestra la serie</h2>
+<div class="box ok"><b class="t">✅ Lo bueno</b>Muy parejo (56 – 55 – 56 – 55) y cerraste con tu mejor tiempo justo con la pausa más corta. No te caes nada, y todo con impulso desde la pared, sin la ayuda del piquero.</div>
+<div class="box idea"><b class="t">🎯 Lo que esto dice</b>La serie te quedó fácil porque tu marca está desactualizada: hoy nadas más rápido de lo que dice tu 2:36. Es momento de subir el estándar.</div>
+
+<h2>Para la próxima</h2>
+<div class="box plan"><ol>
+<li><b>Misma serie, más exigente:</b> los 4 entre <b>54,5 y 55,5</b>, con menos pausa (todos @1:15) o 6x75.</li>
+<li><b>200 controlado</b> pronto, para ponerte una marca nueva.</li>
+<li><b>Meta del 200:</b> <b>2:32</b>. Con lo que mostraste, más adelante puedes acercarte a 2:30.</li>
+</ol>Guía de paso para los 75: primer 25 en ~18,5 y el 50 en ~37.</div>
+
+<div class="foot">Análisis hecho con SplitCoach a partir de los tiempos de la serie. Ritmo de 200 calculado con tu mejor marca en piscina de 25 m (2:36). Vamos por el 2:32 🔥</div>
+</body></html>
