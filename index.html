@@ -287,6 +287,10 @@ code{font-family:var(--f-mono);font-size:12.5px;background:var(--soft);padding:1
 @media (max-width:420px){.inf-foda{grid-template-columns:1fr}}
 .rcbar{display:flex;gap:3px;margin:8px 0 2px}.rcbar .sg{position:relative;min-width:22px;cursor:pointer;flex-basis:0}.rcbar .tr{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--soft)}.rcbar .uw{background:#F2C14E}.rcbar .sw{background:#5BB8E8;flex:1}.rcbar .mk{position:absolute;top:0;right:0;height:12px;background:rgba(0,0,0,.5);border-radius:0 4px 4px 0;pointer-events:none}.rcbar .lb{font:600 11px/1.25 var(--f-mono);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcbar .lb small{display:block;font-weight:400;color:var(--muted);font-size:10px}.rcbar .sg.pend .tr{background:repeating-linear-gradient(90deg,var(--soft) 0 6px,transparent 6px 9px)}
 .mk-pbe{cursor:pointer;border-radius:8px;padding:2px 6px;margin:-2px -6px}.mk-pbe:hover{background:var(--soft)}.mk-pbe small{color:var(--accent)}
+.dict-w{position:relative;display:block}.dict-w>textarea{width:100%;padding-right:44px}
+.dict-b{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:16px;line-height:1;padding:0;opacity:.85}
+.dict-b:hover{opacity:1}.dict-b.on,.dict-i.on{background:#d9534f;border-color:#d9534f;opacity:1;animation:dictp 1.2s infinite}
+@keyframes dictp{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.6)}50%{box-shadow:0 0 0 7px rgba(217,83,79,0)}}
 .trim{position:relative;height:34px;margin-top:10px}.trim-bar{position:absolute;left:9px;right:9px;top:12px;height:10px;border-radius:5px;background:var(--soft)}.trim-sel{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:5px;opacity:.85}.trim-sel.bad{background:#d9534f}
 .trim input[type=range]{position:absolute;left:0;right:0;top:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
 .trim input[type=range]::-webkit-slider-runnable-track{background:none;border:0}.trim input[type=range]::-moz-range-track{background:none;border:0}
@@ -618,6 +622,42 @@ function emptyBox(title,text){
 const loading=()=>!S.got.res&&S.dbState==="cargando";
 function showOk(t,sub,link,label){const e=document.getElementById("errbar");if(!e)return;e.classList.add("ok");e.innerHTML=`<b>✓ ${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}${link?`<a class="btn sm" style="margin-top:6px;background:#25D366;color:#06301A" target="_blank" rel="noopener" href="${esc(link)}">${esc(label||"Avisar por WhatsApp")}</a>`:""}<button type="button" class="x" aria-label="Cerrar">✕</button>`;e.hidden=false;e.querySelector("button.x").onclick=()=>e.hidden=true;clearTimeout(showErr.t);showErr.t=setTimeout(()=>e.hidden=true,link?15000:6000)}
 function showErr(t){const e=document.getElementById("errbar");if(!e)return;e.classList.remove("ok");e.innerHTML=`<b>No se pudo completar</b><span>${esc(t)}</span><button type="button" aria-label="Cerrar">✕</button>`;e.hidden=false;e.querySelector("button").onclick=()=>e.hidden=true;clearTimeout(showErr.t);showErr.t=setTimeout(()=>e.hidden=true,20000)}
+
+/* ----- 🎤 dictado: habla y queda escrito (Web Speech API del navegador) ----- */
+const DICT={rec:null,el:null,btn:null};
+const DICT_SKIP="#mb-t,#c-bulk,#c-sets,#d-txt,#if-r,#if-t,[id^=ipg-] textarea";
+const DICT_INPUTS="#vi-txt,#mk,#vcl,#vi-list input[data-vied]";
+function dictOK(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)}
+function dictTip(){showErr("Este navegador no permite dictar (Brave y Firefox lo bloquean). En el celular usa el micrófono 🎤 del teclado; en el computador abre SplitCoach en Chrome o Edge.")}
+function dictStop(){if(DICT.rec){try{DICT.rec.stop()}catch(_){}}}
+function dictPut(el,txt){txt=String(txt||"").trim();if(!txt)return;
+  txt=txt.replace(/\s*\bpunto aparte\b\s*/gi,".\n").replace(/\s*\bpunto seguido\b\s*/gi,". ").replace(/\s*\bpunto final\b\s*/gi,".").replace(/\s+\bcoma\b\s*/gi,", ").replace(/\s*\bnueva l[ií]nea\b\s*/gi,"\n");
+  const v=el.value,tail=v.slice(-2),cap=!v.trim()||/[.!?\n]\s*$/.test(v);
+  if(cap)txt=txt.charAt(0).toUpperCase()+txt.slice(1);
+  const nl=el.id==="vi-bien"&&v.trim()&&!/\n$/.test(v);if(nl&&!cap)txt=txt.charAt(0).toUpperCase()+txt.slice(1);
+  el.value=v+(nl?"\n":v&&!/[\s\n]$/.test(v)&&!/^[.,\n]/.test(txt)?" ":"")+txt;
+  el.dispatchEvent(new Event("input",{bubbles:true}))}
+function dictStart(el,btn){
+  if(DICT.rec){const same=DICT.el===el;dictStop();if(same)return}
+  if(!dictOK()){dictTip();return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,r=new SR();
+  r.lang="es-CL";r.continuous=true;r.interimResults=true;
+  DICT.rec=r;DICT.el=el;DICT.btn=btn;btn.classList.add("on");btn.title="Escuchando… toca para terminar";el.focus();
+  const ph=el.placeholder;el.placeholder="🎤 Habla…";let got=false;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){got=true;dictPut(el,x[0].transcript)}}};
+  r.onerror=e=>{if(["network","not-allowed","service-not-allowed","audio-capture"].includes(e.error)){if(e.error==="not-allowed")showErr("Falta el permiso del micrófono: actívalo para esta página (candado junto a la dirección) y vuelve a tocar 🎤.");else dictTip()}};
+  r.onend=()=>{btn.classList.remove("on");btn.title="Dictar";el.placeholder=ph;if(DICT.rec===r){DICT.rec=null;DICT.el=null;DICT.btn=null}};
+  try{r.start()}catch(_){r.onend()}}
+function dictEnhance(){const root=document.getElementById("view");if(!root)return;
+  root.querySelectorAll("textarea").forEach(t=>{if(t.dataset.dict||t.matches(DICT_SKIP)||t.readOnly||/mono/.test(t.getAttribute("style")||""))return;t.dataset.dict="1";
+    const w=document.createElement("div");w.className="dict-w";t.parentNode.insertBefore(w,t);w.appendChild(t);
+    const b=document.createElement("button");b.type="button";b.className="dict-b";b.textContent="🎤";b.title="Dictar";b.setAttribute("aria-label","Dictar");w.appendChild(b);
+    b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();dictStart(t,b)}});
+  root.querySelectorAll(DICT_INPUTS).forEach(t=>{if(t.dataset.dict)return;t.dataset.dict="1";
+    const b=document.createElement("button");b.type="button";b.className="btn ghost sm dict-i";b.textContent="🎤";b.title="Dictar";b.setAttribute("aria-label","Dictar");t.insertAdjacentElement("afterend",b);
+    b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();dictStart(t,b)}})}
+(function(){const v=document.getElementById("view");if(!v||!window.MutationObserver)return;let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;dictEnhance()})}).observe(v,{childList:true,subtree:true})})();
+addEventListener("hashchange",dictStop);
 async function dbWrite(fn,msgEl){
   if(!S.db){if(msgEl)msgEl.innerHTML=`<span class="down">La base de datos no está disponible.</span>`;return false}
   S.busy=true;try{await fn(S.db);return true}catch(e){const t="No se pudo guardar: "+(e&&e.message||e&&e.code||String(e));if(msgEl)msgEl.innerHTML=`<span class="down">${esc(t)}</span>`;showErr(t);return false}finally{S.busy=false}
