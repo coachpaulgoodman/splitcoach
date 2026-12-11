@@ -58,6 +58,17 @@ Además del mensaje en el chat, arma un PDF de una página para mandarle al nada
 3. Ejecuta `node .claude/skills/analisis-serie/scripts/informe-serie.js datos.json Nombre-serie-4x75.pdf` (usa Playwright de Node; Python no lo tiene).
 4. Revisa con `pdfinfo` que tenga 1 página (si no, acorta textos) y envíalo con la herramienta para mandar archivos.
 
+## Reel para Instagram (junto con el PDF)
+
+Además del PDF, entrega un reel vertical de 15 s (1080x1920, sin audio: la música se la pone el entrenador en Instagram). También tiene diseño fijo y está hecho con Remotion en `reel/`. Solo cambian los datos:
+
+1. Escribe un `datos-reel.json` en el scratchpad, por ejemplo: `{"nombre":"Sergio","serie":"4x75 libre a ritmo de 200","prueba":"200","dist":"75","pb":"2:36","ritmo":58.5,"reps":[56,55,56,55],"equivale":"2:28","meta":"2:32"}`. `ritmo` y `reps` van en segundos (número); `equivale` es el promedio llevado a la prueba, igual que en el PDF.
+2. Las frases se arman solas según los números: "¡Todas bajo el ritmo! 💪" o "Falta velocidad de ritmo 🎯", y "X segundos menos que su marca" o "A X segundos de su marca". Usa `frase_reps` o `frase_equivale` (`["línea 1","línea 2"]`) solo si el caso pide otra lectura, como un bache en una repetición.
+3. Ejecuta `bash .claude/skills/analisis-serie/scripts/reel-serie.sh datos-reel.json Nombre-reel.mp4 <scratchpad>/reel-work`. La primera vez instala las dependencias (unos 15 s) y luego renderiza en menos de un minuto.
+4. Antes de enviarlo, revisa 4–5 cuadros. Para sacarlos usa `npx remotion ffmpeg -ss <seg> -i video.mp4 -frames:v 1 cuadro.png` desde la carpeta de trabajo. Luego envíalo con la herramienta para mandar archivos.
+
+El reel es público si el entrenador lo sube a Instagram. Cuando la serie salió mal, recuérdale en una línea que lo comparta solo si el nadador está de acuerdo.
+
 ## Después
 
 Ofrece en una línea el siguiente paso útil, por ejemplo cargar la meta de la prueba en la app. Yo no tengo acceso a los datos de la app, así que explica dónde se hace: Plantel → nadador → Marcas → **✎ Editar marcas y metas**.
