@@ -3371,7 +3371,7 @@ R.video={html(){
         <button class="btn ghost sm" id="bz-med" type="button">📏 Medir con el carril</button></div>
       <div class="small" id="bz-pos"></div>
       <div class="row bz-btns" style="gap:8px;flex-wrap:wrap"></div>
-      <div class="bz-auto"><button class="btn sm" id="bz-auto" type="button">🔲 Detectar brazadas solas</button><span class="small muted" id="bz-amsg">Beta. Pausa el video cuando ya nada (después del subacuático), dibuja un recuadro alrededor del nadador y SplitCoach lo sigue y marca las brazadas. Después revísalas: toca una marca para borrarla y agrega las que falten.</span>
+      <div class="bz-auto"><button class="btn sm" id="bz-auto" type="button">🔲 Detectar brazadas solas</button><button class="btn ghost sm" id="bz-guia" type="button" title="Para videos con cámara que se mueve mucho o nadadores chicos">👆 Guiar tocando al nadador</button><button class="btn sm" id="bz-gok" type="button" hidden>✓ Listo</button><span class="small muted" id="bz-amsg">Beta. Pausa el video cuando ya nada (después del subacuático), dibuja un recuadro alrededor del nadador y SplitCoach lo sigue y marca las brazadas. Después revísalas: toca una marca para borrarla y agrega las que falten.</span>
         <div class="bz-abar" id="bz-abar" hidden><i></i></div></div>
       <details class="bz-fases"><summary class="small">Fases de la brazada (opcional)</summary>
         <div class="note">Dentro de cada ciclo marca, en la mano que corresponda: <b>Agarre</b> (la mano empieza a empujar el agua hacia atrás), <b>Empuje</b> (la mano pasa bajo el hombro) y <b>Salida</b> (la mano sale del agua). La entrada ya la marcaste arriba.</div>
@@ -3638,7 +3638,7 @@ function initPlayer(v){
     box.innerHTML=h;
   }
   function setTool(t){P.tool=P.tool===t?null:t;P.pts=[];$$("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===P.tool));cv.classList.toggle("arm",!!P.tool);cv.style.pointerEvents=P.tool?"auto":"none";
-    const hints={box:"Arrastra un recuadro alrededor del nadador: de la cabeza a los pies, con un poco de agua alrededor.",bzp:"Toca la cabeza de la nadadora.",ref:"Toca el punto del carril que está a esa distancia.",bo:"Avanza al cuadro donde la cabeza rompe la superficie y tócala.",cy:"Toca la cabeza al inicio de cada ciclo (avanza con ▸ entre toques). Vuelve a pulsar Ciclos para terminar.",flecha:"Arrastra desde el inicio hasta la punta (o toca dos puntos).",circulo:"Arrastra desde el centro hacia el borde (o toca centro y borde).",linea:"Toca dos puntos para medir una distancia.",angulo:"Toca tres puntos: extremo, vértice y extremo (ej. hombro–codo–muñeca).",calib:"Toca los dos extremos de algo de largo conocido (ej. ancho de carril 2,5 m) para medir en metros.",track:"Toca el punto a seguir; el video avanza un cuadro solo. Repite para dibujar la trayectoria."};
+    const hints={box:P.bzG?"Primer punto: arrastra un recuadro alrededor del nadador, de la cabeza a los pies.":"Arrastra un recuadro alrededor del nadador: de la cabeza a los pies, con un poco de agua alrededor.",bzg:"Toca el centro del nadador. El video avanza 1,5 s solo; vuelve a tocarlo. Al terminar el tramo pulsa ✓ Listo.",bzp:"Toca la cabeza de la nadadora.",ref:"Toca el punto del carril que está a esa distancia.",bo:"Avanza al cuadro donde la cabeza rompe la superficie y tócala.",cy:"Toca la cabeza al inicio de cada ciclo (avanza con ▸ entre toques). Vuelve a pulsar Ciclos para terminar.",flecha:"Arrastra desde el inicio hasta la punta (o toca dos puntos).",circulo:"Arrastra desde el centro hacia el borde (o toca centro y borde).",linea:"Toca dos puntos para medir una distancia.",angulo:"Toca tres puntos: extremo, vértice y extremo (ej. hombro–codo–muñeca).",calib:"Toca los dos extremos de algo de largo conocido (ej. ancho de carril 2,5 m) para medir en metros.",track:"Toca el punto a seguir; el video avanza un cuadro solo. Repite para dibujar la trayectoria."};
     $("#hint").textContent=P.tool?hints[P.tool]:"Elige una herramienta y toca sobre el video.";draw();
     if(["ref","bo","cy","bzp"].includes(P.tool)){const st=$("#stage"),r=st.getBoundingClientRect();const hh=Math.max(0,...["header.top","#tabs"].map(q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect().bottom:0}));if(r.top<hh+4||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-hh-8,behavior:"smooth"})}}
   cv.style.pointerEvents="none";
@@ -3649,7 +3649,8 @@ function initPlayer(v){
     if(P.drag&&DRAG.includes(P.tool)){P.prev={t:P.tool,p:[P.pts[0],p]};draw()}else if(P.tool==="angulo"&&P.pts.length){P.hover=p;draw()}});
   cv.addEventListener("pointerup",ev=>{if(!P.drag)return;
     if(P.tool==="box"){P.drag=false;const a=P.pts[0],p=evP(ev);P.pts=[];P.boxPrev=null;
-      if(a&&Math.abs(p[0]-a[0])>W()*0.03&&Math.abs(p[1]-a[1])>H()*0.02){setTool("box");bzAutoRun([a,p])}
+      if(a&&Math.abs(p[0]-a[0])>W()*0.025&&Math.abs(p[1]-a[1])>H()*0.015&&P.bzG){setTool("box");bzGuiaPunto([(a[0]+p[0])/2,(a[1]+p[1])/2],[Math.abs(p[0]-a[0]),Math.abs(p[1]-a[1])])}
+      else if(a&&Math.abs(p[0]-a[0])>W()*0.03&&Math.abs(p[1]-a[1])>H()*0.02){setTool("box");bzAutoRun([a,p])}
       else $("#hint").textContent="El recuadro quedó muy chico: arrástralo alrededor de todo el nadador.";
       draw();return}
     P.drag=false;const p=evP(ev),a=P.pts[0];P.prev=null;
@@ -3657,6 +3658,7 @@ function initPlayer(v){
   cv.addEventListener("pointerdown",ev=>{
     if(!P.tool)return;ev.preventDefault();if(!vid.paused)vid.pause();const p=evP(ev);
     if(P.tool==="box"){P.pts=[p];P.drag=true;P.boxPrev=[p,p];try{cv.setPointerCapture(ev.pointerId)}catch(_){}draw();return}
+    if(P.tool==="bzg"){bzGuiaPunto(p);return}
     if(P.tool==="ref"){P.race.refs=P.race.refs.filter(r=>r.m!==P.refM);P.race.refs.push({m:P.refM,p});P.dirty=true;setTool("ref");raceShow();return}
     if(P.tool==="bo"){P.race.bo={t:+vid.currentTime.toFixed(3),p};P.dirty=true;setTool("bo");raceShow();draw();return}
     if(P.tool==="bzp"){const d=rDist(p);if(d==null)return;const M=P.bzM;
@@ -3963,6 +3965,7 @@ function initPlayer(v){
     const tag=(txt,r)=>{ctx.font=`700 ${13*dp}px "JetBrains Mono",monospace`;const w=ctx.measureText(txt).width+14*dp,hh=22*dp,ly=r[1]-hh-4*dp<0?r[3]+4*dp:r[1]-hh-4*dp;
       ctx.fillStyle="rgba(8,20,32,.82)";ctx.fillRect(r[0],ly,w,hh);ctx.fillStyle=org;ctx.fillRect(r[0],ly,3*dp,hh);ctx.fillStyle="#fff";ctx.fillText(txt,r[0]+8*dp,ly+15*dp)};
     if(P.boxPrev){rect(P.boxPrev[0][0],P.boxPrev[0][1],P.boxPrev[1][0],P.boxPrev[1][1],true);return}
+    if(P.bzG&&P.bzG.sz){const g=P.bzG,q=g.pts[g.pts.length-1],[w,hh]=g.sz;if(q&&Math.abs(q.t-vid.currentTime)<0.05)tag(`Punto ${g.pts.length}`,rect(q.x-w/2,q.y-hh/2,q.x+w/2,q.y+hh/2,true));return}
     if(P.bzRun){const b=P.boxLive;if(b)tag("Siguiendo…",rect(b.x-b.w/2,b.y-b.h/2,b.x+b.w/2,b.y+b.h/2));return}
     const ct=vid.currentTime,b=bzBoxAt(ct);if(!b)return;
     const r=rect(b.x-b.w/2,b.y-b.h/2,b.x+b.w/2,b.y+b.h/2);
@@ -3989,10 +3992,25 @@ function initPlayer(v){
       let bi=-1,bv=-1e9;for(let i=Math.ceil(a+0.3*(b-a));i<=Math.floor(a+0.7*(b-a));i++)if(sm[i]>sm[i-1]&&sm[i]>=sm[i+1]&&sm[i]>bv){bv=sm[i];bi=i}
       o.push(bi>=0?bi:(a+b)/2)}}ti=o;per/=2}
     return {ti,per,q:R}}
-  async function bzAutoRun(bx){const msg=$("#bz-amsg"),btn=$("#bz-auto"),bar=$("#bz-abar");
+  // Modo guiado: el entrenador toca al nadador cada 1,5 s y el seguimiento va por esos puntos.
+  // Sirve cuando la cámara recorre la piscina o el nadador se ve chico y el seguimiento solo se pierde.
+  const BZG_PASO=1.5;
+  async function bzGuiaPunto(p,sz){const g=P.bzG;if(!g)return;const t=+vid.currentTime.toFixed(3),msg=$("#bz-amsg");
+    if(sz){g.sz=sz;g.pts=[]}if(!g.sz)return;
+    g.pts=g.pts.filter(q=>Math.abs(q.t-t)>0.02);g.pts.push({t,x:p[0],y:p[1]});g.pts.sort((a,b)=>a.t-b.t);
+    const ok=$("#bz-gok");ok.hidden=false;ok.textContent=`✓ Listo (${g.pts.length} puntos)`;if(P.tool!=="bzg")setTool("bzg");
+    const nt=t+BZG_PASO,end=(vid.duration||0)-0.05;draw();
+    if(nt>end){msg.textContent=`Llegaste al final del video (${g.pts.length} puntos). Pulsa ✓ Listo.`;return}
+    msg.textContent=`Punto ${g.pts.length} marcado. Toca al nadador de nuevo en ${nt.toFixed(1).replace(".",",")} s, o pulsa ✓ Listo si terminó el tramo.`;
+    await seekTo(nt);draw()}
+  function bzGuiaFin(cancel){const g=P.bzG;P.bzG=null;$("#bz-gok").hidden=true;if(P.tool==="bzg"||P.tool==="box")setTool(P.tool);
+    if(cancel||!g||!g.sz)return;const msg=$("#bz-amsg");
+    if(g.pts.length<2){msg.textContent="Necesito al menos 2 puntos (mejor 6 o más) para seguir al nadador.";draw();return}
+    const a=g.pts[0],[w,h]=g.sz;seekTo(a.t).then(()=>bzAutoRun([[a.x-w/2,a.y-h/2],[a.x+w/2,a.y+h/2]],g.pts))}
+  async function bzAutoRun(bx,guia){const msg=$("#bz-amsg"),btn=$("#bz-auto"),bar=$("#bz-abar");
     const x1=Math.min(bx[0][0],bx[1][0]),x2=Math.max(bx[0][0],bx[1][0]),y1=Math.min(bx[0][1],bx[1][1]),y2=Math.max(bx[0][1],bx[1][1]),bw=x2-x1,bh=y2-y1;
     const t0=vid.currentTime,dur=vid.duration||0,wl=(P.race.walls||[]).filter(w=>w>t0+1).sort((a,b)=>a-b);
-    const h=1/15,tEnd=Math.min(dur-0.04,t0+120,wl.length?wl[wl.length-1]:Infinity),N=Math.floor((tEnd-t0)/h);
+    const h=1/15,tEnd=Math.min(dur-0.04,t0+120,wl.length?wl[wl.length-1]:Infinity,guia?guia[guia.length-1].t:Infinity),N=Math.floor((tEnd-t0)/h);
     if(N<20){msg.textContent="Queda muy poco video desde aquí. Pon el video donde empieza a nadar y vuelve a intentarlo.";return}
     const sim=P.bz.est!=="alt",WW=Math.min(480,W()),s=WW/W(),gw=Math.max(10,Math.round(bw*s)),gh=Math.max(8,Math.round(bh*s));
     P.bzRun={stop:false};btn.textContent="■ Detener";bar.hidden=false;const bi=bar.firstElementChild;
@@ -4018,6 +4036,17 @@ function initPlayer(v){
           // ¿cámara fija? el fondo mediano se parece a cada cuadro y dos cuadros seguidos no se corren
           let mov=0;for(const tt of [t0,t0+(tEnd-t0)/2]){await seekTo(tt);const A=lumOf();await seekTo(Math.min(tEnd,tt+0.2));const B=lumOf(),g=gshift(B,A,off.width,off.height,null);if(Math.abs(g.gx)+Math.abs(g.gy)>0&&g.r<0.9*g.r0)mov++}
           if(md<7&&!mov)bg=med}}
+      // con guía: dónde debería estar el nadador en cada cuadro. Los toques se pasan a "coordenadas de piscina"
+      // descontando lo que se movió la cámara, se interpola entre toques y se vuelve a la pantalla.
+      let pred=null;
+      if(guia&&!P.bzRun.stop){const S=[[0,0]];
+        if(!bg){msg.textContent="Midiendo cómo se mueve la cámara…";let pv=null;
+          for(let i=0;i<=N&&!P.bzRun.stop;i++){await seekTo(t0+i*h);const L=lumOf();
+            if(pv){const g=gshift(L,pv,off.width,off.height,null),o=S[S.length-1];S.push([o[0]-g.gx,o[1]-g.gy])}pv=L;if(i%6===0){bi.style.width=(i/N*50).toFixed(0)+"%"}}}
+        const Si=t=>{if(bg)return [0,0];const k=Math.max(0,Math.min(S.length-1,Math.round((t-t0)/h)));return S[k]};
+        const G=guia.map(q=>{const o=Si(q.t);return {t:q.t,x:q.x*s-o[0],y:q.y*s-o[1]}});
+        pred=i=>{const t=t0+i*h,o=Si(t);let k=G.findIndex(q=>q.t>=t);if(k<0)k=G.length-1;const a=G[Math.max(0,k-1)],b=G[k],u=b.t>a.t?Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))):0;
+          return [a.x+(b.x-a.x)*u+o[0],a.y+(b.y-a.y)*u+o[1]]}}
       const FG=new Float32Array(1);let fg=FG;
       for(let i=0;i<=N&&!P.bzRun.stop;i++){const t=t0+i*h;await seekTo(t);const {c}=grab(WW),W0=off.width,H0=off.height,img=c.getImageData(0,0,W0,H0).data;
         const L=new Float32Array(W0*H0);for(let j=0;j<L.length;j++)L[j]=lum(img,j*4);
@@ -4028,7 +4057,12 @@ function initPlayer(v){
         else if(prevL)for(let y=0;y<H0;y++){const yy=Math.min(H0-1,Math.max(0,y+gy));for(let x=0;x<W0;x++){const xx=Math.min(W0-1,Math.max(0,x+gx));fg[y*W0+x]=Math.abs(L[y*W0+x]-prevL[yy*W0+xx])}}
         else fg.fill(0);
         // el recuadro va al centro de masa de "lo que no es piscina" cerca de donde se espera al nadador
-        if(i&&(bg||prevL)){const qx=px+vx,RX=Math.max(6,gw*0.3),RY=Math.max(2,Math.min(gh*0.15,8));
+        if(pred){const [ex,ey]=pred(i);let nx=ex,ny=ey;
+          if(i&&(bg||prevL)){const RX=Math.max(5,gw*0.35),RY=Math.max(2,gh*0.3),xa=Math.max(0,Math.round(ex-gw/2-RX)),xb=Math.min(W0-1,Math.round(ex+gw/2+RX)),ya=Math.max(0,Math.round(ey-gh/2-RY)),yb=Math.min(H0-1,Math.round(ey+gh/2+RY));
+            let sw=0,sx=0,sy=0;const cut=bg?12:24;for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const v=fg[y*W0+x]-cut;if(v>0){const w=v*v*v;sw+=w;sx+=w*x;sy+=w*y}}
+            if(sw>0){const cl=(v,m)=>Math.max(-m,Math.min(m,v));nx=ex+cl(0.5*(sx/sw-ex),gw*0.3);ny=ey+cl(0.3*(sy/sw-ey),gh*0.3)}}
+          px=nx;py=ny}
+        else if(i&&(bg||prevL)){const qx=px+vx,RX=Math.max(6,gw*0.3),RY=Math.max(2,Math.min(gh*0.15,8));
           const xa=Math.max(0,Math.round(qx-gw/2-RX)),xb=Math.min(W0-1,Math.round(qx+gw/2+RX)),ya=Math.max(0,Math.round(py-gh/2-RY)),yb=Math.min(H0-1,Math.round(py+gh/2+RY));
           let sw=0,sx=0,sy=0;const cut=bg?12:24;for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const v=fg[y*W0+x]-cut;if(v>0){const w=v*v*v;sw+=w;sx+=w*x;sy+=w*y}}
           let nx=qx,ny=py;if(sw>0){const cx=sx/sw,cy=sy/sw,gk=bg?0.5:0.15;nx=qx+gk*(cx-qx);ny=py+0.25*(cy-py)}
@@ -4045,7 +4079,7 @@ function initPlayer(v){
         prevL=L;
         wh.push(nn?fo/nn:0);mv.push(nn?d/nn:0);pos.push({t:+t.toFixed(3),x:Math.round(px/s),y:Math.round(py/s),w:Math.round(bw),h:Math.round(bh)});
         P.boxLive={x:px/s,y:py/s,w:bw,h:bh};
-        if(i%3===0){bi.style.width=(i/N*100).toFixed(0)+"%";msg.textContent=`Siguiendo al nadador… ${(t-t0).toFixed(1).replace(".",",")} de ${(tEnd-t0).toFixed(1).replace(".",",")} s`;draw()}}
+        if(i%3===0){bi.style.width=((pred&&!bg?50:0)+i/N*(pred&&!bg?50:100)).toFixed(0)+"%";msg.textContent=`Siguiendo al nadador… ${(t-t0).toFixed(1).replace(".",",")} de ${(tEnd-t0).toFixed(1).replace(".",",")} s`;draw()}}
     }catch(e){P.bzRun=null;P.boxLive=null;btn.textContent="🔲 Detectar brazadas solas";bar.hidden=true;msg.innerHTML=`<span class="bad">No pude leer los cuadros de este video. Marca las brazadas a mano con los botones de arriba.</span>`;draw();return}
     const stopped=P.bzRun.stop;P.bzRun=null;P.boxLive=null;btn.textContent="🔲 Detectar brazadas solas";bar.hidden=true;
     if(pos.length<20){msg.textContent="Lo detuviste muy pronto: deja que siga al menos un par de segundos.";draw();return}
@@ -4064,8 +4098,12 @@ function initPlayer(v){
     let dm="";const pa=bzBoxAt(ta),pb=bzBoxAt(tb),da=pa&&rDist([pa.x,pa.y]),db=pb&&rDist([pb.x,pb.y]);
     if(da!=null&&db!=null&&Math.abs(db-da)>1){P.bz.d=+Math.abs(db-da).toFixed(2);P.bz.pos={t0:ta,t1:tb,p0:[pa.x,pa.y],p1:[pb.x,pb.y],d0:+da.toFixed(2),d1:+db.toFixed(2)};const bd=$("#bz-d");if(bd)bd.value=P.bz.d;dm=` y avanzó ${P.bz.d.toFixed(1).replace(".",",")} m`}
     P.dirty=true;await seekTo(ta);bzShow();draw();
-    msg.innerHTML=`<b>Listo: ${times.length} ${sim?"ciclos":"brazadas"}</b> entre ${ta.toFixed(1).replace(".",",")} y ${tb.toFixed(1).replace(".",",")} s${dm} (una cada ~${per.toFixed(2).replace(".",",")} s)${stopped?" hasta donde lo detuviste":""}. Revísalas en la tira de abajo: toca una marca para borrarla y agrega las que falten con los botones.${sim?"":" El lado izquierdo/derecho es supuesto: alterna desde la primera."}${dm?"":" Para la distancia por brazada, marca 2 referencias del carril en Carrera o escribe los metros."}`}
-  if($("#bz-auto"))$("#bz-auto").onclick=()=>{if(P.bzRun){P.bzRun.stop=true;return}if(!vid.paused)vid.pause();if(P.tool!=="box")setTool("box");$("#bz-amsg").textContent="Arrastra un recuadro alrededor del nadador sobre el video.";const st=$("#stage");if(st)st.scrollIntoView({behavior:"smooth",block:"center"})};
+    msg.innerHTML=`<b>Listo: ${times.length} ${sim?"ciclos":"brazadas"}</b>${guia?` (guiado con ${guia.length} puntos)`:""} entre ${ta.toFixed(1).replace(".",",")} y ${tb.toFixed(1).replace(".",",")} s${dm} (una cada ~${per.toFixed(2).replace(".",",")} s)${stopped?" hasta donde lo detuviste":""}. Revísalas en la tira de abajo: toca una marca para borrarla y agrega las que falten con los botones.${sim?"":" El lado izquierdo/derecho es supuesto: alterna desde la primera."}${dm?"":" Para la distancia por brazada, marca 2 referencias del carril en Carrera o escribe los metros."}`}
+  if($("#bz-guia"))$("#bz-guia").onclick=()=>{if(P.bzRun)return;if(P.bzG){bzGuiaFin(true);$("#bz-amsg").textContent="Guía cancelada.";draw();return}
+    if(!vid.paused)vid.pause();P.bzG={pts:[],sz:null};if(P.tool==="box")setTool("box");setTool("box");
+    $("#bz-amsg").textContent="Pausa donde ya nada (después del subacuático) y arrastra un recuadro alrededor del nadador. Después tócalo cada vez que el video avance 1,5 s. Vuelve a pulsar 👆 para cancelar.";const st=$("#stage");if(st)st.scrollIntoView({behavior:"smooth",block:"center"})};
+  if($("#bz-gok"))$("#bz-gok").onclick=()=>bzGuiaFin(false);
+  if($("#bz-auto"))$("#bz-auto").onclick=()=>{if(P.bzRun){P.bzRun.stop=true;return}if(P.bzG)bzGuiaFin(true);if(!vid.paused)vid.pause();if(P.tool!=="box")setTool("box");$("#bz-amsg").textContent="Arrastra un recuadro alrededor del nadador sobre el video.";const st=$("#stage");if(st)st.scrollIntoView({behavior:"smooth",block:"center"})};
   // auto-seguimiento por coincidencia de plantilla
   $("#auto").onclick=async()=>{
     const b=$("#auto");
