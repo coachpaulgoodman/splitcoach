@@ -52,7 +52,7 @@ document.getElementById("sp-go").onclick=go;document.addEventListener("keydown",
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Barlow+Condensed:wght@700;800&display=swap">
 <style>
 /* Layout: app de entrenador en una columna; cabecera fija con logo y pestañas. Tema: pizarra oscura + turquesa (por defecto) o versión clara con el botón ☀ */
 :root{
@@ -3357,7 +3357,8 @@ R.video={html(){
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
       <label>Formato<select id="ex-f" style="width:auto"><option value="v">Vertical 9:16 (Instagram, WhatsApp)</option><option value="h">Igual al video</option></select></label>
       <label>Tramo<select id="ex-r" style="width:auto"><option value="race">Solo la carrera</option><option value="all">Todo el video</option><option value="cut">✂ Elegir tramo</option></select></label>
-      <button class="btn" id="ex-go">🎬 Exportar</button></div>
+      <button class="btn" id="ex-go">🎬 Exportar</button><button class="btn ghost" id="ex-pvb" type="button">👁 Vista previa</button></div>
+    <canvas id="ex-pv" hidden style="display:block;width:min(100%,270px);margin-top:10px;border-radius:12px;background:#0A1520"></canvas>
     <div id="ex-cut" hidden style="margin-top:8px"><div class="trim"><div class="trim-bar"><div class="trim-sel" id="ex-tsel"></div></div><input type="range" id="ex-ra" min="0" max="1" step="0.1" value="0" aria-label="Inicio del tramo"><input type="range" id="ex-rb" min="0" max="1" step="0.1" value="1" aria-label="Fin del tramo"></div>
       <div class="small" id="ex-ct" style="margin-top:4px"></div>
       <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn ghost sm" id="ex-ci">✂ Inicio aquí</button><button class="btn ghost sm" id="ex-cf">✂ Fin aquí</button><button class="btn ghost sm" id="ex-tp">▶ Ver tramo</button></div></div>
@@ -3512,19 +3513,89 @@ function initPlayer(v){
         if(D.obj&&D.obj[i]!=null){const gh=r.acc-D.obj.slice(0,i+1).reduce((a,b)=>a+b,0);g.fillStyle=gh>0?"#FF8A80":"#7CFC9A";g.font=`600 ${10*k}px "JetBrains Mono",monospace`;g.fillText((gh>0?"+":"−")+dec(Math.abs(gh)),cx,y+h+29*k)}
         if(r.uwM!=null){g.fillStyle="#F2C14E";g.font=`600 ${10*k}px "Figtree",sans-serif`;g.fillText(dec(r.uwM,1)+" m",cx,y+h+(D.obj?43:29)*k)}}
       cx+=sw+gap});return h+48*k}
+  /* ---- video vertical "análisis de carrera": tarjetas (velocidad, distancia, amplitud, frecuencia, subacuático),
+     gráfico de velocidad por tramo y frase de resumen. Todo sale de las marcas de la carrera y de la brazada:
+     la velocidad es el promedio real de cada fase (subacuático / nado), no una curva inventada. ---- */
+  function rcModel(D){const L=D.L,ph=[];
+    D.bnd.forEach(([a,b],i)=>{const r=D.rows[i]||{},d0=i*L;
+      if(r.boT!=null&&r.uwM!=null&&r.boT>a&&r.boT<b&&r.uwM>0&&r.uwM<L){ph.push({t0:a,t1:r.boT,d0,d1:d0+r.uwM,v:r.uwM/(r.boT-a),k:i?"uw":"sal",i});ph.push({t0:r.boT,t1:b,d0:d0+r.uwM,d1:d0+L,v:(L-r.uwM)/(b-r.boT),k:"nado",i})}
+      else ph.push({t0:a,t1:b,d0,d1:d0+L,v:L/(b-a),k:"nado",i})});
+    return {ph,tot:Math.max(D.nTot||0,D.bnd.length)*L}}
+  function rcVivo(D,M,ct){const R=D.R,ph=M.ph,last=ph[ph.length-1],o={fase:"PARTIDA",d:null,v:null,p:null};
+    if(R.t0==null||!ph.length)return o;if(ct<R.t0){o.d=0;return o}
+    const p=ph.find(q=>ct>=q.t0&&ct<=q.t1);
+    if(!p){if(ct>last.t1){o.fin=!D.nTot||D.bnd.length>=D.nTot;o.fase=o.fin?"LLEGADA":"NADO";if(o.fin){o.d=last.d1;o.v=last.d1/(last.t1-R.t0);o.media=true}}return o}
+    o.p=p;o.v=p.v;o.d=p.d0+(p.d1-p.d0)*(ct-p.t0)/(p.t1-p.t0);
+    o.fase=p.k==="sal"?"SALIDA":p.k==="uw"?"SUBACUÁTICO":(p.t1-ct<0.8&&!(D.nTot&&p.i>=D.nTot-1))?"VIRAJE":(p.i===0&&ct-R.t0<1.2)?"SALIDA":"NADO";return o}
+  function rcFrec(D,ct){const c=D.c;if(!c)return null;const q=c.cyc.filter(x=>!x.out&&x.t<=ct&&x.t>ct-6).slice(-4);
+    if(q.length)return 60/(q.reduce((a,x)=>a+x.dur,0)/q.length);const r=D.rows.filter(x=>x.ct&&D.bnd[x.i]&&D.bnd[x.i][1]<=ct).pop();return r?60/r.ct:null}
+  function rcResumen(D,M){const nd=M.ph.filter(p=>p.k==="nado"),dd=nd.reduce((a,p)=>a+p.d1-p.d0,0),tt=nd.reduce((a,p)=>a+p.t1-p.t0,0),v=tt>0?dd/tt:null;
+    let f=null;if(D.c){const q=D.c.cyc.filter(x=>!x.out);if(q.length)f=60/(q.reduce((a,x)=>a+x.dur,0)/q.length)}
+    return {v,f,dpc:v&&f?v*60/f:null}}
+  function expVert(g,Wd,Ht){const ct=vid.currentTime,R=P.race,S2=rcState(ct),vw=W(),vh=H(),k=Wd/720,D=S2?S2.D:rcData(),vidOk=D.src==="video"&&D.bnd.length,
+      M=vidOk?rcModel(D):{ph:[],tot:0},V=vidOk?rcVivo(D,M,ct):{fase:R.t0!=null&&ct>=R.t0?"NADO":"PARTIDA"},
+      CN='"Barlow Condensed","Figtree",sans-serif',BD='"Figtree",sans-serif',dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),
+      AC="#38C6D4",GO="#F2C14E",MU="#8FA6B6",LS=v=>{if("letterSpacing" in g)g.letterSpacing=v};
+    const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
+    const card=(x,y,w,h)=>{rr(x,y,w,h,16*k);g.fillStyle="#112131";g.fill();g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=1.5*k;g.stroke()};
+    const lab=(t,x,y,col=MU,sz=15)=>{g.font=`700 ${sz*k}px ${BD}`;LS(`${1.6*k}px`);g.fillStyle=col;g.fillText(t,x,y);LS("0px")};
+    const big=(val,unit,x,y,sz)=>{g.font=`800 ${sz*k}px ${CN}`;g.fillStyle="#fff";g.fillText(val,x,y);const w=g.measureText(val).width;if(unit){g.font=`600 ${sz*0.28*k}px ${BD}`;g.fillStyle=MU;g.fillText(unit,x+w+8*k,y)}};
+    const clk=x=>x==null?"—":x<60?dec(x)+" s":fmtRc(x).replace(".",",");
+    g.fillStyle="#0A1520";g.fillRect(0,0,Wd,Ht);g.textAlign="left";
+    // cabecera
+    lab(`ANÁLISIS DE CARRERA · PISCINA ${D.L} M`,24*k,56*k,AC);
+    g.textAlign="right";lab("CRONO",Wd-24*k,56*k);g.font=`800 ${64*k}px ${CN}`;g.fillStyle="#fff";g.fillText(S2?clk(S2.clock):"0,00 s",Wd-24*k,122*k);
+    const cw0=g.measureText(S2?clk(S2.clock):"0,00 s").width;g.textAlign="left";
+    let tit=(P.expTit||"Carrera").toUpperCase();g.font=`800 ${52*k}px ${CN}`;const maxT=Wd-48*k-cw0-24*k;while(g.measureText(tit).width>maxT&&tit.length>4)tit=tit.slice(0,-2)+"…";
+    g.fillStyle="#fff";g.fillText(tit,24*k,120*k);
+    if(P.nomFull){g.font=`700 ${21*k}px ${BD}`;g.fillStyle=GO;g.fillText(P.nomFull.toUpperCase(),24*k,152*k)}
+    // video en tarjeta (recorte tipo "cover", centrado en el nadador si está seguido)
+    const vx=24*k,vy=172*k,vwC=Wd-48*k,vhC=388*k,A=vwC/vhC;let sx=0,sy=0,sw=vw,sh=vh;
+    if(vw/vh>A){sw=vh*A;let cx=S2&&S2.tag?S2.tag.p[0]:vw/2;P.expCx=P.expCx==null?cx:P.expCx+(cx-P.expCx)*0.12;sx=Math.max(0,Math.min(vw-sw,P.expCx-sw/2))}else{sh=vw/A;sy=(vh-sh)/2}
+    g.save();rr(vx,vy,vwC,vhC,18*k);g.clip();if(vw&&vh){g.drawImage(vid,sx,sy,sw,sh,vx,vy,vwC,vhC);const fx=cv.width/vw,fy=cv.height/vh;g.drawImage(cv,sx*fx,sy*fy,sw*fx,sh*fy,vx,vy,vwC,vhC)}g.restore();
+    g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=1.5*k;rr(vx,vy,vwC,vhC,18*k);g.stroke();
+    const pill=(t,x,y,dot,bg="rgba(8,18,28,.78)")=>{g.font=`700 ${17*k}px ${BD}`;const w=g.measureText(t).width+(dot?40:24)*k,h=34*k;rr(x,y,w,h,h/2);g.fillStyle=bg;g.fill();if(dot){g.fillStyle=dot;g.beginPath();g.arc(x+19*k,y+h/2,6*k,0,7);g.fill()}g.fillStyle="#fff";g.fillText(t,x+(dot?32:12)*k,y+23*k);return h};
+    const fc={PARTIDA:"#9AA8B3",SALIDA:GO,"SUBACUÁTICO":"#4FC3F7",NADO:AC,VIRAJE:"#FF9F5A",LLEGADA:"#7CFC9A"}[V.fase]||AC;
+    pill(V.fase,vx+14*k,vy+14*k,fc);
+    if(vidOk&&V.p&&V.p.k==="nado"){const r=D.rows[V.p.i];if(r&&r.boT!=null&&ct-r.boT<2.5)pill(`breakout · ${dec(r.uwM,1)} m`,vx+14*k,vy+56*k,null,"rgba(56,198,212,.85)")}
+    // tarjetas
+    const gap=12*k,y1=578*k,h1=128*k,w1=(Wd-48*k-gap)/2;
+    card(24*k,y1,w1,h1);lab(V.media?"VELOCIDAD MEDIA":"VELOCIDAD",42*k,y1+34*k);big(dec(V.v),"m/s",42*k,y1+106*k,74);
+    const x2=24*k+w1+gap;card(x2,y1,w1,h1);lab("DISTANCIA",x2+18*k,y1+34*k);big(V.d==null?"—":dec(V.d,1),"m",x2+18*k,y1+106*k,74);
+    if(M.tot&&V.d!=null){const bx=x2+18*k,bw=w1-36*k,by=y1+h1-16*k;rr(bx,by,bw,6*k,3*k);g.fillStyle="rgba(255,255,255,.12)";g.fill();rr(bx,by,Math.max(6*k,bw*Math.min(1,V.d/M.tot)),6*k,3*k);g.fillStyle=AC;g.fill()}
+    const fr=vidOk?rcFrec(D,ct):null,nadoV=V.p&&V.p.k==="nado"?V.p.v:(M.ph.filter(p=>p.k==="nado"&&p.t1<=ct).pop()||{}).v,amp=fr&&nadoV?nadoV*60/fr:null;
+    let uw=null;if(vidOk){for(let i=Math.min(V.p?V.p.i:D.rows.length-1,D.rows.length-1);i>=0;i--){const r=D.rows[i];if(r&&r.boT!=null&&r.uwM!=null&&ct>=r.boT){uw=r;break}}}
+    const C=[];if(D.c)C.push(["AMPLITUD",amp==null?"—":dec(amp),"m/ciclo"],["FRECUENCIA",fr==null?"—":String(Math.round(fr)),"ciclos/min"]);
+    if(uw||(R.bos||[]).length||R.bo)C.push(["SUBACUÁTICO",uw?dec(uw.uwM,1):"—","m",uw?`${dec(uw.uwT,1)} s bajo el agua`:""]);
+    const y2=y1+h1+gap,h2=112*k;if(C.length){const w2=(Wd-48*k-gap*(C.length-1))/C.length;C.forEach((c,j)=>{const x=24*k+j*(w2+gap);card(x,y2,w2,h2);lab(c[0],x+16*k,y2+30*k,MU,13);big(c[1],"",x+16*k,y2+88*k,56);
+      g.font=`600 ${14*k}px ${BD}`;g.fillStyle=MU;g.textAlign="right";g.fillText(c[3]||c[2],x+w2-14*k,y2+h2-14*k);g.textAlign="left"})}
+    // gráfico de velocidad por tramo
+    const yc=(C.length?y2+h2:y1+h1)+gap,hc=(C.length?262:300)*k,xc=24*k,wc=Wd-48*k;card(xc,yc,wc,hc);lab("VELOCIDAD (M/S) · POR TRAMO",xc+18*k,yc+30*k,MU,13);
+    if(vidOk&&M.tot){const px=xc+44*k,pw=wc-62*k,py=yc+74*k,pH=hc-108*k,vmax=Math.max(1,Math.ceil(Math.max(...M.ph.map(p=>p.v))*1.1*2)/2),yst=vmax<=2?0.5:1,X=d=>px+pw*d/M.tot,Y=v=>py+pH-pH*v/vmax;
+      g.font=`600 ${12*k}px ${BD}`;g.fillStyle=MU;g.strokeStyle="rgba(255,255,255,.07)";g.lineWidth=1*k;
+      for(let v=0;v<=vmax+1e-6;v+=yst){const y=Y(v);g.beginPath();g.moveTo(px,y);g.lineTo(px+pw,y);g.stroke();g.textAlign="right";g.fillText(dec(v,1),px-8*k,y+4*k)}
+      const st=M.tot<=50?5:M.tot<=100?10:M.tot<=200?25:M.tot<=400?50:100;g.textAlign="center";for(let d=0;d<=M.tot;d+=st){g.fillText(String(d),X(d),py+pH+18*k);g.beginPath();g.moveTo(X(d),py);g.lineTo(X(d),py+pH);g.stroke()}g.textAlign="left";
+      const cur=V.d==null?0:V.d,path=(upto)=>{g.beginPath();let first=true;M.ph.forEach(p=>{if(p.d0>upto)return;const e=Math.min(p.d1,upto);if(first){g.moveTo(X(p.d0),Y(p.v));first=false}else g.lineTo(X(p.d0),Y(p.v));g.lineTo(X(e),Y(p.v))})};
+      g.setLineDash([5*k,6*k]);g.strokeStyle="rgba(255,255,255,.18)";g.lineWidth=2*k;path(M.tot);g.stroke();g.setLineDash([]);
+      if(cur>0){path(cur);g.lineTo(X(cur),py+pH);g.lineTo(X(0),py+pH);g.closePath();const gr=g.createLinearGradient(0,py,0,py+pH);gr.addColorStop(0,"rgba(56,198,212,.45)");gr.addColorStop(1,"rgba(56,198,212,.02)");g.fillStyle=gr;g.fill();
+        path(cur);g.strokeStyle=AC;g.lineWidth=3*k;g.stroke();const pv=V.v!=null&&V.p?V.p.v:(M.ph.filter(p=>p.d0<cur).pop()||{}).v;if(pv){g.fillStyle="#fff";g.beginPath();g.arc(X(cur),Y(pv),6*k,0,7);g.fill()}}
+      // tiempos de paso (breakout y paredes) arriba del gráfico
+      const marks=[];M.ph.forEach(p=>{if(p.k!=="nado"||p.d0%D.L)marks.push([p.d0,p.t0])});M.ph.forEach(p=>{if(p.d1%D.L===0)marks.push([p.d1,p.t1])});
+      let lx=-1e9;const ms=marks.filter(m=>m[1]>R.t0&&m[1]<=ct+1e-3).sort((a,b)=>a[0]-b[0]);ms.forEach((m,j)=>{const x0=X(m[0]);if(x0-lx<54*k&&j<ms.length-1)return;lx=x0;const t=dec(m[1]-R.t0),hl=j===ms.length-1;
+        g.font=`700 ${14*k}px ${BD}`;const w=g.measureText(t).width+14*k;const x=Math.min(Math.max(x0,xc+8*k+w/2),xc+wc-8*k-w/2);if(hl){rr(x-w/2,yc+40*k,w,22*k,6*k);g.fillStyle="rgba(56,198,212,.9)";g.fill()}g.fillStyle=hl?"#06141d":AC;g.textAlign="center";g.fillText(t,x,yc+56*k);g.textAlign="left"})}
+    else{g.font=`600 ${17*k}px ${BD}`;g.fillStyle=MU;g.fillText("Marca la partida y las paredes en «Carrera» para ver el gráfico.",xc+18*k,yc+110*k)}
+    // frase de resumen
+    const yb=yc+hc+gap,hb=60*k,Sm=vidOk?rcResumen(D,M):{};let fr2="";
+    if(V.fin&&S2&&S2.tot){fr2=`Tiempo final ${clk(S2.tot)}`;if(D.meta)fr2+=` · meta ${clk(D.meta)} (${S2.tot-D.meta>0?"+":"−"}${dec(Math.abs(S2.tot-D.meta))})`}
+    else if(Sm.v){fr2="Nado: ≈ "+[dec(Sm.v,1)+" m/s",Sm.f?Math.round(Sm.f)+" ciclos/min":"",Sm.dpc?dec(Sm.dpc,1)+" m/ciclo":""].filter(Boolean).join(" · ")}
+    if(fr2&&yb+hb<Ht-50*k){rr(24*k,yb,Wd-48*k,hb,14*k);g.fillStyle="#1D6F86";g.fill();g.fillStyle="#fff";g.beginPath();g.arc(50*k,yb+hb/2,11*k,0,7);g.fill();g.fillStyle="#1D6F86";g.font=`800 ${15*k}px ${BD}`;g.textAlign="center";g.fillText("i",50*k,yb+hb/2+5*k);g.textAlign="left";
+      g.fillStyle="#fff";g.font=`700 ${20*k}px ${BD}`;g.fillText(fr2,72*k,yb+hb/2+7*k)}
+    g.fillStyle="rgba(255,255,255,.45)";g.font=`700 ${16*k}px ${BD}`;g.textAlign="right";g.fillText("SplitCoach",Wd-24*k,Ht-24*k);g.textAlign="left"}
   function expFrame(g,Wd,Ht,mode){const ct=vid.currentTime,R=P.race,S2=rcState(ct),vw=W(),vh=H();
     if(mode==="h"){g.drawImage(vid,0,0,Wd,Ht);g.drawImage(cv,0,0,Wd,Ht);const k=Wd/720;if(S2&&S2.D.src==="video"){g.fillStyle="rgba(8,20,32,.6)";g.fillRect(0,Ht-70*k,Wd,70*k);barDraw(g,14*k,Ht-56*k,Wd-28*k,ct,k)}return}
-    const k=Wd/720;g.fillStyle="#0B1A28";g.fillRect(0,0,Wd,Ht);g.textAlign="center";
-    g.fillStyle="rgba(255,255,255,.7)";g.font=`700 ${20*k}px "Figtree",sans-serif`;g.fillText(P.expTit.toUpperCase(),Wd/2,60*k);
-    g.fillStyle="#fff";g.font=`700 ${104*k}px "JetBrains Mono",monospace`;g.fillText(S2?fmtRc(S2.clock):"0.00",Wd/2,170*k);
-    const mt=S2&&S2.D.meta;if(mt){g.fillStyle="rgba(255,255,255,.6)";g.font=`600 ${18*k}px "Figtree",sans-serif`;g.fillText("META "+fmtRc(mt),Wd/2,204*k)}g.textAlign="left";
-    let y=236*k;if(S2&&S2.D.src==="video"){if(P.nomFull){g.fillStyle="#F2C14E";g.beginPath();g.arc(30*k,y+12*k,7*k,0,7);g.fill();g.fillStyle="#fff";g.font=`800 ${26*k}px "Figtree",sans-serif`;g.fillText(P.nomFull.toUpperCase(),46*k,y+21*k);y+=40*k}
-      const pn=hudPanel(g,20*k,y,22,222,S2,k);y+=pn.h+24*k}
-    const bk=1.5*k,hasBar=!!(S2&&S2.D.src==="video"&&S2.D.bnd.length),barH=hasBar?(15+14+48)*bk+30*k:0,foot=60*k,avail=Ht-y-barH-foot,sc=Math.min(Wd/vw,avail/vh),dw=vw*sc,dh=vh*sc,dx=(Wd-dw)/2,dy=y+Math.max(0,(avail-dh)/2);
-    g.drawImage(vid,dx,dy,dw,dh);g.drawImage(cv,dx,dy,dw,dh);
-    if(hasBar)barDraw(g,20*k,dy+dh+30*k+15*bk,Wd-40*k,ct,bk);
-    g.fillStyle="rgba(255,255,255,.45)";g.font=`700 ${16*k}px "Figtree",sans-serif`;g.textAlign="right";g.fillText("SplitCoach",Wd-20*k,Ht-20*k);g.textAlign="left"}
+    expVert(g,Wd,Ht)}
   async function exportar(){const st=$("#ex-st"),btn=$("#ex-go"),mode=$("#ex-f").value,R=P.race;
+    try{await Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('700 20px "Figtree"')])}catch(_){}P.expCx=null;
     const oc=document.createElement("canvas");if(!window.MediaRecorder||!oc.captureStream){st.innerHTML=`<span class="bad">Este navegador no puede grabar video. Prueba con Chrome o Safari actualizados.</span>`;return}
     if(!vid.duration){st.innerHTML=`<span class="bad">El video todavía no carga.</span>`;return}
     let from=0,to=vid.duration;if($("#ex-r").value==="cut"&&P.exCut){from=P.exCut[0];to=P.exCut[1]}else if($("#ex-r").value==="race"&&R.t0!=null){from=Math.max(0,R.t0-1);const w=(R.walls||[]).slice().sort((a,b)=>a-b);if(w.length)to=Math.min(vid.duration,w[w.length-1]+2.5)}
@@ -3696,6 +3767,12 @@ function initPlayer(v){
   $("#rc-par").onchange=e=>{P.race.par=e.target.checked;P.dirty=true;rcSplits()};
   $("#rc-dist").onchange=e=>{P.race.dist=+e.target.value||null;P.dirty=true;rcSplits();draw()};
   $("#ex-go").onclick=()=>exportar();
+  // vista previa del cuadro actual (sin grabar): se actualiza al mover el video mientras está abierta
+  const exPrev=async()=>{const c=$("#ex-pv");if(!c||c.hidden)return;try{await document.fonts.load('800 40px "Barlow Condensed"')}catch(_){}const mode=$("#ex-f").value;
+    if(mode==="v"){c.width=720;c.height=1280}else{const w0=Math.min(1280,W());c.width=Math.round(w0/2)*2;c.height=Math.round(w0*H()/W()/2)*2}
+    const v=S.vid.find(x=>x.id===S.param)||{},n=nadById(v.nadadorId);P.nomFull=n?n.nombre:"";P.expTit=v.prueba||"SplitCoach";draw(true);expFrame(c.getContext("2d"),c.width,c.height,mode);draw()};
+  $("#ex-pvb").onclick=()=>{const c=$("#ex-pv");c.hidden=!c.hidden;$("#ex-pvb").textContent=c.hidden?"👁 Vista previa":"Ocultar vista previa";P.expCx=null;exPrev()};
+  vid.addEventListener("seeked",exPrev);$("#ex-f").addEventListener("change",exPrev);
   // tijera al exportar: elige un pedazo sin cambiar el video guardado
   const exMs=x=>{x=Math.max(0,x);const m=Math.floor(x/60),r=x-m*60;return m+":"+(r<10?"0":"")+r.toFixed(1)};
   const exCutTxt=()=>{const D=vid.duration||0;if(!D||!P.exCut)return;const [a,b]=P.exCut,ra=$("#ex-ra"),rb=$("#ex-rb");ra.max=rb.max=D.toFixed(1);ra.value=a;rb.value=b;
