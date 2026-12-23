@@ -3620,63 +3620,102 @@ function initPlayer(v){
     return {v,f,dpc:v&&f?v*60/f:null}}
   function expVert(g,Wd,Ht){const ct=vid.currentTime,R=P.race,S2=rcState(ct),vw=W(),vh=H(),k=Wd/720,D=S2?S2.D:rcData(),vidOk=D.src==="video"&&D.bnd.length,
       M=vidOk?rcModel(D):{ph:[],tot:0},V=vidOk?rcVivo(D,M,ct):{fase:R.t0!=null&&ct>=R.t0?"NADO":"PARTIDA"},
-      CN='"Barlow Condensed","Figtree",sans-serif',BD='"Figtree",sans-serif',dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),
-      AC="#38C6D4",GO="#F2C14E",MU="#8FA6B6",LS=v=>{if("letterSpacing" in g)g.letterSpacing=v};
+      CN='"Barlow Condensed","Figtree",sans-serif',BD='"Figtree",sans-serif',MO='"JetBrains Mono",monospace',dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),
+      AC="#38C6D4",AC2="#1F8E9B",GO="#F2C14E",MU="#8FA6B6",HI="#17606F",LS=v=>{if("letterSpacing" in g)g.letterSpacing=v};
     const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
-    const card=(x,y,w,h)=>{rr(x,y,w,h,16*k);g.fillStyle="#112131";g.fill();g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=1.5*k;g.stroke()};
-    const lab=(t,x,y,col=MU,sz=15)=>{g.font=`700 ${sz*k}px ${BD}`;LS(`${1.6*k}px`);g.fillStyle=col;g.fillText(t,x,y);LS("0px")};
-    const big=(val,unit,x,y,sz)=>{g.font=`800 ${sz*k}px ${CN}`;g.fillStyle="#fff";g.fillText(val,x,y);const w=g.measureText(val).width;if(unit){g.font=`600 ${sz*0.28*k}px ${BD}`;g.fillStyle=MU;g.fillText(unit,x+w+8*k,y)}};
+    const card=(x,y,w,h,f="#112131")=>{rr(x,y,w,h,16*k);g.fillStyle=f;g.fill();g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=1.5*k;g.stroke()};
+    const lab=(t,x,y,col=MU,sz=14)=>{g.font=`700 ${sz*k}px ${BD}`;LS(`${1.4*k}px`);g.fillStyle=col;g.fillText(t,x,y);LS("0px")};
     const clk=x=>x==null?"—":x<60?dec(x)+" s":fmtRc(x).replace(".",",");
+    const L=D.L,tot=M.tot||(D.nTot?D.nTot*L:0)||L*2,cur=V.d==null?0:V.d;
+    const dAt=t=>{if(!M.ph.length||R.t0==null||t<=R.t0)return 0;const p=M.ph.find(q=>t>=q.t0&&t<=q.t1);if(p)return p.d0+(p.d1-p.d0)*(t-p.t0)/(p.t1-p.t0);const l=M.ph[M.ph.length-1];return t>l.t1?l.d1:0};
     g.fillStyle="#0A1520";g.fillRect(0,0,Wd,Ht);g.textAlign="left";
-    // cabecera
-    lab(`ANÁLISIS DE CARRERA · PISCINA ${D.L} M`,24*k,56*k,AC);
-    g.textAlign="right";lab("CRONO",Wd-24*k,56*k);g.font=`800 ${64*k}px ${CN}`;g.fillStyle="#fff";g.fillText(S2?clk(S2.clock):"0,00 s",Wd-24*k,122*k);
-    const cw0=g.measureText(S2?clk(S2.clock):"0,00 s").width;g.textAlign="left";
-    let tit=(P.expTit||"Carrera").toUpperCase();g.font=`800 ${52*k}px ${CN}`;const maxT=Wd-48*k-cw0-24*k;while(g.measureText(tit).width>maxT&&tit.length>4)tit=tit.slice(0,-2)+"…";
-    g.fillStyle="#fff";g.fillText(tit,24*k,120*k);
-    if(P.nomFull){g.font=`700 ${21*k}px ${BD}`;g.fillStyle=GO;g.fillText(P.nomFull.toUpperCase(),24*k,152*k)}
-    // video en tarjeta (recorte tipo "cover", centrado en el nadador si está seguido)
-    const vx=24*k,vy=172*k,vwC=Wd-48*k,vhC=388*k,A=vwC/vhC;let sx=0,sy=0,sw=vw,sh=vh;
+    // ---- cabecera: crono grande a la izquierda, prueba y distancia a la derecha
+    lab("ANÁLISIS DE CARRERA",24*k,44*k,AC);
+    const cl=S2?S2.clock:0,cv1=cl<60?dec(cl):fmtRc(cl).replace(".",",");g.font=`800 ${92*k}px ${CN}`;g.fillStyle="#fff";g.fillText(cv1,22*k,128*k);
+    if(cl<60){const w=g.measureText(cv1).width;g.font=`700 ${30*k}px ${BD}`;g.fillStyle=MU;g.fillText("s",30*k+w,128*k)}
+    g.textAlign="right";let tit=(P.expTit||"Carrera").toUpperCase();lab(tit,Wd-24*k,44*k,AC);
+    const dU=` / ${tot} m`;g.font=`600 ${24*k}px ${BD}`;const wu=g.measureText(dU).width;g.fillStyle=MU;g.fillText(dU,Wd-24*k,118*k);
+    g.font=`800 ${58*k}px ${CN}`;g.fillStyle="#fff";g.fillText(dec(cur,1),Wd-24*k-wu-4*k,118*k);
+    if(D.meta){const fin=V.fin&&S2&&S2.tot;let t=`META ${clk(D.meta)}`;g.font=`700 ${16*k}px ${BD}`;
+      if(fin){const df=S2.tot-D.meta,s=`  ${df>0?"+":"−"}${dec(Math.abs(df))}`;g.fillStyle=df>0?"#FF8A80":"#7CFC9A";g.fillText(s,Wd-24*k,152*k);t+="";g.fillStyle=MU;g.fillText(t,Wd-24*k-g.measureText(s).width,152*k)}
+      else{g.fillStyle=MU;g.fillText(t,Wd-24*k,152*k)}}
+    g.textAlign="left";if(P.nomFull){g.font=`700 ${19*k}px ${BD}`;g.fillStyle=GO;g.fillText(P.nomFull.toUpperCase(),24*k,154*k)}
+    // ---- barra de avance a lo largo de la carrera
+    const yP=170*k,hP=68*k;card(24*k,yP,Wd-48*k,hP);
+    const lap=V.p?V.p.i+1:vidOk&&ct>=R.t0?Math.min(D.bnd.length,Math.max(1,Math.ceil(cur/L))):1;
+    lab("LARGO",40*k,yP+26*k,MU,11);g.font=`800 ${34*k}px ${CN}`;g.fillStyle=AC;g.fillText(String(lap),40*k,yP+58*k);
+    {const bx=110*k,bw=Wd-24*k-bx-20*k,by=yP+18*k,bh=16*k,X=d=>bx+bw*d/tot;rr(bx,by,bw,bh,5*k);g.fillStyle="rgba(255,255,255,.08)";g.fill();
+      g.save();rr(bx,by,bw,bh,5*k);g.clip();if(cur>0){const gr=g.createLinearGradient(bx,0,X(cur),0);gr.addColorStop(0,AC2);gr.addColorStop(1,AC);g.fillStyle=gr;g.fillRect(bx,by,X(cur)-bx,bh)}
+        M.ph.forEach(p=>{if(p.k==="nado"||p.d0>=cur)return;g.fillStyle="rgba(242,193,78,.85)";g.fillRect(X(p.d0),by,X(Math.min(cur,p.d1))-X(p.d0),bh)});g.restore();
+      const st=tot<=50?5:tot<=100?10:tot<=200?25:50;g.font=`600 ${11*k}px ${BD}`;g.textAlign="center";
+      for(let d=0;d<=tot+1e-6;d+=st){const x=X(d),wall=d%L===0;g.fillStyle=wall?"rgba(255,255,255,.35)":"rgba(255,255,255,.12)";g.fillRect(x-(wall?1:.5)*k,by-3*k,(wall?2:1)*k,bh+6*k);g.fillStyle=wall?"#fff":MU;g.fillText(d+(d===tot?" m":""),Math.min(Math.max(x,bx+8*k),bx+bw-10*k),by+bh+18*k)}g.textAlign="left"}
+    // ---- video (recorte tipo "cover", centrado en el nadador si está seguido)
+    const vx=24*k,vy=248*k,vwC=Wd-48*k,vhC=330*k,A=vwC/vhC;let sx=0,sy=0,sw=vw,sh=vh;
     if(vw/vh>A){sw=vh*A;let cx=S2&&S2.tag?S2.tag.p[0]:vw/2;P.expCx=P.expCx==null?cx:P.expCx+(cx-P.expCx)*0.12;sx=Math.max(0,Math.min(vw-sw,P.expCx-sw/2))}else{sh=vw/A;sy=(vh-sh)/2}
     g.save();rr(vx,vy,vwC,vhC,18*k);g.clip();if(vw&&vh){g.drawImage(vid,sx,sy,sw,sh,vx,vy,vwC,vhC);const fx=cv.width/vw,fy=cv.height/vh;g.drawImage(cv,sx*fx,sy*fy,sw*fx,sh*fy,vx,vy,vwC,vhC)}g.restore();
     g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=1.5*k;rr(vx,vy,vwC,vhC,18*k);g.stroke();
-    const pill=(t,x,y,dot,bg="rgba(8,18,28,.78)")=>{g.font=`700 ${17*k}px ${BD}`;const w=g.measureText(t).width+(dot?40:24)*k,h=34*k;rr(x,y,w,h,h/2);g.fillStyle=bg;g.fill();if(dot){g.fillStyle=dot;g.beginPath();g.arc(x+19*k,y+h/2,6*k,0,7);g.fill()}g.fillStyle="#fff";g.fillText(t,x+(dot?32:12)*k,y+23*k);return h};
+    const pill=(t,x,y,dot,bg="rgba(8,18,28,.8)")=>{g.font=`700 ${16*k}px ${BD}`;const w=g.measureText(t).width+(dot?38:22)*k,h=32*k;rr(x,y,w,h,h/2);g.fillStyle=bg;g.fill();if(dot){g.fillStyle=dot;g.beginPath();g.arc(x+18*k,y+h/2,6*k,0,7);g.fill()}g.fillStyle="#fff";g.fillText(t,x+(dot?30:11)*k,y+22*k);return w};
     const fc={PARTIDA:"#9AA8B3",SALIDA:GO,"SUBACUÁTICO":"#4FC3F7",NADO:AC,VIRAJE:"#FF9F5A",LLEGADA:"#7CFC9A"}[V.fase]||AC;
-    pill(V.fase,vx+14*k,vy+14*k,fc);
-    if(vidOk&&V.p&&V.p.k==="nado"){const r=D.rows[V.p.i];if(r&&r.boT!=null&&ct-r.boT<2.5)pill(`breakout · ${dec(r.uwM,1)} m`,vx+14*k,vy+56*k,null,"rgba(56,198,212,.85)")}
-    // tarjetas
-    const gap=12*k,y1=578*k,h1=128*k,w1=(Wd-48*k-gap)/2;
-    card(24*k,y1,w1,h1);lab(V.media?"VELOCIDAD MEDIA":"VELOCIDAD",42*k,y1+34*k);big(dec(V.v),"m/s",42*k,y1+106*k,74);
-    const x2=24*k+w1+gap;card(x2,y1,w1,h1);lab("DISTANCIA",x2+18*k,y1+34*k);big(V.d==null?"—":dec(V.d,1),"m",x2+18*k,y1+106*k,74);
-    if(M.tot&&V.d!=null){const bx=x2+18*k,bw=w1-36*k,by=y1+h1-16*k;rr(bx,by,bw,6*k,3*k);g.fillStyle="rgba(255,255,255,.12)";g.fill();rr(bx,by,Math.max(6*k,bw*Math.min(1,V.d/M.tot)),6*k,3*k);g.fillStyle=AC;g.fill()}
-    const fr=vidOk?rcFrec(D,ct):null,nadoV=V.p&&V.p.k==="nado"?V.p.v:(M.ph.filter(p=>p.k==="nado"&&p.t1<=ct).pop()||{}).v,amp=fr&&nadoV?nadoV*60/fr:null;
-    let uw=null;if(vidOk){for(let i=Math.min(V.p?V.p.i:D.rows.length-1,D.rows.length-1);i>=0;i--){const r=D.rows[i];if(r&&r.boT!=null&&r.uwM!=null&&ct>=r.boT){uw=r;break}}}
-    const C=[];if(D.c)C.push(["AMPLITUD",amp==null?"—":dec(amp),"m/ciclo"],["FRECUENCIA",fr==null?"—":String(Math.round(fr)),"ciclos/min"]);
-    if(uw||(R.bos||[]).length||R.bo)C.push(["SUBACUÁTICO",uw?dec(uw.uwM,1):"—","m",uw?`${dec(uw.uwT,1)} s bajo el agua`:""]);
-    const y2=y1+h1+gap,h2=112*k;if(C.length){const w2=(Wd-48*k-gap*(C.length-1))/C.length;C.forEach((c,j)=>{const x=24*k+j*(w2+gap);card(x,y2,w2,h2);lab(c[0],x+16*k,y2+30*k,MU,13);big(c[1],"",x+16*k,y2+88*k,56);
-      g.font=`600 ${14*k}px ${BD}`;g.fillStyle=MU;g.textAlign="right";g.fillText(c[3]||c[2],x+w2-14*k,y2+h2-14*k);g.textAlign="left"})}
-    // gráfico de velocidad por tramo
-    const yc=(C.length?y2+h2:y1+h1)+gap,hc=(C.length?262:300)*k,xc=24*k,wc=Wd-48*k;card(xc,yc,wc,hc);lab("VELOCIDAD (M/S) · POR TRAMO",xc+18*k,yc+30*k,MU,13);
-    if(vidOk&&M.tot){const px=xc+44*k,pw=wc-62*k,py=yc+74*k,pH=hc-108*k,vmax=Math.max(1,Math.ceil(Math.max(...M.ph.map(p=>p.v))*1.1*2)/2),yst=vmax<=2?0.5:1,X=d=>px+pw*d/M.tot,Y=v=>py+pH-pH*v/vmax;
-      g.font=`600 ${12*k}px ${BD}`;g.fillStyle=MU;g.strokeStyle="rgba(255,255,255,.07)";g.lineWidth=1*k;
-      for(let v=0;v<=vmax+1e-6;v+=yst){const y=Y(v);g.beginPath();g.moveTo(px,y);g.lineTo(px+pw,y);g.stroke();g.textAlign="right";g.fillText(dec(v,1),px-8*k,y+4*k)}
-      const st=M.tot<=50?5:M.tot<=100?10:M.tot<=200?25:M.tot<=400?50:100;g.textAlign="center";for(let d=0;d<=M.tot;d+=st){g.fillText(String(d),X(d),py+pH+18*k);g.beginPath();g.moveTo(X(d),py);g.lineTo(X(d),py+pH);g.stroke()}g.textAlign="left";
-      const cur=V.d==null?0:V.d,path=(upto)=>{g.beginPath();let first=true;M.ph.forEach(p=>{if(p.d0>upto)return;const e=Math.min(p.d1,upto);if(first){g.moveTo(X(p.d0),Y(p.v));first=false}else g.lineTo(X(p.d0),Y(p.v));g.lineTo(X(e),Y(p.v))})};
-      g.setLineDash([5*k,6*k]);g.strokeStyle="rgba(255,255,255,.18)";g.lineWidth=2*k;path(M.tot);g.stroke();g.setLineDash([]);
-      if(cur>0){path(cur);g.lineTo(X(cur),py+pH);g.lineTo(X(0),py+pH);g.closePath();const gr=g.createLinearGradient(0,py,0,py+pH);gr.addColorStop(0,"rgba(56,198,212,.45)");gr.addColorStop(1,"rgba(56,198,212,.02)");g.fillStyle=gr;g.fill();
-        path(cur);g.strokeStyle=AC;g.lineWidth=3*k;g.stroke();const pv=V.v!=null&&V.p?V.p.v:(M.ph.filter(p=>p.d0<cur).pop()||{}).v;if(pv){g.fillStyle="#fff";g.beginPath();g.arc(X(cur),Y(pv),6*k,0,7);g.fill()}}
-      // tiempos de paso (breakout y paredes) arriba del gráfico
-      const marks=[];M.ph.forEach(p=>{if(p.k!=="nado"||p.d0%D.L)marks.push([p.d0,p.t0])});M.ph.forEach(p=>{if(p.d1%D.L===0)marks.push([p.d1,p.t1])});
-      let lx=-1e9;const ms=marks.filter(m=>m[1]>R.t0&&m[1]<=ct+1e-3).sort((a,b)=>a[0]-b[0]);ms.forEach((m,j)=>{const x0=X(m[0]);if(x0-lx<54*k&&j<ms.length-1)return;lx=x0;const t=dec(m[1]-R.t0),hl=j===ms.length-1;
-        g.font=`700 ${14*k}px ${BD}`;const w=g.measureText(t).width+14*k;const x=Math.min(Math.max(x0,xc+8*k+w/2),xc+wc-8*k-w/2);if(hl){rr(x-w/2,yc+40*k,w,22*k,6*k);g.fillStyle="rgba(56,198,212,.9)";g.fill()}g.fillStyle=hl?"#06141d":AC;g.textAlign="center";g.fillText(t,x,yc+56*k);g.textAlign="left"})}
-    else{g.font=`600 ${17*k}px ${BD}`;g.fillStyle=MU;g.fillText("Marca la partida y las paredes en «Carrera» para ver el gráfico.",xc+18*k,yc+110*k)}
-    // frase de resumen
-    const yb=yc+hc+gap,hb=60*k,Sm=vidOk?rcResumen(D,M):{};let fr2="";
-    if(V.fin&&S2&&S2.tot){fr2=`Tiempo final ${clk(S2.tot)}`;if(D.meta)fr2+=` · meta ${clk(D.meta)} (${S2.tot-D.meta>0?"+":"−"}${dec(Math.abs(S2.tot-D.meta))})`}
-    else if(Sm.v){fr2="Nado: ≈ "+[dec(Sm.v,1)+" m/s",Sm.f?Math.round(Sm.f)+" ciclos/min":"",Sm.dpc?dec(Sm.dpc,1)+" m/ciclo":""].filter(Boolean).join(" · ")}
-    if(fr2&&yb+hb<Ht-50*k){rr(24*k,yb,Wd-48*k,hb,14*k);g.fillStyle="#1D6F86";g.fill();g.fillStyle="#fff";g.beginPath();g.arc(50*k,yb+hb/2,11*k,0,7);g.fill();g.fillStyle="#1D6F86";g.font=`800 ${15*k}px ${BD}`;g.textAlign="center";g.fillText("i",50*k,yb+hb/2+5*k);g.textAlign="left";
-      g.fillStyle="#fff";g.font=`700 ${20*k}px ${BD}`;g.fillText(fr2,72*k,yb+hb/2+7*k)}
-    g.fillStyle="rgba(255,255,255,.45)";g.font=`700 ${16*k}px ${BD}`;g.textAlign="right";g.fillText("SplitCoach",Wd-24*k,Ht-24*k);g.textAlign="left"}
+    pill(V.fase,vx+12*k,vy+12*k,fc);
+    if(vidOk&&V.d!=null){g.textAlign="left";const t=dec(cur,1)+" m";g.font=`700 ${16*k}px ${BD}`;const w=g.measureText(t).width+22*k;pill(t,vx+vwC-12*k-w,vy+vhC-44*k,null)}
+    if(vidOk&&V.p&&V.p.k==="nado"){const r=D.rows[V.p.i];if(r&&r.boT!=null&&ct-r.boT<2.5)pill(`vuelve a nadar · ${dec(r.uwM,1)} m`,vx+12*k,vy+52*k,null,"rgba(31,142,155,.92)")}
+    // ---- series para los gráficos contra la distancia
+    const segV=M.ph.map(p=>({d0:p.d0,d1:p.d1,v:p.v,k:p.k}));
+    let segF=[],segA=[];
+    if(vidOk&&D.c){M.ph.forEach(p=>{if(p.k!=="nado"){segF.push({d0:p.d0,d1:p.d1,v:0});segA.push({d0:p.d0,d1:p.d1,v:0})}});
+      const cy=D.c.cyc.filter(c=>!c.out&&c.t>R.t0).sort((a,b)=>a.t-b.t);let prev=null;
+      cy.forEach(c=>{const p=M.ph.find(q=>c.t>=q.t0&&c.t<=q.t1);if(!p||p.k!=="nado")return;const d1=dAt(c.t),d0=Math.max(p.d0,prev!=null&&prev.t>=p.t0?dAt(prev.t):dAt(Math.max(c.t0,p.t0)));prev=c;if(d1<=d0)return;
+        segF.push({d0,d1,v:60/c.dur});segA.push({d0,d1,v:p.v*c.dur})});
+      segF.sort((a,b)=>a.d0-b.d0);segA.sort((a,b)=>a.d0-b.d0)}
+    const at=(segs,d)=>{const s=segs.filter(q=>q.d0<=d+1e-6).pop();return s&&d<=s.d1+0.5?s.v:null};
+    const chart=(x,y,w,h,segs,vmax,yst,col,dark,nd)=>{const X=d=>x+w*d/tot,Y=v=>y+h-h*Math.min(v,vmax)/vmax,tc=dark?"rgba(255,255,255,.8)":MU;
+      g.font=`600 ${11*k}px ${BD}`;g.strokeStyle=dark?"rgba(255,255,255,.2)":"rgba(255,255,255,.07)";g.lineWidth=1*k;
+      for(let v=0;v<=vmax+1e-6;v+=yst){const yy=Y(v);g.beginPath();g.moveTo(x,yy);g.lineTo(x+w,yy);g.stroke();g.fillStyle=tc;g.textAlign="right";g.fillText(dec(v,nd),x-6*k,yy+4*k)}
+      const st=tot<=50?10:tot<=100?25:tot<=200?50:100;g.textAlign="center";g.fillStyle=tc;for(let d=0;d<=tot+1e-6;d+=st)g.fillText(String(d),X(d),y+h+15*k);g.textAlign="left";
+      g.fillStyle=dark?"rgba(255,255,255,.35)":"rgba(255,255,255,.18)";g.fillRect(x,y+h,w,1.2*k);
+      const vis=segs.filter(s=>s.d0<cur);if(!vis.length||cur<=0)return X;
+      g.beginPath();vis.forEach((s,j)=>{const e=Math.min(s.d1,cur);if(!j)g.moveTo(X(s.d0),Y(s.v));else g.lineTo(X(s.d0),Y(s.v));g.lineTo(X(e),Y(s.v))});
+      const l=vis[vis.length-1],ex=X(Math.min(l.d1,cur));g.strokeStyle=col;g.lineWidth=3*k;g.lineJoin="round";g.stroke();
+      g.lineTo(ex,y+h);g.lineTo(X(vis[0].d0),y+h);g.closePath();g.fillStyle=dark?"rgba(255,255,255,.14)":"rgba(56,198,212,.14)";g.fill();
+      g.fillStyle="#fff";g.beginPath();g.arc(ex,Y(l.v),5.5*k,0,7);g.fill();g.strokeStyle=col;g.lineWidth=2.5*k;g.stroke();return X};
+    const big=(val,unit,x,y,sz,col="#fff",ucol=MU)=>{g.font=`800 ${sz*k}px ${CN}`;g.fillStyle=col;g.fillText(val,x,y);const w=g.measureText(val).width;if(unit){g.font=`600 ${15*k}px ${BD}`;g.fillStyle=ucol;g.fillText(unit,x+w+6*k,y)}};
+    const cx0=300*k,cw=Wd-24*k-cx0-22*k;
+    // ---- velocidad (tarjeta destacada)
+    const yV=590*k,hV=150*k;card(24*k,yV,Wd-48*k,hV,HI);lab(V.media?"VELOCIDAD MEDIA":"VELOCIDAD",42*k,yV+32*k,"rgba(255,255,255,.85)");big(dec(V.v),"m/s",42*k,yV+94*k,64,"#fff","rgba(255,255,255,.8)");
+    {let note="";if(V.p&&V.p.k==="nado"){const q=M.ph.filter(p=>p.i===V.p.i&&p.k!=="nado")[0];if(q&&q.v>0)note=`${V.p.v<q.v?"−":"+"}${Math.round(Math.abs(V.p.v/q.v-1)*100)} % al nadar`}
+      else if(V.fase==="SALIDA")note="salida y subacuático";else if(V.fase==="SUBACUÁTICO")note="subacuático";else if(V.fin)note="toda la carrera";
+      if(note){g.font=`700 ${15*k}px ${BD}`;const w=g.measureText(note).width+24*k;rr(42*k,yV+108*k,w,28*k,14*k);g.fillStyle="rgba(255,255,255,.16)";g.fill();g.fillStyle="#fff";g.fillText(note,54*k,yV+127*k)}}
+    if(segV.length){const vm=Math.max(1,Math.ceil(Math.max(...segV.map(s=>s.v))*1.1)),X=chart(cx0,yV+22*k,cw,hV-58*k,segV,vm,vm<=2?0.5:1,"#fff",true,vm<=2?1:0);
+      const s0=M.ph[0];if(s0&&s0.k==="sal"&&cur>=s0.d1){g.font=`700 ${12*k}px ${BD}`;g.fillStyle="#fff";g.fillText(`salida ${dec(s0.v,1)} m/s`,Math.min(X(s0.d1)+6*k,cx0+cw-110*k),yV+34*k)}}
+    else{g.font=`600 ${15*k}px ${BD}`;g.fillStyle="rgba(255,255,255,.8)";g.fillText("Marca la partida y las paredes en «Carrera».",cx0,yV+80*k)}
+    // ---- frecuencia y amplitud
+    const mini=(y,t,val,unit,segs,vmax,yst,nd)=>{const h=96*k;card(24*k,y,Wd-48*k,h);lab(t,42*k,y+30*k);big(val,unit,42*k,y+80*k,44);
+      if(segs.length)chart(cx0,y+14*k,cw,h-44*k,segs,vmax,yst,AC,false,nd);
+      else{g.font=`600 ${14*k}px ${BD}`;g.fillStyle=MU;g.fillText(vidOk?"Marca la brazada para ver este gráfico.":"Marca la carrera para ver este gráfico.",cx0,y+54*k)}};
+    const Sm=vidOk&&V.fin?rcResumen(D,M):null,fNow=Sm?Sm.f:at(segF,cur),aNow=Sm?Sm.dpc:at(segA,cur);
+    mini(750*k,Sm?"FRECUENCIA MEDIA":"FRECUENCIA",fNow?String(Math.round(fNow)):"—","ciclos/min",segF,Math.max(30,Math.ceil(Math.max(0,...segF.map(s=>s.v))/30)*30),30,0);
+    mini(856*k,Sm?"AMPLITUD MEDIA":"AMPLITUD",aNow?dec(aNow):"—","m/ciclo",segA,Math.max(1,Math.ceil(Math.max(0,...segA.map(s=>s.v))*1.15)),1,0);
+    // ---- comparación por largo
+    const yC=964*k,hC=172*k,n=vidOk?Math.max(D.nTot||0,D.bnd.length):0;
+    if(n){const gs=Math.ceil(n/8),G=[];for(let a=0;a<n;a+=gs)G.push([a,Math.min(n,a+gs)]);
+      const lv=i=>{const r=D.rows[i],b=D.bnd[i];if(!r||!b||ct<b[1]-0.01)return null;const vn=r.boT!=null&&r.uwM!=null&&r.boT<b[1]?(L-r.uwM)/(b[1]-r.boT):L/r.s;
+        return {vn,fr:r.ct?60/r.ct:null,am:r.dpc!=null?r.dpc:r.ct?vn*r.ct:null,uw:r.uwM!=null?r.uwM:null}};
+      const gv=(gq,key)=>{const q=[];for(let i=gq[0];i<gq[1];i++){const x=lv(i);if(!x)return null;if(x[key]!=null)q.push(x[key])}return q.length?q.reduce((a,b)=>a+b,0)/q.length:null};
+      const lbl=gq=>gq[1]-gq[0]===1?`${gq[0]+1}.º`:`${gq[0]+1}–${gq[1]}`;
+      const MET=[["Vel. de nado","m/s","vn",2],["Frecuencia","ciclos/min","fr",0],["Amplitud","m/ciclo","am",2],["Subacuático","m","uw",1]];
+      const gp=10*k,wc=(Wd-48*k-gp*3)/4;
+      MET.forEach(([t,u,key,nd],j)=>{const x=24*k+j*(wc+gp);card(x,yC,wc,hC);g.font=`700 ${15*k}px ${BD}`;g.fillStyle="#fff";g.fillText(t,x+12*k,yC+26*k);g.font=`600 ${12*k}px ${BD}`;g.fillStyle=MU;g.fillText(u,x+12*k,yC+43*k);
+        const vals=G.map(q=>gv(q,key)),mx=Math.max(0,...vals.filter(v=>v!=null)),iw=wc-24*k,bg=G.length>4?4*k:8*k,bw=(iw-bg*(G.length-1))/G.length,base=yC+hC-28*k,maxH=hC-28*k-82*k;
+        G.forEach((q,i)=>{const bx=x+12*k+i*(bw+bg),v=vals[i];
+          if(v!=null&&mx>0){const h=Math.max(4*k,maxH*v/mx);rr(bx,base-h,bw,h,4*k);g.fillStyle=i?AC:AC2;g.fill();g.font=`700 ${(G.length>4?11:14)*k}px ${MO}`;g.fillStyle="#fff";g.textAlign="center";g.fillText(dec(v,nd),bx+bw/2,base-h-6*k)}
+          else{rr(bx,base-6*k,bw,6*k,3*k);g.fillStyle="rgba(255,255,255,.1)";g.fill()}
+          g.font=`600 ${(G.length>4?10:12)*k}px ${BD}`;g.fillStyle=MU;g.textAlign="center";g.fillText(lbl(q),bx+bw/2,base+17*k);g.textAlign="left"})})}
+    // ---- tira de parciales (15 m y paredes)
+    const mk=[];if(vidOk)D.bnd.forEach(([a,b],i)=>{const r=D.rows[i]||{};if(r.t15!=null)mk.push({d:i*L+15,t:a+r.t15});mk.push({d:(i+1)*L,t:b})});
+    if(mk.length){mk.sort((a,b)=>a.d-b.d);const yS=1146*k,hS=64*k,nc=Math.min(6,mk.length),gp=8*k,wch=(Wd-48*k-gp*(nc-1))/nc;let lp=-1;mk.forEach((m,i)=>{if(m.t<=ct+1e-3)lp=i});
+      const s0=Math.max(0,Math.min(lp-2,mk.length-nc));mk.slice(s0,s0+nc).forEach((m,j)=>{const i=s0+j,x=24*k+j*(wch+gp),done=i<=lp,hl=i===lp;rr(x,yS,wch,hS,12*k);g.fillStyle=hl?AC:done?"#112131":"rgba(255,255,255,.04)";g.fill();
+        g.font=`700 ${13*k}px ${BD}`;g.fillStyle=hl?"#06141d":MU;g.fillText(m.d+" m",x+12*k,yS+22*k);g.font=`700 ${21*k}px ${MO}`;g.fillStyle=hl?"#06141d":done?"#fff":"rgba(255,255,255,.25)";g.fillText(done?dec(m.t-R.t0):"—",x+12*k,yS+50*k)})}
+    g.fillStyle="rgba(255,255,255,.45)";g.font=`700 ${16*k}px ${BD}`;g.textAlign="right";g.fillText("SplitCoach",Wd-24*k,Ht-26*k);g.textAlign="left"}
   function expFrame(g,Wd,Ht,mode){const ct=vid.currentTime,R=P.race,S2=rcState(ct),vw=W(),vh=H();
     if(mode==="h"){g.drawImage(vid,0,0,Wd,Ht);g.drawImage(cv,0,0,Wd,Ht);const k=Wd/720;if(S2&&S2.D.src==="video"){g.fillStyle="rgba(8,20,32,.6)";g.fillRect(0,Ht-70*k,Wd,70*k);barDraw(g,14*k,Ht-56*k,Wd-28*k,ct,k)}return}
     expVert(g,Wd,Ht)}
