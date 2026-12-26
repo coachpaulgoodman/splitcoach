@@ -1808,7 +1808,7 @@ async function syncFichas(){
     const payload={nombre:n.nombre||"",sexo:n.sexo||"",nacimiento:n.nacimiento||"",club:n.club||"",objetivos:n.objetivos||"",pruebasFav:n.pruebasFav||"",pruebaTest:n.pruebaTest||"",metas:n.metas||{},proy:n.proy||[],fbTor:n.fbTor||{},coachTel:(S.aj&&S.aj.tel)||"",
       res:resOf(n.nombre).filter(r=>r.seg!=null).map(r=>({prueba:r.prueba,piscina:String(r.piscina||""),seg:r.seg,tiempo:r.tiempo||"",fecha:r.fecha||"",torneo:r.torneo||"",lugar:r.lugar||null})),
       par:S.par.filter(p=>ks.has(norm(p.nadador))).map(p=>({prueba:p.prueba,piscina:String(p.piscina||""),tramo:p.tramo,tipo:p.tipo||"",fecha:p.fecha||"",torneo:p.torneo||"",splits:p.splits||[]})),
-      vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null,brazada:v.brazada||null,informe:v.informe||null})),
+      vid:S.vid.filter(v=>v.nadadorId===n.id&&v.compartido).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,30).map(v=>({id:v.id,assetId:v.assetId,prueba:v.prueba||"",fecha:v.fecha||"",momento:v.momento||"",clave:v.clave||"",notas:v.notas||"",marcas:v.marcas||[],trazos:v.trazos||[],carrera:v.carrera||null,brazada:v.brazada||null,tecnica:v.tecnica||null,informe:v.informe||null})),
       plan:S.plan&&S.plan.semanas?(g=>{const r=ritmoObj(n);return {competencia:S.plan.competencia||"",fecha:S.plan.fecha||"",inicio:S.plan.inicio||"",grupo:g,semanas:{[g]:S.plan.semanas[g]||[]},
         ritmo:r&&r.r?{prueba:r.prueba,seg:r.r.seg,p100:r.p100,p50:r.p50,fuente:r.fuente}:null}})(grupoDe(n)):null,
       inf:(S.inf||[]).filter(i=>i.nadador===n.id).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")).slice(0,20).map(i=>({id:i.id,fecha:i.fecha||"",titulo:i.titulo||"",data:i.data||null,pdf:i.pdf||null}))};
@@ -3377,7 +3377,7 @@ R.video={html(){
   const v=vidOf(S.param);
   if(!v)return `<section class="card"><a class="back" href="#videos">← Videos</a><div class="muted">${loading()||!S.got.vid?"Cargando…":"Video no encontrado."}</div></section>`;
   const n=nadById(v.nadadorId),ro=S.mode==="nadador"||!!S.vprev,loc=!!v.local,pv=!!S.vprev&&S.mode!=="nadador";
-  const inf=v.informe||{},hasInf=!!((inf.bien||"").trim()||(inf.mej||[]).length||(inf.tarea||"").trim()||v.clave||v.carrera&&v.carrera.t0!=null||v.brazada&&(v.brazada.ev||[]).length>2);
+  const inf=v.informe||{},hasInf=!!((inf.bien||"").trim()||(inf.mej||[]).length||(inf.tarea||"").trim()||v.clave||v.carrera&&v.carrera.t0!=null||v.brazada&&(v.brazada.ev||[]).length>2||v.tecnica&&(v.tecnica.fr||[]).length>2);
   const infCard=!ro||hasInf?`<section class="card" id="vinf-card"><div class="head"><h3>${ro?"Tu informe":"Informe para el nadador"}</h3><button class="btn ghost sm" id="vinf-pdf">📄 Descargar PDF</button></div>
     <div class="coach-only vinf-ed" style="display:grid;gap:10px;margin-bottom:12px">
       <div class="note">Esto es lo que verá ${esc(n?n.nombre.split(" ")[0]:"el nadador")} justo debajo de su video, y lo puede descargar en PDF. Los números y la lectura de los datos salen solos de tu análisis; tú agregas lo que hace bien, los puntos de mejora y la tarea. Se guarda con <b>Guardar análisis</b>.</div>
@@ -3468,6 +3468,13 @@ R.video={html(){
     <div id="bz-ch" style="margin-top:10px"></div>
     <div id="bz-ph"></div>
     <div id="bz-tx" class="small" style="margin-top:6px"></div></section>`:""}
+  ${!ro||(v.tecnica&&(v.tecnica.fr||[]).length)?`<section class="card" id="tec-card"><div class="head"><h3>Seguimiento del brazo <span class="chip" style="margin-left:6px">experimental</span></h3></div>
+    <div class="coach-only" style="display:grid;gap:8px">
+      <div class="note">1) Pausa el video en un cuadro donde se vea bien el brazo (ideal: donde el codo está más doblado). 2) Pulsa <b>Marcar brazo</b> y toca <b>hombro</b> (la articulación, no el pecho), <b>codo</b> y <b>muñeca</b>. 3) Pulsa <b>Seguir ▶</b> o <b>◀ Seguir hacia atrás</b>: SplitCoach sigue los tres puntos cuadro a cuadro. 4) Si un punto se corre, pausa, toca <b>Marcar brazo</b>, arrástralo a su lugar y sigue desde ahí. Puntos rojos = poco seguros.</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-tool="tec" type="button">📍 Marcar brazo</button><button class="btn ghost sm" id="tec-bw" type="button">◀ Seguir hacia atrás</button><button class="btn ghost sm" id="tec-fw" type="button">Seguir ▶</button><button class="btn ghost sm" id="tec-clr" type="button">Borrar seguimiento</button></div>
+      <div class="small muted" id="tec-msg">Herramienta de apoyo: el ángulo se mide sobre la imagen (2D) y es aproximado. Sirve para comparar al mismo nadador en el tiempo.</div></div>
+    <div class="kpi" id="tec-k" style="margin-top:8px"></div>
+    <div id="tec-ch" style="margin-top:10px"></div></section>`:""}
   ${ro?"":infCard}
   <section class="card"><div class="head"><h3>${ro?"Correcciones":"Marcas y notas"}</h3></div>
     <div class="row coach-only"><input id="mk" class="grow" placeholder="Nota en el segundo actual: codo cae en el agarre…"><button class="btn sm" id="mkadd">Agregar</button></div>
@@ -3480,13 +3487,13 @@ R.video={html(){
 },bind(){
   const v=vidOf(S.param);if(!v)return;
   if(S.mode==="nadador")markSeen("vid",v.id);
-  const vpTog=()=>{const P=S.vp;if(P){Object.assign(v,{marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,informe:P.inf});
+  const vpTog=()=>{const P=S.vp;if(P){Object.assign(v,{marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,tecnica:P.tec,informe:P.inf});
       const cl=$("#vcl"),nt=$("#vn");if(cl)v.clave=cl.value.trim();if(nt)v.notas=nt.value;S.vpDirty=S.vpDirty||P.dirty}
     S.vprev=!S.vprev;render(true);scrollTo(0,0)};
   if($("#vprev"))$("#vprev").onclick=vpTog;if($("#vprev-x"))$("#vprev-x").onclick=vpTog;
   initPlayer(v);
   const b=$("#vshare");if(b)b.onclick=async()=>{const P=S.vp||{};const on=!v.compartido,n=nadById(($("#vnad")||{}).value||v.nadadorId);
-    const d={compartido:on,nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||v.momento||"",clave:(($("#vcl")||{}).value||v.clave||"").trim(),notas:($("#vn")||{}).value||"",marcas:P.marks||v.marcas||[],trazos:P.shapes||v.trazos||[],track:P.track||v.track||[],calib:P.calib||null,carrera:P.race||v.carrera||null,brazada:P.bz||v.brazada||null,informe:P.inf||v.informe||null};
+    const d={compartido:on,nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||v.momento||"",clave:(($("#vcl")||{}).value||v.clave||"").trim(),notas:($("#vn")||{}).value||"",marcas:P.marks||v.marcas||[],trazos:P.shapes||v.trazos||[],track:P.track||v.track||[],calib:P.calib||null,carrera:P.race||v.carrera||null,brazada:P.bz||v.brazada||null,tecnica:P.tec||v.tecnica||null,informe:P.inf||v.informe||null};
     b.disabled=true;if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){Object.assign(v,d);P.dirty=false;
       if(on)await publicarYa();
       if(on)showOk("Video compartido correctamente",(n?n.nombre:"El nadador")+" lo verá en Mis videos.");
@@ -3536,7 +3543,7 @@ function initPlayer(v){
       tr.forEach(p=>{const [x,y]=toCv([p.x,p.y]);ctx.fillStyle=Math.abs(p.t-vid.currentTime)<dt/2?"#fff":red;ctx.beginPath();ctx.arc(x,y,3.5*devicePixelRatio,0,7);ctx.fill()})}
     P.pts.forEach(p=>{const [x,y]=toCv(p);ctx.fillStyle=yel;ctx.beginPath();ctx.arc(x,y,5*devicePixelRatio,0,7);ctx.fill()});
     if(P.tool==="angulo"&&P.pts.length&&P.hover){ctx.strokeStyle="rgba(63,224,255,.6)";ctx.setLineDash([6,5]);const q=P.pts.map(toCv);ctx.beginPath();ctx.moveTo(...q[0]);q.slice(1).forEach(x=>ctx.lineTo(...x));ctx.lineTo(...toCv(P.hover));ctx.stroke();ctx.setLineDash([])}
-    raceDraw();bzDraw();bzHead();rcBarHead();hudStrip();
+    raceDraw();bzDraw();tecDraw();bzHead();rcBarHead();hudStrip();
     if(!fast)measures();
   }
   /* ---- carrera: distancia por referencias (interpolación por tramos sobre el carril) ---- */
@@ -3833,17 +3840,19 @@ function initPlayer(v){
     if(!P.calib)h+=`<div><b>—</b><span>Sin calibrar</span></div>`;
     box.innerHTML=h;
   }
-  function setTool(t){P.tool=P.tool===t?null:t;P.pts=[];$$("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===P.tool));cv.classList.toggle("arm",!!P.tool);cv.style.pointerEvents=P.tool?"auto":"none";
-    const hints={box:P.bzG?"Primer punto: arrastra un recuadro alrededor del nadador, de la cabeza a los pies.":"Arrastra un recuadro alrededor del nadador: de la cabeza a los pies, con un poco de agua alrededor.",bzg:"Toca el centro del nadador. El video avanza 1,5 s solo; vuelve a tocarlo. Al terminar el tramo pulsa ✓ Listo.",bzp:"Toca la cabeza de la nadadora.",ref:"Toca el punto del carril que está a esa distancia.",bo:"Avanza al cuadro donde la cabeza rompe la superficie y tócala.",cy:"Toca la cabeza al inicio de cada ciclo (avanza con ▸ entre toques). Vuelve a pulsar Ciclos para terminar.",flecha:"Arrastra desde el inicio hasta la punta (o toca dos puntos).",circulo:"Arrastra desde el centro hacia el borde (o toca centro y borde).",linea:"Toca dos puntos para medir una distancia.",angulo:"Toca tres puntos: extremo, vértice y extremo (ej. hombro–codo–muñeca).",calib:"Toca los dos extremos de algo de largo conocido (ej. ancho de carril 2,5 m) para medir en metros.",track:"Toca el punto a seguir; el video avanza un cuadro solo. Repite para dibujar la trayectoria."};
+  function setTool(t){P.tool=P.tool===t?null:t;P.pts=[];P.tecPts=[];$$("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===P.tool));cv.classList.toggle("arm",!!P.tool);cv.style.pointerEvents=P.tool?"auto":"none";
+    const hints={box:P.bzG?"Primer punto: arrastra un recuadro alrededor del nadador, de la cabeza a los pies.":"Arrastra un recuadro alrededor del nadador: de la cabeza a los pies, con un poco de agua alrededor.",bzg:"Toca el centro del nadador. El video avanza 1,5 s solo; vuelve a tocarlo. Al terminar el tramo pulsa ✓ Listo.",bzp:"Toca la cabeza de la nadadora.",tec:"Toca el HOMBRO (la articulación, no el pecho). Si ya hay puntos en este cuadro, arrástralos para corregirlos.",ref:"Toca el punto del carril que está a esa distancia.",bo:"Avanza al cuadro donde la cabeza rompe la superficie y tócala.",cy:"Toca la cabeza al inicio de cada ciclo (avanza con ▸ entre toques). Vuelve a pulsar Ciclos para terminar.",flecha:"Arrastra desde el inicio hasta la punta (o toca dos puntos).",circulo:"Arrastra desde el centro hacia el borde (o toca centro y borde).",linea:"Toca dos puntos para medir una distancia.",angulo:"Toca tres puntos: extremo, vértice y extremo (ej. hombro–codo–muñeca).",calib:"Toca los dos extremos de algo de largo conocido (ej. ancho de carril 2,5 m) para medir en metros.",track:"Toca el punto a seguir; el video avanza un cuadro solo. Repite para dibujar la trayectoria."};
     $("#hint").textContent=P.tool?hints[P.tool]:"Elige una herramienta y toca sobre el video.";draw();
     if(["ref","bo","cy","bzp"].includes(P.tool)){const st=$("#stage"),r=st.getBoundingClientRect();const hh=Math.max(0,...["header.top","#tabs"].map(q=>{const e=document.querySelector(q);return e?e.getBoundingClientRect().bottom:0}));if(r.top<hh+4||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-hh-8,behavior:"smooth"})}}
   cv.style.pointerEvents="none";
   const evP=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W(),(ev.clientY-r.top)/r.height*H()]};
   const DRAG=["flecha","circulo","linea"];
   cv.addEventListener("pointermove",ev=>{if(!P.tool)return;const p=evP(ev);
+    if(P.tecDrag){P.tecDrag.f.p[P.tecDrag.k]=p;draw(true);return}
     if(P.tool==="box"){if(P.drag){P.boxPrev=[P.pts[0],p];draw()}return}
     if(P.drag&&DRAG.includes(P.tool)){P.prev={t:P.tool,p:[P.pts[0],p]};draw()}else if(P.tool==="angulo"&&P.pts.length){P.hover=p;draw()}});
-  cv.addEventListener("pointerup",ev=>{if(!P.drag)return;
+  cv.addEventListener("pointerup",ev=>{if(P.tecDrag){const f=P.tecDrag.f;f.p=f.p.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]);f.m=1;f.q=1;P.tecDrag=null;P.dirty=true;tecShow();draw();return}
+    if(!P.drag)return;
     if(P.tool==="box"){P.drag=false;const a=P.pts[0],p=evP(ev);P.pts=[];P.boxPrev=null;
       if(a&&Math.abs(p[0]-a[0])>W()*0.025&&Math.abs(p[1]-a[1])>H()*0.015&&P.bzG){setTool("box");bzGuiaPunto([(a[0]+p[0])/2,(a[1]+p[1])/2],[Math.abs(p[0]-a[0]),Math.abs(p[1]-a[1])])}
       else if(a&&Math.abs(p[0]-a[0])>W()*0.03&&Math.abs(p[1]-a[1])>H()*0.02){setTool("box");bzAutoRun([a,p])}
@@ -3855,6 +3864,7 @@ function initPlayer(v){
     if(!P.tool)return;ev.preventDefault();if(!vid.paused)vid.pause();const p=evP(ev);
     if(P.tool==="box"){P.pts=[p];P.drag=true;P.boxPrev=[p,p];try{cv.setPointerCapture(ev.pointerId)}catch(_){}draw();return}
     if(P.tool==="bzg"){bzGuiaPunto(p);return}
+    if(P.tool==="tec"){tecTap(p,ev);return}
     if(P.tool==="ref"){P.race.refs=P.race.refs.filter(r=>r.m!==P.refM);P.race.refs.push({m:P.refM,p});P.dirty=true;setTool("ref");raceShow();return}
     if(P.tool==="bo"){P.race.bo={t:+vid.currentTime.toFixed(3),p};P.dirty=true;setTool("bo");raceShow();draw();return}
     if(P.tool==="bzp"){const d=rDist(p);if(d==null)return;const M=P.bzM;
@@ -4037,6 +4047,7 @@ function initPlayer(v){
         if(!c.sim&&c.nlr&&c.nrl){const df=Math.abs(c.lr-c.rl)/((c.lr+c.rl)/2)*100;if(df>=8)out.push(`Tu brazo <b>${c.lr>c.rl?"izquierdo":"derecho"}</b> se queda más tiempo adelante (${dec(df,0)} % de diferencia): revisa la respiración hacia ese lado y el agarre de ese brazo.`)}
         if(c.pe&&c.gl!=null){out.push(`Deslizas <b>${dec(c.gl)} s</b> por ciclo (${dec(c.glp,0)} % del ciclo)${c.glp>35?": <b>es demasiado largo</b>, al final ya vas frenando antes de traccionar":""}.`);
           if(c.gl1!=null&&c.gl2-c.gl1>0.08)out.push(`El deslizamiento se alarga en la segunda mitad (${dec(c.gl1)} → ${dec(c.gl2)} s).`)}}}
+    {const T=tecStats();if(T)out.push(`Codo en la brazada: pasa de <b>${Math.round(T.mx.a)}°</b> (estirado) a <b>${Math.round(T.mn.a)}°</b> en lo más doblado (${dec(T.mn.t)} s). Medición experimental sobre la imagen, aproximada.`)}
     return out}
   function infDraft(){const dec=(x,n=2)=>x==null||!isFinite(x)?"—":x.toFixed(n).replace(".",","),nom=P.nom||"",D=rcData(),c=D.c,L=D.L;
     const bien=[],mej=[];let tarea="",tk=0;const addT=(k,txt)=>{if(k>tk){tk=k;tarea=txt}};
@@ -4123,7 +4134,7 @@ function initPlayer(v){
   P.bzKey=ev=>{if(!document.getElementById("bz-card")||RO)return;const tg=ev.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     const k=ev.key.toLowerCase(),sim=P.bz.est!=="alt";if(k==="z"&&!sim)bzAdd("L","E");else if(k==="m"&&!sim)bzAdd("R","E");else if(k==="b"&&sim)bzAdd("B","E");else if(k==="p"&&P.bz.est==="pecho")bzAdd("B","K");else if(k==="x")bzUndo();else return;ev.preventDefault()};
   if(!window.__bzKey){window.__bzKey=1;document.addEventListener("keydown",ev=>{if(S.vp&&S.vp.bzKey)S.vp.bzKey(ev)})}
-  bzShow();
+  bzShow();tecInit();
   // informe: editor
   if($("#vi-bien"))$("#vi-bien").oninput=e=>{P.inf.bien=e.target.value;P.dirty=true;infShow()};
   if($("#vi-tarea"))$("#vi-tarea").oninput=e=>{P.inf.tarea=e.target.value;P.dirty=true;infShow()};
@@ -4146,12 +4157,91 @@ function initPlayer(v){
     $$("[data-mdel]").forEach(b=>b.onclick=()=>{const s=P.marks.slice().sort((a,b)=>a.t-b.t);const k=s[+b.dataset.mdel];P.marks=P.marks.filter(x=>x!==k);P.dirty=true;P.drawMarks()})};
   P.drawMarks();
   $("#mkadd").onclick=()=>{const t=$("#mk").value.trim();if(!t)return;P.marks.push({t:+vid.currentTime.toFixed(2),txt:t});$("#mk").value="";P.dirty=true;P.drawMarks()};
-  $("#vsave").onclick=async()=>{const auto=infEmpty()&&infApply();const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,informe:P.inf};
+  $("#vsave").onclick=async()=>{const auto=infEmpty()&&infApply();const d={nadadorId:($("#vnad")||{}).value||v.nadadorId||"",momento:($("#vmo")||{}).value||"",clave:(($("#vcl")||{}).value||"").trim(),notas:$("#vn").value,marcas:P.marks,trazos:P.shapes,track:P.track,calib:P.calib||null,carrera:P.race,brazada:P.bz,tecnica:P.tec,informe:P.inf};
     if(await dbWrite(db=>db.collection("videos").doc(v.id).update(d),$("#vmsg"))){P.dirty=false;$("#vmsg").innerHTML=`<span class="up">Análisis guardado</span>${auto?` · <b>armé el borrador del informe</b>: revísalo antes de compartir`:""}`}};
   $("#vdel").onclick=async e=>{const b=e.target;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Eliminar video?";b.className="btn danger sm";return}
     const ok=await dbWrite(db=>db.collection("videos").doc(v.id).delete(),$("#vmsg"));if(ok){try{if(S.assets)await S.assets.delete(v.assetId)}catch(_){}location.hash="#videos"}};
   // captura de cuadros
   const off=document.createElement("canvas");
+  /* ---- seguimiento del brazo (experimental): 3 toques (hombro, codo, muñeca) y se siguen solos ----
+     Coincidencia de plantilla (correlación normalizada) cuadro a cuadro sobre la imagen reducida, con
+     predicción del movimiento. La plantilla se renueva con el cuadro anterior, mezclada con la del toque
+     original para no derivar. Los cuadros marcados o corregidos a mano son anclas: el seguimiento se
+     detiene al llegar a otra ancla. Un cuadro es poco seguro si la correlación baja o si el brazo o el
+     antebrazo cambian de largo más de lo que permite el escorzo (brazo 0,6–1,6 veces, antebrazo 0,45–2,2 veces el largo del toque). */
+  P.tec=JSON.parse(JSON.stringify(v.tecnica||{fr:[]}));if(!Array.isArray(P.tec.fr))P.tec.fr=[];
+  const fmtS=x=>x.toFixed(2).replace(".",",");
+  const tecAt=t=>{if(!P.tec)return null;let b=null,bd=1e9;for(const f of P.tec.fr){const d=Math.abs(f.t-t);if(d<bd){bd=d;b=f}}return bd<=dt*0.75?b:null};
+  const tecAng=f=>f&&f.p&&f.p.length===3?ang(f.p[0],f.p[1],f.p[2]):null;
+  function tecSet(t,p,m){p=p.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]);P.tec.fr=P.tec.fr.filter(f=>Math.abs(f.t-t)>dt/2);const f={t:+t.toFixed(3),p,m:m?1:0,q:1};P.tec.fr.push(f);P.tec.fr.sort((a,b)=>a.t-b.t);return f}
+  function tecStats(){const F=(P.tec&&P.tec.fr||[]).filter(f=>f.p&&f.p.length===3);if(F.length<3)return null;
+    const A=F.map(f=>({t:f.t,a:tecAng(f),q:f.q})),G=A.filter(x=>x.q!==0);if(!G.length)return null;
+    return {A,G,mn:G.reduce((a,b)=>b.a<a.a?b:a),mx:G.reduce((a,b)=>b.a>a.a?b:a)}}
+  function tecHint(){const n=(P.tecPts||[]).length,h=$("#hint");if(!h||P.tool!=="tec")return;
+    h.textContent=n===0?"Toca el HOMBRO (la articulación, no el pecho). Si ya hay puntos en este cuadro, arrástralos para corregirlos.":n===1?"Ahora toca el CODO.":"Ahora toca la MUÑECA."}
+  function tecTap(p,ev){const f=tecAt(vid.currentTime);
+    if(f&&f.p.length===3&&!(P.tecPts&&P.tecPts.length)){let k=-1,bd=W()*0.04;f.p.forEach((q,i)=>{const d=dist(q,p);if(d<bd){bd=d;k=i}});
+      if(k>=0){P.tecDrag={f,k};try{cv.setPointerCapture(ev.pointerId)}catch(_){}return}}
+    P.tecPts=(P.tecPts||[]).concat([p]);
+    if(P.tecPts.length===3){tecSet(vid.currentTime,P.tecPts,1);P.tecPts=[];P.dirty=true;tecShow();
+      const m=$("#tec-msg");if(m)m.textContent="Listo. Ahora pulsa Seguir ▶ o ◀ Seguir hacia atrás."}
+    tecHint();draw()}
+  function tecDraw(){if(!P.tec)return;const dp=devicePixelRatio,mk=P.tool==="tec"&&P.tecPts&&P.tecPts.length?{p:P.tecPts,m:1,q:1}:null,f=mk?null:tecAt(vid.currentTime),g=mk||f;if(!g)return;
+    if(f){const fr=P.tec.fr,i=fr.indexOf(f);let j=i;while(j>0&&f.t-fr[j-1].t<3&&fr[j].t-fr[j-1].t<dt*1.6)j--;
+      if(i>j){ctx.strokeStyle="rgba(255,159,28,.9)";ctx.lineWidth=3*dp;ctx.beginPath();for(let k=j;k<=i;k++){const [x,y]=toCv(fr[k].p[2]);k===j?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}}
+    const q=g.p.map(toCv);ctx.strokeStyle="#FFD23F";ctx.lineWidth=4*dp;ctx.beginPath();q.forEach((x,k)=>k?ctx.lineTo(...x):ctx.moveTo(...x));ctx.stroke();
+    q.forEach(x=>{ctx.fillStyle=g.q===0?"#FF5A4E":"#2ECC71";ctx.beginPath();ctx.arc(x[0],x[1],7*dp,0,7);ctx.fill();if(g.m){ctx.strokeStyle="#fff";ctx.lineWidth=2*dp;ctx.stroke()}});
+    if(g.p.length===3)label([g.p[1][0]-W()*0.1,g.p[1][1]+H()*0.07],"Codo "+Math.round(tecAng(g))+"°")}
+  function tecLum(w){const {c,s}=grab(w),d=c.getImageData(0,0,off.width,off.height).data,n=off.width*off.height,L=new Float32Array(n);
+    for(let j=0;j<n;j++)L[j]=d[j*4]*.3+d[j*4+1]*.59+d[j*4+2]*.11;return {L,w:off.width,h:off.height,s}}
+  function tecPatch(I,x,y,r){x=Math.round(x);y=Math.round(y);if(x-r<0||y-r<0||x+r>=I.w||y+r>=I.h)return null;const n=(2*r+1)**2,a=new Float32Array(n);let k=0,m=0;
+    for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){a[k]=I.L[yy*I.w+xx];m+=a[k++]}m/=n;let vv=0;for(k=0;k<n;k++){a[k]-=m;vv+=a[k]*a[k]}const sd=Math.sqrt(vv)||1;for(k=0;k<n;k++)a[k]/=sd;return a}
+  function tecMatch(I,T,r,cx,cy,R){let best=-2,bx=Math.round(cx),by=Math.round(cy);
+    const tryAt=(x,y)=>{const p=tecPatch(I,x,y,r);if(!p)return;let c=0;for(let k=0;k<p.length;k++)c+=p[k]*T[k];if(c>best){best=c;bx=x;by=y}};
+    const x0=Math.round(cx),y0=Math.round(cy);for(let dy=-R;dy<=R;dy+=2)for(let dx=-R;dx<=R;dx+=2)tryAt(x0+dx,y0+dy);
+    const fx=bx,fy=by;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)tryAt(fx+dx,fy+dy);
+    return {x:bx,y:by,c:best}}
+  async function tecRun(dir){const btn=dir>0?$("#tec-fw"):$("#tec-bw"),lbl=dir>0?"Seguir ▶":"◀ Seguir hacia atrás",msg=$("#tec-msg");
+    if(P.tecRun){P.tecRun.stop=true;return}
+    const f0=tecAt(vid.currentTime);if(!f0||f0.p.length<3){msg.textContent="Primero pausa el video y marca hombro, codo y muñeca con «Marcar brazo».";return}
+    vid.pause();if(P.tool==="tec")setTool("tec");
+    const WW=Math.min(640,W()),r=10,R=16;let t=f0.t;await seekTo(t);let I=tecLum(WW);const s=I.s;
+    let pos=f0.p.map(q=>[q[0]*s,q[1]*s]),vel=pos.map(()=>[0,0]);const A=pos.map(q=>tecPatch(I,q[0],q[1],r));
+    if(A.some(a=>!a)){msg.textContent="Un punto quedó muy cerca del borde de la imagen: márcalo un poco más adentro.";return}
+    const T=A.map(a=>a.slice()),L0=dist(f0.p[0],f0.p[1]),L1=dist(f0.p[1],f0.p[2]),dur=vid.duration||0,tEnd=dir>0?Math.min(dur-0.02,t+15):Math.max(0,t-15);
+    P.tecRun={stop:false};btn.textContent="■ Detener";msg.textContent="Siguiendo el brazo…";let n=0,bad=0,why="";
+    try{while(!P.tecRun.stop){t=+(t+dir*dt).toFixed(3);if(dir>0?t>tEnd:t<tEnd){why=dir>0?"Llegué al final del tramo.":"Llegué al inicio del tramo.";break}
+        if(P.tec.fr.some(f=>f.m&&Math.abs(f.t-t)<dt/2)){why="Llegué a un cuadro marcado a mano.";break}
+        await seekTo(t);I=tecLum(WW);const np=[],cs=[];
+        for(let k=0;k<3;k++){const m=tecMatch(I,T[k],r,pos[k][0]+vel[k][0],pos[k][1]+vel[k][1],R);np.push([m.x,m.y]);cs.push(m.c)}
+        for(let k=0;k<3;k++){vel[k]=[(np[k][0]-pos[k][0])*.6,(np[k][1]-pos[k][1])*.6];const pn=tecPatch(I,np[k][0],np[k][1],r);if(pn&&cs[k]>.6)for(let j=0;j<pn.length;j++)T[k][j]=.6*pn[j]+.4*A[k][j]}
+        pos=np;const p=pos.map(q=>[+(q[0]/s).toFixed(1),+(q[1]/s).toFixed(1)]);
+        const r0=dist(p[0],p[1])/L0,r1=dist(p[1],p[2])/L1,ok=Math.min(...cs)>.5&&r0>.6&&r0<1.6&&r1>.45&&r1<2.2;
+        const f=tecSet(t,p,0);f.q=ok?1:0;bad=ok?0:bad+1;n++;draw(true);
+        if(bad>=8){why=`Me perdí cerca de ${fmtS(t)} s: pausa donde se vea bien, toca Marcar brazo, arrastra los puntos y sigue desde ahí.`;break}
+        if(np.some(q=>q[0]<r+2||q[1]<r+2||q[0]>I.w-r-3||q[1]>I.h-r-3)){why=`El brazo salió de la imagen cerca de ${fmtS(t)} s.`;break}}
+      if(bad){n=Math.max(0,n-bad);const cut=P.tec.fr.filter(f=>!f.m&&f.q===0).sort((a,b)=>dir*(b.t-a.t)).slice(0,bad).map(f=>f.t);P.tec.fr=P.tec.fr.filter(f=>!cut.includes(f.t))}
+    }catch(e){why="No pude leer los cuadros de este video."}
+    P.tecRun=null;btn.textContent=lbl;P.dirty=true;msg.textContent=(P.tec.fr.length?`Seguí ${n} cuadros. `:"")+(why||"Detenido.")+" Recuerda Guardar análisis.";tecShow();draw()}
+  function tecShow(){const k=$("#tec-k"),ch=$("#tec-ch");if(!k)return;const st=tecStats();if(!st){k.innerHTML="";ch.innerHTML="";return}
+    const {A,G,mn,mx}=st;
+    k.innerHTML=`<div><b>${Math.round(mn.a)}°</b><span>Codo más doblado · ${fmtS(mn.t)} s</span></div><div><b>${Math.round(mx.a)}°</b><span>Codo más estirado</span></div><div><b>${Math.round(mx.a-mn.a)}°</b><span>Rango</span></div><div><b>${Math.round(G.length/A.length*100)} %</b><span>Cuadros seguros (${A.length})</span></div>`;
+    const W2=560,H2=180,pl=36,pr=10,pt=10,pb=24,t0=A[0].t,t1=Math.max(A[A.length-1].t,t0+0.1),X=t=>pl+(t-t0)/(t1-t0)*(W2-pl-pr),Y=a=>pt+(180-a)/150*(H2-pt-pb);
+    let path="";A.forEach((x,i)=>{path+=(i&&x.t-A[i-1].t<dt*1.6?"L":"M")+X(x.t).toFixed(1)+" "+Y(Math.max(30,x.a)).toFixed(1)});
+    const grid=[180,150,120,90,60].map(a=>`<line x1="${pl}" x2="${W2-pr}" y1="${Y(a)}" y2="${Y(a)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${Y(a)+4}" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".6">${a}°</text>`).join("");
+    ch.innerHTML=`<svg id="tec-svg" viewBox="0 0 ${W2} ${H2}" style="width:100%;max-width:${W2}px;cursor:pointer;color:var(--ink,#1a1a1a)" role="img" aria-label="Ángulo del codo en el tiempo">
+      <rect x="${pl}" width="${W2-pl-pr}" y="${Y(110)}" height="${Y(90)-Y(110)}" fill="#2E9E6A" fill-opacity=".12"/><text x="${W2-pr-4}" y="${Y(110)-4}" font-size="10" text-anchor="end" fill="#2E9E6A">90–110°: codo doblado en el tirón (referencia orientativa)</text>
+      ${grid}<path d="${path}" fill="none" stroke="#14708A" stroke-width="2.5"/>
+      ${A.filter(x=>x.q===0).map(x=>`<circle cx="${X(x.t)}" cy="${Y(Math.max(30,x.a))}" r="2.5" fill="#FF5A4E"/>`).join("")}
+      <circle cx="${X(mn.t)}" cy="${Y(mn.a)}" r="5" fill="#14708A"/><line id="tec-cur" y1="${pt}" y2="${H2-pb}" stroke="#FF9F1C" stroke-width="1.5" x1="-9" x2="-9"/>
+      <text x="${pl}" y="${H2-6}" font-size="10" fill="currentColor" fill-opacity=".6">${fmtS(t0)} s</text><text x="${W2-pr}" y="${H2-6}" font-size="10" text-anchor="end" fill="currentColor" fill-opacity=".6">${fmtS(t1)} s</text></svg>
+      <div class="small muted">Ángulo hombro-codo-muñeca en cada cuadro. Toca el gráfico para ir a ese momento. Rojo = poco seguro.</div>`;
+    $("#tec-svg").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W2,t=t0+(x-pl)/(W2-pl-pr)*(t1-t0);vid.pause();vid.currentTime=Math.max(0,Math.min(vid.duration||t,t))}}
+  function tecInit(){if(!$("#tec-card"))return;
+    if($("#tec-fw"))$("#tec-fw").onclick=()=>tecRun(1);if($("#tec-bw"))$("#tec-bw").onclick=()=>tecRun(-1);
+    if($("#tec-clr"))$("#tec-clr").onclick=e=>{const b=e.target;if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Borrar todo?";return}b.dataset.c="";b.textContent="Borrar seguimiento";P.tec={fr:[]};P.tecPts=[];P.dirty=true;tecShow();draw()};
+    vid.addEventListener("timeupdate",()=>{const c=$("#tec-cur"),st=P.tec&&P.tec.fr.length?P.tec.fr:null;if(!c||!st)return;const t0=st[0].t,t1=Math.max(st[st.length-1].t,t0+0.1),x=36+(vid.currentTime-t0)/(t1-t0)*(560-46);c.setAttribute("x1",x);c.setAttribute("x2",x)});
+    tecShow()}
   function seekTo(t){return new Promise(res=>{const h=()=>{vid.removeEventListener("seeked",h);res()};vid.addEventListener("seeked",h);vid.currentTime=t})}
   function grab(w){const s=w/W();off.width=Math.round(W()*s);off.height=Math.round(H()*s);const c=off.getContext("2d",{willReadFrequently:true});c.drawImage(vid,0,0,off.width,off.height);return {c,s}}
   /* ---- detección automática de brazadas (beta): recuadro → seguimiento → brazadas ----
